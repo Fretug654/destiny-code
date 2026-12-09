@@ -1,0 +1,27 @@
+{
+  "name": "天命密碼 | 雙曆命理解碼",
+  "short_name": "天命密碼",
+  "description": "唯一結合陽曆/陰曆雙曆命理的數字解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "entertainment"],
+  "lang": "zh-TW",
+  "dir": "ltr"
+}

@@ -1,0 +1,332 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { calculateDualDestiny, BirthData, DualChartResult } from '@/utils/destinyCalculator';
+import { hasPremiumAccess } from '@/services/userService';
+import { cn } from '@/lib/utils';
+
+// Dynamic imports for heavy components
+const BirthInputForm = dynamic(() => import('@/components/BirthInputForm').then(m => m.default), {
+  loading: () => (
+    <div className="w-full max-w-md mx-auto space-y-6 animate-pulse">
+      <div className="h-12 bg-navy/50 rounded-xl" />
+      <div className="h-12 bg-navy/50 rounded-xl" />
+      <div className="h-14 bg-navy/50 rounded-xl" />
+    </div>
+  ),
+  ssr: false,
+});
+
+const DualChartVisualizer = dynamic(() => import('@/components/DualChartVisualizer').then(m => m.default), {
+  loading: () => (
+    <div className="space-y-6 animate-pulse">
+      <div className="h-64 bg-navy/50 rounded-2xl" />
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="h-80 bg-navy/50 rounded-2xl" />
+        <div className="h-80 bg-navy/50 rounded-2xl" />
+      </div>
+      <div className="h-48 bg-navy/50 rounded-xl" />
+    </div>
+  ),
+  ssr: false,
+});
+
+const PaywallReportCard = dynamic(() => import('@/components/PaywallReportCard').then(m => m.default), {
+  loading: () => (
+    <div className="space-y-4 animate-pulse">
+      <div className="h-24 bg-navy/50 rounded-xl" />
+      <div className="space-y-3">
+        <div className="h-32 bg-navy/50 rounded-xl" />
+        <div className="h-32 bg-navy/50 rounded-xl" />
+        <div className="h-32 bg-navy/50 rounded-xl" />
+      </div>
+    </div>
+  ),
+  ssr: false,
+});
+
+export default function HomePage() {
+  const [result, setResult] = useState<DualChartResult & { birthData: BirthData; deepReportPreview: any } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = useCallback(async (birthData: any) => {
+    setIsLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      // Small delay for UX
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      if (!birthData?.solarDate) {
+        throw new Error('缺少出生日期資料');
+      }
+
+      const calculation = calculateDualDestiny(birthData.solarDate, birthData.birthHour);
+
+      if (!calculation || !calculation.solar || !calculation.lunar) {
+        throw new Error('計算結果異常，資料不完整');
+      }
+
+      setResult(calculation);
+
+      // Check premium status
+      const premium = await hasPremiumAccess();
+      setIsUnlocked(premium);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '計算過程發生未知錯誤';
+      setError(msg);
+      console.error('計算錯誤:', err);
+      alert(`計算失敗：${msg}`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const handleCopyShare = useCallback(async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedText(text);
+      setTimeout(() => setCopiedText(null), 2000);
+    } catch {
+      setError('複製失敗，請手動複製');
+    }
+  }, []);
+
+  const handleShare = useCallback(async (text: string) => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: '天命密碼測試結果',
+          text,
+        });
+      } catch {
+        handleCopyShare(text);
+      }
+    } else {
+      handleCopyShare(text);
+    }
+  }, [handleCopyShare]);
+
+  const handleUnlockChange = useCallback((unlocked: boolean) => {
+    setIsUnlocked(unlocked);
+  }, []);
+
+  const handleReset = useCallback(() => {
+    setResult(null);
+    setIsUnlocked(false);
+    setError(null);
+    setCopiedText(null);
+  }, []);
+
+  return (
+    <div className="min-h-screen relative flex flex-col">
+      {/* Background Effects */}
+      <div className="fixed inset-0 star-field z-0 pointer-events-none" aria-hidden="true" />
+      <div className="fixed inset-0 cosmic-orb cosmic-orb-1 pointer-events-none" aria-hidden="true" />
+      <div className="fixed inset-0 cosmic-orb cosmic-orb-2 pointer-events-none" aria-hidden="true" />
+      <div className="fixed inset-0 cosmic-orb cosmic-orb-3 pointer-events-none" aria-hidden="true" />
+
+      {/* Gradient overlay */}
+      <div className="fixed inset-0 bg-gradient-to-b from-navy via-navy to-cosmic-purple z-0 pointer-events-none" aria-hidden="true" />
+
+      {/* Main Content */}
+      <main className="relative z-10 flex-1 flex flex-col">
+        {/* Header */}
+        <header className="px-4 py-6 md:px-8 lg:px-16">
+          <nav className="max-w-6xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-gradient-to-br from-champagne to-champagne-dark">
+                <Sparkles className="w-6 h-6 text-navy" />
+              </div>
+              <span className="font-display font-bold text-xl md:text-2xl gradient-text">
+                天命密碼
+              </span>
+            </div>
+            <div className="hidden md:flex items-center gap-4">
+              <span className="text-sm text-champagne/60">雙曆命理解碼</span>
+            </div>
+          </nav>
+        </header>
+
+        {/* Hero Section */}
+        <section className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 md:py-16">
+          <div className="w-full max-w-4xl mx-auto">
+            {result ? (
+              // Results View
+              <div className="space-y-8 animate-fade-in">
+                {/* Result Header */}
+                <div className="text-center mb-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-champagne/10 border border-champagne/30 text-champagne text-sm font-medium mb-4">
+                    <Check className="w-4 h-4" />
+                    解碼完成
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-2">
+                    你的雙曆命運藍圖
+                  </h2>
+                  <p className="text-champagne/60">
+                    陽曆 {result.birthData.solarYear} 年 {result.birthData.solarMonth} 月 {result.birthData.solarDay} 日
+                    {result.birthData.birthHour !== undefined && ` · ${result.birthData.birthHour} 時`}
+                    → 農曆 {result.birthData.lunarYear} 年 {result.birthData.lunarMonth} 月 {result.birthData.lunarDay} 日
+                    {result.birthData.isLeapMonth && '（閏月）'}
+                  </p>
+                </div>
+
+                {/* Dual Chart Visualizer */}
+                <DualChartVisualizer
+                  result={result}
+                  onCopyShare={handleCopyShare}
+                  onShare={handleShare}
+                />
+
+                {/* Paywall Report Card */}
+                <PaywallReportCard
+                  deepReport={result.deepReportPreview}
+                  isUnlocked={isUnlocked}
+                  onUnlockChange={handleUnlockChange}
+                />
+
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                  <button
+                    onClick={handleReset}
+                    className="flex-1 py-3 px-6 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-all font-medium flex items-center justify-center gap-2"
+                  >
+                    <Moon className="w-4 h-4" />
+                    重新測算
+                  </button>
+                  <button
+                    onClick={() => handleShare(result.shareableText)}
+                    className="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 transition-all font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-500/30"
+                  >
+                    <Share2 className="w-4 h-4" />
+                    分享結果
+                  </button>
+                </div>
+              </div>
+            ) : (
+              // Initial Hero View
+              <div className="text-center space-y-8 animate-fade-in">
+                {/* Logo/Icon */}
+                <div className="relative inline-block">
+                  <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-gradient-to-br from-champagne/20 to-purple-500/20 border border-champagne/30 flex items-center justify-center mx-auto animate-pulse-glow">
+                    <Sparkles className="w-12 h-12 md:w-16 md:h-16 text-champagne" />
+                  </div>
+                  <div className="absolute -bottom-4 -right-4 w-8 h-8 md:w-10 md:h-10 bg-champagne rounded-full flex items-center justify-center animate-float">
+                    <Moon className="w-5 h-5 text-navy" />
+                  </div>
+                </div>
+
+                {/* Headline */}
+                <div className="space-y-4">
+                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                    <span className="gradient-text">雙曆命理</span>，解碼
+                    <br />
+                    <span className="gradient-text-purple">真實的你</span>
+                  </h1>
+                  <p className="text-lg md:text-xl text-champagne/60 max-w-2xl mx-auto leading-relaxed">
+                    90% 的命理工具只看陽曆。我們結合<strong className="text-white">農曆陰曆</strong>，
+                    揭示<strong className="text-champagne">外在性格</strong>與<strong className="text-purple-400">內在天命</strong>的反差指數。
+                    僅需輸入陽曆生日，農曆自動換算，發現世人看不見的另一個你。
+                  </p>
+                </div>
+
+                {/* Trust Badges */}
+                <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 text-sm text-champagne/50">
+                  <span className="flex items-center gap-1.5">
+                    <Info className="w-4 h-4" />
+                    不收集個資
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Heart className="w-4 h-4 text-pink-400" />
+                    本地計算
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4" />
+                    免費核心功能
+                  </span>
+                </div>
+
+                {/* Birth Input Form */}
+                <div className="max-w-md mx-auto">
+                  <BirthInputForm
+                    onSubmit={handleSubmit}
+                    isLoading={isLoading}
+                    defaultDate="1990-05-15"
+                    defaultHour="12"
+                  />
+                </div>
+
+                {/* Features Preview */}
+                <div className="grid sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-8">
+                  {[
+                    { icon: Sun, title: '陽曆外在性格', desc: '生命路徑、天賦數、九宮格、流年' },
+                    { icon: Moon, title: '陰曆內在天命', desc: '隱藏命格、潛意識天賦、因果課題' },
+                    { icon: Sparkles, title: '反差指數與洞察', desc: '內外反差百分比、社交分享卡、人格洞察' },
+                  ].map((feature, i) => (
+                    <div
+                      key={i}
+                      className="card-mystic p-5 text-center group"
+                      style={{ animationDelay: `${i * 100}ms` }}
+                    >
+                      <div className="p-3 rounded-xl bg-gradient-to-br from-champagne/10 to-purple-500/10 border border-champagne/20 inline-block mb-3 group-hover:border-champagne/40 transition-colors">
+                        <feature.icon className="w-6 h-6 text-champagne" />
+                      </div>
+                      <h4 className="font-semibold text-white mb-1">{feature.title}</h4>
+                      <p className="text-sm text-champagne/60">{feature.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Error Toast */}
+            {error && (
+              <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 animate-slide-up">
+                <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 text-sm shadow-xl">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  {error}
+                </div>
+              </div>
+            )}
+
+            {/* Copied Toast */}
+            {copiedText && (
+              <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 animate-slide-up">
+                <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-sm shadow-xl">
+                  <Check className="w-4 h-4 flex-shrink-0" />
+                  已複製到剪貼簿
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="relative z-10 px-4 py-8 border-t border-champagne/10">
+          <div className="max-w-6xl mx-auto text-center space-y-3">
+            <p className="text-sm text-champagne/40">
+              天命密碼 · 雙曆命理解碼 · 發現真實的你
+            </p>
+            <p className="text-xs text-champagne/30">
+              僅供娛樂與自我探索參考，不構成專業命理諮詢 · 計算引擎基於 lunar-javascript
+            </p>
+            <div className="flex items-center justify-center gap-4 text-xs text-champagne/30">
+              <span>© 2025 天命密碼</span>
+              <span>·</span>
+              <a href="#" className="hover:text-champagne transition-colors">隱私權政策</a>
+              <span>·</span>
+              <a href="#" className="hover:text-champagne transition-colors">服務條款</a>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
+}
