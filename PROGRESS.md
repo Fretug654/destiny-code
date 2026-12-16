@@ -85,7 +85,7 @@ interface BirthData {
 ## 14-Round Checklist
 
 - [x] **Round 1**: Explore repo, create PROGRESS.md
-- [ ] Round 2: Content data structure / type skeleton
+- [x] **Round 2**: Content data structure / type skeleton
 - [ ] Round 3: Fix master numbers in the contrast index
 - [ ] Round 4: Personal-year decision + four-level thresholds + consistent badge
 - [ ] Round 5: Number content 1, 3, 8
@@ -115,3 +115,24 @@ interface BirthData {
 - Git status: only `PROGRESS.md` is new
 
 **Files created**: `PROGRESS.md`
+
+### Round 2 — 2026-12-16
+**Done**:
+- Created `src/lib/readings.ts` with:
+  - Type definitions: `ReadingNumber`, `NumberReading`, `GridMeaning`, `ContrastLevel`, `ContrastReading`
+  - `NUMBER_READINGS`: Record with all 12 keys (1-9, 11, 22, 33), titles from existing `LIFE_PATH_MEANINGS`, `rootNumber` for master numbers, all fields empty with `draft: true`
+  - `GRID_MEANINGS`: Record with all 9 keys (1-9), labels from existing grid, all fields empty with `draft: true`
+  - `GRID_INTRO`: Intro text for nine-grid explanation
+  - `reduceMaster(n)`: 11→2, 22→4, 33→6, others unchanged
+  - `getContrastLevel(index)`: Four-level stub (low 0-14, mild 15-29, medium 30-39, high 40+)
+  - `getContrastLevelLabel(level)`: Traditional Chinese labels
+  - `buildContrastReading(outerLP, innerLP, index)`: Stub returning typed structure
+  - Validation functions: `validateNumberReadings()`, `validateGridMeanings()`, `validateReadingCompleteness()`, `runAllValidations()`
+- Added `validate:content` script to `package.json` (uses `tsx`)
+- Installed `tsx` as dev dependency
+- Ran `npm run validate:content` ✅ all 12 number keys + 9 grid keys present
+- Ran `npm run build` ✅ passes (TypeScript compiles)
+- Ran `npm run lint` ⚠️ same 12 pre-existing errors, no new errors from this round
+
+**Files created**: `src/lib/readings.ts`
+**Files modified**: `package.json` (added script and tsx dependency)
