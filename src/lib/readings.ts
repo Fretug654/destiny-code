@@ -157,12 +157,67 @@ function createReading8(): NumberReading {
   };
 }
 
+// Full readings for numbers 2, 4, 5 (Round 6)
+function createReading2(): NumberReading {
+  return {
+    number: 2,
+    title: TITLES[2],
+    rootNumber: ROOT_NUMBERS[2],
+    keywords: ['敏銳', '合作', '直覺', '外交'],
+    outer: '別人眼中的你，總是那個能緩和氣氛、聽懂言外之意的人。你很自然地站在中立位置，擅長觀察雙方需求，並找出雙贏的方案。在群體中你不搶鋒頭，卻常是關鍵的連結者。',
+    inner: '內心其實很在意關係是否和諧，稍微的張力都會讓你不安。你習慣壓抑自己的需求去迁就別人，久了容易覺得委屈，卻又不想破壞關係而選擇默默吞下。',
+    innerLesson: '表達自己的需求，不是自私，而是讓關係更長久。',
+    strengths: ['共情力強', '善於調解', '直覺敏銳'],
+    blindspots: ['優柔寡斷', '過度犧牲自己', '難以面對衝突'],
+    love: '渴望深度的情感連結，容易為對方著想而忽略自己；學會直接說出想要什麼，關係會更平衡。',
+    work: '適合需要協調、諮詢、人資、輔導的角色；在高壓對抗的環境容易感到耗損。',
+    social: '朋友視你為傾訴對象，信任你的建議；記得也要分享自己的喜怒哀樂，讓友誼雙向流動。',
+    draft: false,
+  };
+}
+
+function createReading4(): NumberReading {
+  return {
+    number: 4,
+    title: TITLES[4],
+    rootNumber: ROOT_NUMBERS[4],
+    keywords: ['務實', '穩重', '自律', '執行'],
+    outer: '你給人踏實、可靠的印象。說到做到，不喜歡空談，習慣拆解目標一步步執行。面對混亂局面，你能迅速建立秩序，讓周圍人感到安心。',
+    inner: '內心其實很需要確定感，未知的變數會讓你焦慮。你對自己要求極高，害怕犯錯而不敢輕易嘗試新事物，有時會把「完美」當成保護色。',
+    innerLesson: '允許自己犯錯，彈性比完美更能讓你走得遠。',
+    strengths: ['執行力強', '抗壓性高', '守信用'],
+    blindspots: ['固執不易變通', '焦慮過度', '難以放鬆'],
+    love: '重視承諾與穩定，願意為關係付出實際行動；但別讓「負責」變成單方面的付出，適度撒嬌會讓關係更輕鬆。',
+    work: '適合工程、專案管理、財務、行政等需要嚴謹邏輯的領域；過度僵化的流程會限制你的發揮。',
+    social: '朋友覺得你靠譜，有難處會找你；偶爾參加不按牌理出牌的活動，會發現生活更多彩。',
+    draft: false,
+  };
+}
+
+function createReading5(): NumberReading {
+  return {
+    number: 5,
+    title: TITLES[5],
+    rootNumber: ROOT_NUMBERS[5],
+    keywords: ['自由', '變化', '適應', '體驗'],
+    outer: '你像風一樣，讓人感受到無限的可能。好奇心強，喜歡嘗試新事物、認識新朋友、去從未去過的地方。你的生命力在於流動，靜止反而讓你感到窒息。',
+    inner: '內心渴望真正的自由，不是逃避責任，而是擁有選擇的權利。你害怕被定義、被框架限制，有時會在關係或工作快要深入時，不自覺地想抽離。',
+    innerLesson: '承諾不等於束縛，深耕一件事也能體驗另一種自由。',
+    strengths: ['適應力極強', '人生體驗豐富', '帶來新視野'],
+    blindspots: ['缺乏持久力', '逃避深度責任', '容易冲動決定'],
+    love: '需要給彼此空間的關係，太黏膩會想逃；找到願意陪你冒險、也尊重你獨處時間的伴侶最長久。',
+    work: '適合行銷、媒體、旅遊、創業、自由業等多變領域；固定班表、重複性高的工作會讓你快速倦怠。',
+    social: '朋友圈廣闊、話題豐富，是聚會的開啟者；留意別只停留在表面熱絡，偶爾深度交心會讓友誼更厚實。',
+    draft: false,
+  };
+}
+
 export const NUMBER_READINGS: Record<ReadingNumber, NumberReading> = {
   1: createReading1(),
-  2: createDraftReading(2),
+  2: createReading2(),
   3: createReading3(),
-  4: createDraftReading(4),
-  5: createDraftReading(5),
+  4: createReading4(),
+  5: createReading5(),
   6: createDraftReading(6),
   7: createDraftReading(7),
   8: createReading8(),

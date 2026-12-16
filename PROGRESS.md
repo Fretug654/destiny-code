@@ -89,7 +89,7 @@ interface BirthData {
 - [x] **Round 3**: Fix master numbers in the contrast index
 - [x] **Round 4**: Personal-year decision + four-level thresholds + consistent badge
 - [x] **Round 5**: Number content 1, 3, 8
-- [ ] Round 6: Number content 2, 4, 5
+- [x] **Round 6**: Number content 2, 4, 5
 - [ ] Round 7: Number content 6, 7, 9
 - [ ] Round 8: Number content 11, 22, 33
 - [ ] Round 9: Show personality descriptions on the result page
@@ -208,6 +208,19 @@ interface BirthData {
 - Used sample content from Round 5 instructions (Traditional Chinese, Taiwan wording, "你" address)
 - Other 9 numbers remain as drafts
 - Validation script confirms: 1, 3, 8 pass completeness check; others show DRAFT
+- No UI or calculation changes
+
+**Files modified**: `src/lib/readings.ts`
+
+### Round 6 — 2026-12-16
+**Done**:
+- Filled complete content for 3 numbers in `NUMBER_READINGS` (`src/lib/readings.ts`):
+  - **2 協調者**: keywords (4), outer (~95字), inner (~95字), innerLesson (1句), strengths (3), blindspots (3), love, work, social — `draft: false`
+  - **4 建設者**: keywords (4), outer (~90字), inner (~90字), innerLesson (1句), strengths (3), blindspots (3), love, work, social — `draft: false`
+  - **5 自由者**: keywords (4), outer (~95字), inner (~95字), innerLesson (1句), strengths (3), blindspots (3), love, work, social — `draft: false`
+- Followed same style as Round 5 (Traditional Chinese, Taiwan wording, "你" address, warm/specific tone, outer ≠ inner perspective)
+- Now 6 numbers complete (1, 2, 3, 4, 5, 8); 6 remain as drafts
+- Validation script confirms: 2, 4, 5 pass completeness check
 - No UI or calculation changes
 
 **Files modified**: `src/lib/readings.ts`
