@@ -1,0 +1,117 @@
+# PROGRESS.md — Free Results 10x Upgrade
+
+## Project Overview
+- **Site name**: 天命密碼｜雙曆命理解碼
+- **Stack**: Next.js 16.5.1 (App Router), React 19, TypeScript, Tailwind CSS 4, lunar-javascript
+- **Package manager**: npm
+- **All calculation**: Client-side only (no backend)
+
+## Commands
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server (Turbopack) |
+| `npm run build` | Production build (passes) |
+| `npm run lint` | ESLint (has pre-existing errors, see below) |
+| `npm run start` | Start production server |
+
+## Baseline Results (Round 1)
+- **Build**: ✅ Passes — compiles successfully, static pages generated
+- **Lint**: ⚠️ 12 errors, 23 warnings (pre-existing, not fixed in this round)
+  - Main issues: `@typescript-eslint/no-unused-vars` (22x), `@typescript-eslint/no-explicit-any` (4x), `@typescript-eslint/no-require-imports` (2x), `react/no-unescaped-entities` (2x), React hooks issues
+  - Files with most issues: `destinyCalculator.ts` (8), `page.tsx` (6), `BirthInputForm.tsx` (6), `PaywallReportCard.tsx` (6), `paymentService.ts` (4), `DualChartVisualizer.tsx` (3), `userService.ts` (2)
+
+---
+
+## File Map (Search Targets from Round 1)
+
+| Search Target | Found In | Notes |
+|--------------|----------|-------|
+| **Number lookup table** (`表達者`) | `src/utils/destinyCalculator.ts:203-216` | `LIFE_PATH_MEANINGS` object with 12 entries (1-9, 11, 22, 33), each has `title`, `traits`, `shadow` in Traditional Chinese |
+| **Calculation & contrast formula** (`contrastIndex`, `0.4`) | `src/utils/destinyCalculator.ts:284-305` | `calculateContrastIndex()` implements: `0.4*|solarLP - lunarLP| + 0.1*Σ|solarTalent[i] - lunarTalent[i]| + 0.2*|solarFilledCells - lunarFilledCells| + 0.1*|solarPY - lunarPY|`, then `min(100, round(100*c/9))` |
+| **Contrast levels (calc)** | `src/utils/destinyCalculator.ts:319-325` | `generateContrastInsight()`: `>=70` → 極高反差 🌗, `>=40` → 中度反差 ☯️, else 低反差 ✨ |
+| **Contrast levels (UI badge)** | `src/components/DualChartVisualizer.tsx:254-260` | Same thresholds, rendered as badge with different colors: red for 極高反差, champagne for 中度反差, emerald for 低反差 |
+| **Result component** (`連線位置`) | `src/components/DualChartVisualizer.tsx:134-138` | `NumerologyGrid` shows: 連線位置：x/9, 總能量點：x, 暢通/良好/待開發 (thresholds: >=7, >=5) |
+| **Page component** (`你的雙曆命運藍圖`) | `src/app/page.tsx:170-171` | Result header in `HomePage` component |
+| **Share text** (`shareableText`) | `src/utils/destinyCalculator.ts:333-345` (generation), `src/components/DualChartVisualizer.tsx:169, 312-313` (display), `src/app/page.tsx:205` (share button) | `generateShareableText()` produces formatted text with both life paths, contrast index, and tagline |
+
+---
+
+## Result Data Shape
+
+### `NumerologyChart` (from `src/utils/destinyCalculator.ts:33-44`)
+```typescript
+interface NumerologyChart {
+  lifePathNumber: number;        // 1-9, 11, 22, 33
+  talentNumbers: number[];       // [year, month, day] reduced
+  grid3x3: number[][];           // 3x3 Lo Shu grid counts
+  personalYear: number;          // 1-9, 11, 22, 33
+  numbers: {
+    year: number;
+    month: number;
+    day: number;
+    total: number;               // same as lifePathNumber
+  };
+}
+```
+
+### `DualChartResult` (from `src/utils/destinyCalculator.ts:46-52`)
+```typescript
+interface DualChartResult {
+  solar: NumerologyChart;        // Gregorian chart (外在性格)
+  lunar: NumerologyChart;        // Lunar chart (內在天命)
+  contrastIndex: number;         // 0-100
+  contrastInsight: string;       // Human-readable insight
+  shareableText: string;         // Formatted for social sharing
+}
+```
+
+### `BirthData` (from `src/utils/destinyCalculator.ts:21-31`)
+```typescript
+interface BirthData {
+  solarDate: Date;
+  solarYear: number;
+  solarMonth: number;
+  solarDay: number;
+  birthHour?: number;
+  lunarYear: number;
+  lunarMonth: number;
+  lunarDay: number;
+  isLeapMonth: boolean;
+}
+```
+
+---
+
+## 14-Round Checklist
+
+- [x] **Round 1**: Explore repo, create PROGRESS.md
+- [ ] Round 2: Content data structure / type skeleton
+- [ ] Round 3: Fix master numbers in the contrast index
+- [ ] Round 4: Personal-year decision + four-level thresholds + consistent badge
+- [ ] Round 5: Number content 1, 3, 8
+- [ ] Round 6: Number content 2, 4, 5
+- [ ] Round 7: Number content 6, 7, 9
+- [ ] Round 8: Number content 11, 22, 33
+- [ ] Round 9: Show personality descriptions on the result page
+- [ ] Round 10: Nine-grid explanation content
+- [ ] Round 11: Nine-grid explanation UI
+- [ ] Round 12: Contrast-pair reading generator + golden lines
+- [ ] Round 13: Show contrast reading on the result page
+- [ ] Round 14: Final verification
+
+---
+
+## Round Log
+
+### Round 1 — 2026-12-16
+**Done**: 
+- Read `package.json`: Next.js 16.5.1, App Router, npm, lint/typecheck scripts exist
+- Mapped directory structure: `src/app/`, `src/components/`, `src/utils/`, `src/lib/`, `src/services/`
+- Found all 7 search targets with exact file paths and line numbers
+- Documented result data shapes (`NumerologyChart`, `DualChartResult`, `BirthData`)
+- Ran `npm run build` ✅ passes
+- Ran `npm run lint` ⚠️ 12 errors, 23 warnings (pre-existing)
+- Created `PROGRESS.md` with file map, commands, baseline, checklist
+- Git status: only `PROGRESS.md` is new
+
+**Files created**: `PROGRESS.md`
