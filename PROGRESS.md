@@ -224,3 +224,25 @@ interface BirthData {
 - No UI or calculation changes
 
 **Files modified**: `src/lib/readings.ts`
+
+### Round 15 — 2026-12-17 (Hotfix)
+**Problem**: Live site crashed on page load with "Uncaught ReferenceError: module is not defined". The `require.main === module` check at the end of `src/lib/readings.ts` works in Node.js but breaks in the browser because there's no CommonJS `module` global.
+
+**Fix**: Replaced the CommonJS check with a portable entry-point detection using `process.argv[1]` that works in both Node.js (for `tsx src/lib/readings.ts`) and doesn't crash in the browser bundle.
+
+**Change in `src/lib/readings.ts`**:
+```diff
+- if (require.main === module) {
++ const entryFile =
++   typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv[1] ?? '' : '';
++ if (/[\\/]readings\.(ts|js|mjs|cjs)$/.test(entryFile)) {
+    runAllValidations();
+  }
+```
+
+**Results**:
+- `npm run validate:content` ✅ "ALL CHECKS PASSED"
+- `npx tsx scripts/test-contrast.ts` ✅ "All tests passed!"
+- `npm run build` ✅ compiles successfully
+- `npm run lint` ✅ no new errors in readings.ts (baseline 12 errors, 25 warnings unchanged)
+- No `require.main` or `module` code references remain (only in comment)

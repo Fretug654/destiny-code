@@ -844,7 +844,10 @@ export function runAllValidations(): void {
   }
 }
 
-// Run validations if this file is executed directly
-if (require.main === module) {
+// Run validations only when executed directly (e.g. tsx src/lib/readings.ts).
+// Do NOT use require.main === module: this file is bundled for the browser.
+const entryFile =
+  typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv[1] ?? '' : '';
+if (/[\\/]readings\.(ts|js|mjs|cjs)$/.test(entryFile)) {
   runAllValidations();
 }
