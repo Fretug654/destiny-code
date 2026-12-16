@@ -86,7 +86,7 @@ interface BirthData {
 
 - [x] **Round 1**: Explore repo, create PROGRESS.md
 - [x] **Round 2**: Content data structure / type skeleton
-- [ ] Round 3: Fix master numbers in the contrast index
+- [x] **Round 3**: Fix master numbers in the contrast index
 - [ ] Round 4: Personal-year decision + four-level thresholds + consistent badge
 - [ ] Round 5: Number content 1, 3, 8
 - [ ] Round 6: Number content 2, 4, 5
@@ -136,3 +136,23 @@ interface BirthData {
 
 **Files created**: `src/lib/readings.ts`
 **Files modified**: `package.json` (added script and tsx dependency)
+
+### Round 3 — 2026-12-16
+**Done**:
+- Modified `src/utils/destinyCalculator.ts`:
+  - Added static import of `reduceMaster` from `@/lib/readings`
+  - Updated `calculateContrastIndex()` to reduce master numbers (11→2, 22→4, 33→6) before computing differences for:
+    - Life Path Number (weight 40%)
+    - Talent Numbers (weight 30%)
+    - Personal Year (weight 10%)
+  - Grid density difference unchanged (no master numbers involved)
+  - Display values remain as master numbers (11, 22, 33)
+- Created test script `scripts/test-contrast.ts` to verify all 8 acceptance criteria test cases
+- All 8 test cases pass:
+  - Non-master-number cases unchanged: 1990-05-15 (34%), 2001-11-23 (26%), 1972-08-19 (4%), 1999-12-31 (9%)
+  - Master number cases fixed: 1985-02-04 (11/4: 60%→20%), 2008-06-06 (22/9: 79%→34%), 1950-07-29 (33/9: 100%→24%), 1950-01-05 (3/33: 100%→27%)
+- `npm run build` ✅ passes
+- `npm run lint` ✅ same baseline (12 errors, 23 warnings), no new errors
+
+**Files modified**: `src/utils/destinyCalculator.ts`
+**Files created**: `scripts/test-contrast.ts`

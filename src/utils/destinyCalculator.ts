@@ -2,6 +2,9 @@
 let Solar: any;
 let Lunar: any;
 
+// Import reduceMaster for contrast index calculation (master numbers reduced to root)
+import { reduceMaster } from '@/lib/readings';
+
 if (typeof window !== 'undefined') {
   // Client side - use require
   try {
@@ -280,16 +283,22 @@ function generateChartAnalysis(chart: NumerologyChart, isLunar: boolean): string
 
 /**
  * Calculate contrast index between solar and lunar charts
+ * Master numbers (11, 22, 33) are reduced to root numbers (2, 4, 6) before computing differences
+ * to prevent inflated contrast indices when master numbers are present.
  */
 function calculateContrastIndex(solar: NumerologyChart, lunar: NumerologyChart): number {
   let diff = 0;
 
-  // Life Path difference (weight 40%)
-  diff += Math.abs(solar.lifePathNumber - lunar.lifePathNumber) * 0.4;
+  // Life Path difference (weight 40%) - reduce master numbers first
+  const solarLP = reduceMaster(solar.lifePathNumber);
+  const lunarLP = reduceMaster(lunar.lifePathNumber);
+  diff += Math.abs(solarLP - lunarLP) * 0.4;
 
-  // Talent numbers difference (weight 30%)
+  // Talent numbers difference (weight 30%) - reduce master numbers first
   solar.talentNumbers.forEach((n, i) => {
-    diff += Math.abs(n - lunar.talentNumbers[i]) * 0.1;
+    const solarTalent = reduceMaster(n);
+    const lunarTalent = reduceMaster(lunar.talentNumbers[i]);
+    diff += Math.abs(solarTalent - lunarTalent) * 0.1;
   });
 
   // Grid density difference (weight 20%)
@@ -297,8 +306,10 @@ function calculateContrastIndex(solar: NumerologyChart, lunar: NumerologyChart):
   const lunarDensity = lunar.grid3x3.flat().filter(n => n > 0).length;
   diff += Math.abs(solarDensity - lunarDensity) * 0.2;
 
-  // Personal Year difference (weight 10%)
-  diff += Math.abs(solar.personalYear - lunar.personalYear) * 0.1;
+  // Personal Year difference (weight 10%) - reduce master numbers first
+  const solarPY = reduceMaster(solar.personalYear);
+  const lunarPY = reduceMaster(lunar.personalYear);
+  diff += Math.abs(solarPY - lunarPY) * 0.1;
 
   // Normalize to 0-100%
   return Math.min(100, Math.round(diff * 100 / 9));
