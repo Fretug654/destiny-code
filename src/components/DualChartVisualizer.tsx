@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Sun, Moon, Circle, HelpCircle, Copy, Check, Share2 } from 'lucide-react';
 import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
-import { getContrastLevel, getContrastLevelLabel } from '@/lib/readings';
+import { getContrastLevel, getContrastLevelLabel, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
 
 interface DualChartVisualizerProps {
   result: DualChartResult;
@@ -166,8 +166,182 @@ function TalentNumberRow({ chart, label }: { chart: NumerologyChart; label: stri
   );
 }
 
+function LifePathPersonality({ number, accentColor }: { number: number; accentColor: 'champagne' | 'purple' }) {
+  const reading = NUMBER_READINGS[number as ReadingNumber];
+  if (!reading || reading.draft) return null;
+
+  return (
+    <div className="p-4 rounded-xl border border-champagne/10 bg-navy/30">
+      <h5 className={cn('font-medium mb-3 flex items-center gap-2', `text-${accentColor}`)}>
+        <span className="text-lg">{reading.title}</span>
+        <span className="text-xs font-normal text-champagne/50">({reading.keywords.join('、')})</span>
+      </h5>
+      <div className="grid md:grid-cols-2 gap-4 text-sm text-champagne/80 leading-relaxed">
+        <div>
+          <p className="font-medium text-champagne/60 mb-1">外在表現（陽）</p>
+          <p>{reading.outer}</p>
+        </div>
+        <div>
+          <p className="font-medium text-champagne/60 mb-1">內在渴望（陰）</p>
+          <p>{reading.inner}</p>
+        </div>
+      </div>
+      <p className="mt-3 text-xs text-champagne/60 italic border-t border-champagne/10 pt-3">
+        ⚡ 核心課題：{reading.innerLesson}
+      </p>
+    </div>
+  );
+}
+
+function GridExplanation({ solarChart, lunarChart }: { solarChart: NumerologyChart; lunarChart: NumerologyChart }) {
+  const gridPositions = [
+    { num: 4, label: '謀略', row: 0, col: 0 },
+    { num: 9, label: '理想', row: 0, col: 1 },
+    { num: 2, label: '合作', row: 0, col: 2 },
+    { num: 3, label: '表達', row: 1, col: 0 },
+    { num: 5, label: '核心', row: 1, col: 1 },
+    { num: 7, label: '智慧', row: 1, col: 2 },
+    { num: 8, label: '權威', row: 2, col: 0 },
+    { num: 1, label: '開創', row: 2, col: 1 },
+    { num: 6, label: '責任', row: 2, col: 2 },
+  ];
+
+  function getGridGradientColor(num: number): string {
+    const colorStr = LIFE_PATH_COLORS[num];
+    if (!colorStr) return 'linear-gradient(135deg, #666, #666)';
+    const clean = colorStr.replace('from-', '').replace(' to-', ', ');
+    return `linear-gradient(135deg, ${clean})`;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="p-4 rounded-xl bg-navy/50 border border-champagne/20">
+        <h4 className="font-medium text-champagne mb-4 flex items-center gap-2">
+          <span className="text-lg">📐</span>
+          九宮格詳細解讀
+        </h4>
+        <p className="text-sm text-champagne/60 mb-4">{GRID_INTRO}</p>
+
+        <div className="space-y-3">
+          {gridPositions.map(pos => {
+            const solarCount = solarChart.grid3x3[pos.row][pos.col];
+            const lunarCount = lunarChart.grid3x3[pos.row][pos.col];
+            const totalCount = solarCount + lunarCount;
+            const meaning = GRID_MEANINGS[pos.num as keyof typeof GRID_MEANINGS];
+
+            if (!meaning || meaning.draft) return null;
+
+            // Determine which text to show based on total count
+            let displayText = '';
+            let displayLabel = '';
+            if (totalCount === 0) {
+              displayText = meaning.missing;
+              displayLabel = '缺失';
+            } else if (totalCount === 1) {
+              displayText = meaning.once;
+              displayLabel = '出現 1 次';
+            } else {
+              displayText = meaning.multiple;
+              displayLabel = `出現 ${totalCount} 次`;
+            }
+
+            return (
+              <div key={pos.num} className="p-4 rounded-lg bg-navy/30 border border-champagne/10">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm"
+                       style={{ background: getGridGradientColor(pos.num) }}>
+                    {pos.num}
+                  </div>
+                  <div className="flex-1">
+                    <h5 className="font-medium text-champagne flex items-center gap-2">
+                      <span>{meaning.label}</span>
+                      <span className="text-xs text-champagne/50 font-normal">({pos.label})</span>
+                    </h5>
+                    <p className="text-xs text-champagne/50">{meaning.meaning}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-champagne/10 text-champagne">
+                      陽:{solarCount} 陰:{lunarCount}
+                    </span>
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-purple-500/10 text-purple-400">
+                      總計:{totalCount}
+                    </span>
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-navy/50 text-champagne/60">
+                      {displayLabel}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-sm text-champagne/80 leading-relaxed pl-11">{displayText}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ContrastReadingDisplay({ reading }: { reading: ContrastReading }) {
+  const levelColorMap = {
+    high: 'bg-red-500/20 text-red-400 border-red-500/30',
+    medium: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+    mild: 'bg-champagne/20 text-champagne border-champagne/30',
+    low: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/10',
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="p-5 rounded-2xl bg-gradient-to-br from-purple-900/30 to-navy/50 border border-purple-500/20">
+        <h3 className="text-lg font-semibold text-champagne mb-4 flex items-center gap-2">
+          <span className="text-lg">⚡</span>
+          內外反差深度解讀
+        </h3>
+
+        {/* Level Badge & Summary */}
+        <div className="mb-4">
+          <span className={cn('px-3 py-1 rounded-full font-medium text-sm', levelColorMap[reading.level])}>
+            {reading.levelLabel}
+          </span>
+          <p className="mt-3 text-champagne/80 leading-relaxed">{reading.summary}</p>
+        </div>
+
+        {/* Golden Quote */}
+        {reading.quote && (
+          <div className="p-4 rounded-xl bg-navy/30 border-l-4 border-champagne/50">
+            <p className="text-champagne/90 italic text-center">「{reading.quote}」</p>
+          </div>
+        )}
+
+        {/* Rarity Note */}
+        {reading.rarityNote && (
+          <p className="text-xs text-champagne/50 text-center">
+            💡 {reading.rarityNote}
+          </p>
+        )}
+      </div>
+
+      {/* Three Pillars */}
+      <div className="grid md:grid-cols-3 gap-4">
+        {[
+          { icon: '💕', title: '愛與關係', content: reading.love },
+          { icon: '💼', title: '事業與使命', content: reading.work },
+          { icon: '🤝', title: '社交與人際', content: reading.social },
+        ].map((pillar, idx) => (
+          <div key={idx} className="p-4 rounded-xl bg-navy/30 border border-champagne/10">
+            <h4 className="font-medium text-champagne mb-2 flex items-center gap-2">
+              <span className="text-lg">{pillar.icon}</span>
+              {pillar.title}
+            </h4>
+            <p className="text-sm text-champagne/80 leading-relaxed">{pillar.content}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function DualChartVisualizer({ result, onCopyShare, onShare }: DualChartVisualizerProps) {
-  const { solar, lunar, contrastIndex, contrastInsight, shareableText } = result;
+  const { solar, lunar, contrastIndex, contrastInsight, shareableText, contrastReading } = result;
 
   const handleCopy = async () => {
     if (onCopyShare) {
@@ -277,6 +451,9 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare }: Du
         </p>
       </div>
 
+      {/* Contrast Reading Deep Dive */}
+      {contrastReading && <ContrastReadingDisplay reading={contrastReading} />}
+
       {/* Dual Charts Side by Side */}
       <div className="grid md:grid-cols-2 gap-4">
         {/* Solar Chart */}
@@ -284,6 +461,8 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare }: Du
           <LifePathBadge number={solar.lifePathNumber} label="生命路徑數" size="lg" />
 
           <NumerologyGrid chart={solar} title="陽曆（外在性格/社會面具）" accentColor="champagne" />
+
+          <LifePathPersonality number={solar.lifePathNumber} accentColor="champagne" />
 
           <div className="space-y-2">
             <TalentNumberRow chart={solar} label="天賦數" />
@@ -300,6 +479,8 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare }: Du
 
           <NumerologyGrid chart={lunar} title="陰曆（內在潛意識/天命因果）" accentColor="purple" />
 
+          <LifePathPersonality number={lunar.lifePathNumber} accentColor="purple" />
+
           <div className="space-y-2">
             <TalentNumberRow chart={lunar} label="隱藏天賦" />
             <div className="flex items-center gap-3 p-3 bg-navy/30 rounded-xl border border-champagne/10">
@@ -309,6 +490,9 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare }: Du
           </div>
         </div>
       </div>
+
+      {/* Nine Grid Explanation */}
+      <GridExplanation solarChart={solar} lunarChart={lunar} />
 
       {/* Social Share Card */}
       <div className="p-4 rounded-xl bg-navy/50 border border-champagne/20">

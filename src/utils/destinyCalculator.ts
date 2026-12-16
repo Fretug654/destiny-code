@@ -3,7 +3,7 @@ let Solar: any;
 let Lunar: any;
 
 // Import utilities from readings module for contrast index
-import { reduceMaster, getContrastLevel, getContrastLevelLabel } from '@/lib/readings';
+import { reduceMaster, getContrastLevel, getContrastLevelLabel, buildContrastReading, type ContrastReading } from '@/lib/readings';
 
 if (typeof window !== 'undefined') {
   // Client side - use require
@@ -52,6 +52,7 @@ export interface DualChartResult {
   contrastIndex: number;
   contrastInsight: string;
   shareableText: string;
+  contrastReading: ContrastReading;
 }
 
 export interface DeepReportLocked {
@@ -468,6 +469,11 @@ export function calculateDualDestiny(
   );
   const contrastInsight = generateContrastInsight(solarChart, lunarChart, contrastIndex);
   const shareableText = generateShareableText(solarChart, lunarChart, contrastIndex);
+  const contrastReading = buildContrastReading(
+    solarChart.lifePathNumber,
+    lunarChart.lifePathNumber,
+    contrastIndex
+  );
 
   // Generate deep report preview
   const deepReportPreview = generateDeepReportPreview(solarChart, lunarChart, birthData);
@@ -478,6 +484,7 @@ export function calculateDualDestiny(
     contrastIndex,
     contrastInsight,
     shareableText,
+    contrastReading,
     birthData,
     deepReportPreview,
   };
