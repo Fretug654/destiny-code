@@ -88,7 +88,7 @@ interface BirthData {
 - [x] **Round 2**: Content data structure / type skeleton
 - [x] **Round 3**: Fix master numbers in the contrast index
 - [x] **Round 4**: Personal-year decision + four-level thresholds + consistent badge
-- [ ] Round 5: Number content 1, 3, 8
+- [x] **Round 5**: Number content 1, 3, 8
 - [ ] Round 6: Number content 2, 4, 5
 - [ ] Round 7: Number content 6, 7, 9
 - [ ] Round 8: Number content 11, 22, 33
@@ -198,3 +198,16 @@ interface BirthData {
 
 **Files modified**: `src/utils/destinyCalculator.ts`, `src/lib/readings.ts`, `src/components/DualChartVisualizer.tsx`
 **Files created**: `scripts/check-levels.ts` (temporary), updated `scripts/test-contrast.ts`
+
+### Round 5 — 2026-12-16
+**Done**:
+- Filled complete content for 3 numbers in `NUMBER_READINGS` (`src/lib/readings.ts`):
+  - **1 領袖數**: keywords, outer, inner, innerLesson, strengths (3), blindspots (3), love, work, social — `draft: false`
+  - **3 表達者**: keywords, outer, inner, innerLesson, strengths (3), blindspots (3), love, work, social — `draft: false`
+  - **8 掌權者**: keywords, outer, inner, innerLesson, strengths (3), blindspots (3), love, work, social — `draft: false`
+- Used sample content from Round 5 instructions (Traditional Chinese, Taiwan wording, "你" address)
+- Other 9 numbers remain as drafts
+- Validation script confirms: 1, 3, 8 pass completeness check; others show DRAFT
+- No UI or calculation changes
+
+**Files modified**: `src/lib/readings.ts`

@@ -101,15 +101,71 @@ function createDraftReading(number: ReadingNumber): NumberReading {
   };
 }
 
+// Full readings for numbers 1, 3, 8 (Round 5)
+// Others remain as drafts
+function createReading1(): NumberReading {
+  return {
+    number: 1,
+    title: TITLES[1],
+    rootNumber: ROOT_NUMBERS[1],
+    keywords: ['獨立', '開創', '主導', '果斷'],
+    outer: '別人眼中的你，是那個會先站出來的人。你習慣自己拿主意，不太喜歡被安排，遇到問題傾向直接動手解決。即使心裡沒把握，外表也常顯得有自信，因此容易被推到帶頭的位置。',
+    inner: '內心深處，你很需要證明自己的能力，也渴望被認可為「有本事的人」。你不太習慣示弱，寧願自己扛，久了容易累，卻很少說出口。',
+    innerLesson: '學會接受幫助，不等於失去主導權。',
+    strengths: ['決斷快', '敢開路', '有責任扛事'],
+    blindspots: ['固執', '聽不進意見', '容易覺得孤單'],
+    love: '喜歡有主見的對象，但容易不自覺主導關係；學會問對方想要什麼，感情會更穩。',
+    work: '適合能自主決定的角色或開創新項目；在層層指揮下容易感到受限。',
+    social: '朋友常找你拿主意；偶爾放下主導，別人會更願意靠近你。',
+    draft: false,
+  };
+}
+
+function createReading3(): NumberReading {
+  return {
+    number: 3,
+    title: TITLES[3],
+    rootNumber: ROOT_NUMBERS[3],
+    keywords: ['表達', '創意', '樂觀', '人緣'],
+    outer: '你很容易成為人群中的亮點。說話有畫面、有幽默感，懂得把氣氛帶起來，別人也常覺得你樂觀、好相處。你對美感和創意有天分，喜歡把想法說出來或做出來。',
+    inner: '內心其實比外表敏感。你很在意別人的反應，遇到低潮時可能用玩笑帶過，不想讓人看到脆弱的一面。有時點子很多，卻難以持續到完成。',
+    innerLesson: '允許自己不總是開心，真實的情緒也值得被表達。',
+    strengths: ['溝通力強', '創意豐富', '能感染他人'],
+    blindspots: ['三分鐘熱度', '逃避沉重話題', '情緒起伏'],
+    love: '需要新鮮感和交流，喜歡一起玩、一起聊的關係；沉默或冷處理會讓你特別不安。',
+    work: '適合需要創意、溝通、表現的工作，如內容、設計、業務、教學；重複性高的流程容易讓你失去動力。',
+    social: '朋友多、話題多，是聚會的開心果；要留意說話太快時，可能忽略別人的感受。',
+    draft: false,
+  };
+}
+
+function createReading8(): NumberReading {
+  return {
+    number: 8,
+    title: TITLES[8],
+    rootNumber: ROOT_NUMBERS[8],
+    keywords: ['企圖心', '掌控', '成果', '現實感'],
+    outer: '你給人能幹、有目標的印象。重視效率與結果，面對資源、金錢或決策時相當實際，別人常覺得你可靠，也很有企圖心。',
+    inner: '內心渴望穩定與掌控感，害怕失控或被看輕。你對自己要求很高，常常把壓力藏起來，用「再努力一點」來換取安全感。',
+    innerLesson: '價值不只來自成就，休息和關係也是你的一部分。',
+    strengths: ['執行力強', '有商業判斷', '能承擔壓力'],
+    blindspots: ['工作狂', '控制慾', '用成就衡量自己與他人'],
+    love: '重視承諾與實際付出，但容易把關係經營得像專案；練習表達柔軟的一面，對方會更有安全感。',
+    work: '適合管理、財務、創業或需要談判的位置；有機會發揮企圖心時最有動力。',
+    social: '朋友覺得你能幹、有辦法，遇到大事會找你；偶爾展現不完美，友誼會更親近。',
+    draft: false,
+  };
+}
+
 export const NUMBER_READINGS: Record<ReadingNumber, NumberReading> = {
-  1: createDraftReading(1),
+  1: createReading1(),
   2: createDraftReading(2),
-  3: createDraftReading(3),
+  3: createReading3(),
   4: createDraftReading(4),
   5: createDraftReading(5),
   6: createDraftReading(6),
   7: createDraftReading(7),
-  8: createDraftReading(8),
+  8: createReading8(),
   9: createDraftReading(9),
   11: createDraftReading(11),
   22: createDraftReading(22),
