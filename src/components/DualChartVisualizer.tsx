@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Sun, Moon, Circle, HelpCircle, Copy, Check, Share2 } from 'lucide-react';
 import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
+import { getContrastLevel, getContrastLevelLabel } from '@/lib/readings';
 
 interface DualChartVisualizerProps {
   result: DualChartResult;
@@ -251,14 +252,22 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare }: Du
 
         {/* Contrast Level Label */}
         <div className="relative z-10 flex items-center justify-center gap-4 text-sm">
-          <span className={cn(
-            'px-3 py-1 rounded-full font-medium',
-            contrastIndex >= 70 ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-            contrastIndex >= 40 ? 'bg-champagne/20 text-champagne border border-champagne/30' :
-            'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-          )}>
-            {contrastIndex >= 70 ? '極高反差 🌗' : contrastIndex >= 40 ? '中度反差 ☯️' : '低反差 ✨'}
-          </span>
+          {(() => {
+            const level = getContrastLevel(contrastIndex);
+            const label = getContrastLevelLabel(level);
+            const emojiMap = { high: '🌗', medium: '☯️', mild: '⚖️', low: '✨' };
+            const colorMap = {
+              high: 'bg-red-500/20 text-red-400 border border-red-500/30',
+              medium: 'bg-purple-500/20 text-purple-400 border border-purple-500/30',
+              mild: 'bg-champagne/20 text-champagne border border-champagne/30',
+              low: 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
+            };
+            return (
+              <span className={cn('px-3 py-1 rounded-full font-medium', colorMap[level])}>
+                {label} {emojiMap[level]}
+              </span>
+            );
+          })()}
           <HelpCircle className="w-4 h-4 text-champagne/40 cursor-help" aria-label="反差指數越高，代表外在性格與內在天命差異越大，擁有雙重生存智慧" />
         </div>
 

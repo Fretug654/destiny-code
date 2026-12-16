@@ -2,8 +2,8 @@
 let Solar: any;
 let Lunar: any;
 
-// Import reduceMaster for contrast index calculation (master numbers reduced to root)
-import { reduceMaster } from '@/lib/readings';
+// Import utilities from readings module for contrast index
+import { reduceMaster, getContrastLevel, getContrastLevelLabel } from '@/lib/readings';
 
 if (typeof window !== 'undefined') {
   // Client side - use require
@@ -122,12 +122,29 @@ function generate3x3Grid(year: number, month: number, day: number): number[][] {
 
 /**
  * Calculate Personal Year Number
+ * @param birthMonth - Birth month (1-12)
+ * @param birthDay - Birth day (1-31)
+ * @param referenceYear - Year to calculate for (default: current year for display; birth year for contrast index stability)
  */
-function calculatePersonalYear(birthMonth: number, birthDay: number, currentYear: number = new Date().getFullYear()): number {
-  const currentYearSum = String(currentYear).split('').reduce((sum, d) => sum + parseInt(d), 0);
+function calculatePersonalYear(birthMonth: number, birthDay: number, referenceYear: number): number {
+  const referenceYearSum = String(referenceYear).split('').reduce((sum, d) => sum + parseInt(d), 0);
   const birthMonthSum = String(birthMonth).split('').reduce((sum, d) => sum + parseInt(d), 0);
   const birthDaySum = String(birthDay).split('').reduce((sum, d) => sum + parseInt(d), 0);
-  return reduceToSingleOrMaster(currentYearSum + birthMonthSum + birthDaySum);
+  return reduceToSingleOrMaster(referenceYearSum + birthMonthSum + birthDaySum);
+}
+
+/**
+ * Calculate Personal Year for display (uses current year)
+ */
+function calculatePersonalYearCurrent(birthMonth: number, birthDay: number): number {
+  return calculatePersonalYear(birthMonth, birthDay, new Date().getFullYear());
+}
+
+/**
+ * Calculate Personal Year for contrast index (uses birth year for stability)
+ */
+function calculatePersonalYearForContrast(birthYear: number, birthMonth: number, birthDay: number): number {
+  return calculatePersonalYear(birthMonth, birthDay, birthYear);
 }
 
 /**
@@ -175,12 +192,13 @@ export function convertSolarToLunar(solarDate: Date, birthHour?: number): BirthD
 
 /**
  * Generate full numerology chart for given date components
+ * Uses current year for personalYear (display purposes)
  */
 function generateNumerologyChart(year: number, month: number, day: number): NumerologyChart {
   const lifePathNumber = calculateLifePath(year, month, day);
   const talentNumbers = calculateTalentNumbers(year, month, day);
   const grid3x3 = generate3x3Grid(year, month, day);
-  const personalYear = calculatePersonalYear(month, day);
+  const personalYear = calculatePersonalYearCurrent(month, day);
 
   const yearSum = String(year).split('').reduce((sum, d) => sum + parseInt(d), 0);
   const monthSum = String(month).split('').reduce((sum, d) => sum + parseInt(d), 0);
@@ -285,8 +303,18 @@ function generateChartAnalysis(chart: NumerologyChart, isLunar: boolean): string
  * Calculate contrast index between solar and lunar charts
  * Master numbers (11, 22, 33) are reduced to root numbers (2, 4, 6) before computing differences
  * to prevent inflated contrast indices when master numbers are present.
+ * Personal Year uses birth year as reference for stability (contrast index doesn't change annually).
  */
-function calculateContrastIndex(solar: NumerologyChart, lunar: NumerologyChart): number {
+function calculateContrastIndex(
+  solar: NumerologyChart,
+  lunar: NumerologyChart,
+  solarBirthYear: number,
+  solarBirthMonth: number,
+  solarBirthDay: number,
+  lunarBirthYear: number,
+  lunarBirthMonth: number,
+  lunarBirthDay: number
+): number {
   let diff = 0;
 
   // Life Path difference (weight 40%) - reduce master numbers first
@@ -306,9 +334,9 @@ function calculateContrastIndex(solar: NumerologyChart, lunar: NumerologyChart):
   const lunarDensity = lunar.grid3x3.flat().filter(n => n > 0).length;
   diff += Math.abs(solarDensity - lunarDensity) * 0.2;
 
-  // Personal Year difference (weight 10%) - reduce master numbers first
-  const solarPY = reduceMaster(solar.personalYear);
-  const lunarPY = reduceMaster(lunar.personalYear);
+  // Personal Year difference (weight 10%) - use birth year for stability, reduce master numbers first
+  const solarPY = reduceMaster(calculatePersonalYearForContrast(solarBirthYear, solarBirthMonth, solarBirthDay));
+  const lunarPY = reduceMaster(calculatePersonalYearForContrast(lunarBirthYear, lunarBirthMonth, lunarBirthDay));
   diff += Math.abs(solarPY - lunarPY) * 0.1;
 
   // Normalize to 0-100%
@@ -317,6 +345,7 @@ function calculateContrastIndex(solar: NumerologyChart, lunar: NumerologyChart):
 
 /**
  * Generate contrast insight for social sharing
+ * Uses four-level thresholds from readings module with neutral language
  */
 function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart, index: number): string {
   const solarLp = solar.lifePathNumber;
@@ -325,14 +354,26 @@ function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart,
   const solarMeaning = LIFE_PATH_MEANINGS[solarLp]?.title || '未知';
   const lunarMeaning = LIFE_PATH_MEANINGS[lunarLp]?.title || '未知';
 
+  const level = getContrastLevel(index);
+  const levelLabel = getContrastLevelLabel(level);
+
+  // Check if same life path numbers (true resonance)
+  const sameLifePath = solarLp === lunarLp;
+
   let insight = '';
 
-  if (index >= 70) {
-    insight = `🌗 極高反差（${index}%）：外在是「${solarMeaning}」，內心卻藏著「${lunarMeaning}」。你是活在兩個平行宇宙裡的人——世人見到的面具，與靈魂深處的真我，幾乎沒有交集。這種張力，正是你最大的天賦與挑戰。`;
-  } else if (index >= 40) {
-    insight = `☯️ 中度反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」雖有落差，卻能互補。你在社交場合展現一面，獨處時另一面，這雙重性讓你擁有雙重生存智慧。`;
-  } else {
-    insight = `✨ 低反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」高度共振，表裡如一。你不需戴面具，世人看見的就是真實的你——這種一致性，是極罕見的力量。`;
+  if (level === 'high') {
+    insight = `🌗 高反差（${index}%）：外在是「${solarMeaning}」，內心卻藏著「${lunarMeaning}」。你在社交場合與獨處時展現不同面向，這種張力是你的特質。`;
+  } else if (level === 'medium') {
+    insight = `☯️ 中度反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」有落差，也能互補。雙重性讓你擁有多樣的應對方式。`;
+  } else if (level === 'mild') {
+    insight = `⚖️ 輕度反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」較接近，內外一致性不錯。`;
+  } else { // low
+    if (sameLifePath) {
+      insight = `✨ 低反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」相同，內外一致。`;
+    } else {
+      insight = `✨ 低反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」較接近，內外一致性不錯。`;
+    }
   }
 
   return insight;
@@ -340,17 +381,28 @@ function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart,
 
 /**
  * Generate shareable text for social media
+ * Uses four-level thresholds from readings module
  */
 function generateShareableText(solar: NumerologyChart, lunar: NumerologyChart, index: number): string {
   const solarTitle = LIFE_PATH_MEANINGS[solar.lifePathNumber]?.title || '';
   const lunarTitle = LIFE_PATH_MEANINGS[lunar.lifePathNumber]?.title || '';
+
+  const level = getContrastLevel(index);
+
+  // Taglines based on new four levels
+  const taglines: Record<string, string> = {
+    high: '「世人看見的我，不是真正的我。」',
+    medium: '「雙面人生，雙倍智慧。」',
+    mild: '「內外有別，各有所長。」',
+    low: '「表裡如一，內外合一。」',
+  };
 
   return `🔮 天命密碼測試結果
 外在命格：${solar.lifePathNumber} ${solarTitle}
 內在天命：${lunar.lifePathNumber} ${lunarTitle}
 內外反差指數：${index}%
 
-${index >= 70 ? '「世人看見的我，不是真正的我。」' : index >= 40 ? '「雙面人生，雙倍智慧。」' : '「表裡如一，內外合一。」'}
+${taglines[level]}
 
 #天命密碼 #數字命理 #雙曆命理 #自我覺察`;
 }
@@ -403,8 +455,17 @@ export function calculateDualDestiny(
     birthData.lunarDay
   );
 
-  // Calculate contrast
-  const contrastIndex = calculateContrastIndex(solarChart, lunarChart);
+  // Calculate contrast (using birth year for personal year stability)
+  const contrastIndex = calculateContrastIndex(
+    solarChart,
+    lunarChart,
+    birthData.solarYear,
+    birthData.solarMonth,
+    birthData.solarDay,
+    birthData.lunarYear,
+    birthData.lunarMonth,
+    birthData.lunarDay
+  );
   const contrastInsight = generateContrastInsight(solarChart, lunarChart, contrastIndex);
   const shareableText = generateShareableText(solarChart, lunarChart, contrastIndex);
 

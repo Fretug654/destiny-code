@@ -87,7 +87,7 @@ interface BirthData {
 - [x] **Round 1**: Explore repo, create PROGRESS.md
 - [x] **Round 2**: Content data structure / type skeleton
 - [x] **Round 3**: Fix master numbers in the contrast index
-- [ ] Round 4: Personal-year decision + four-level thresholds + consistent badge
+- [x] **Round 4**: Personal-year decision + four-level thresholds + consistent badge
 - [ ] Round 5: Number content 1, 3, 8
 - [ ] Round 6: Number content 2, 4, 5
 - [ ] Round 7: Number content 6, 7, 9
@@ -156,3 +156,45 @@ interface BirthData {
 
 **Files modified**: `src/utils/destinyCalculator.ts`
 **Files created**: `scripts/test-contrast.ts`
+
+### Round 4 — 2026-12-16
+**Done**:
+- **Personal Year Decision**: Changed contrast index calculation to use birth year as reference for personal year (instead of current year), making contrast index stable across years. Display personal year still uses current year.
+  - Modified `calculatePersonalYear()` to accept explicit `referenceYear` parameter
+  - Added `calculatePersonalYearCurrent()` (uses current year) for display
+  - Added `calculatePersonalYearForContrast()` (uses birth year) for contrast index
+  - Updated `calculateContrastIndex()` to accept birth date components and use birth year for personal year
+
+- **Four-Level Thresholds** (implemented in `src/lib/readings.ts`):
+  - 0–14: 低反差 (low) — 內外相近
+  - 15–29: 輕度反差 (mild)
+  - 30–39: 中度反差 (medium)
+  - 40+: 高反差 (high)
+  - Based on 1950–2010 distribution: p25≈14, p50≈24, p75≈33, p90≈39
+
+- **Consistency & Honest Wording**:
+  - Updated `generateContrastInsight()` in `destinyCalculator.ts` to use `getContrastLevel()`/`getContrastLevelLabel()` from readings module
+  - Removed "極罕見的力量" and "高度共振/表裡如一" when life paths differ
+  - New neutral language for each level
+  - Updated `generateShareableText()` with level-based taglines
+  - Updated `DualChartVisualizer.tsx` badge to use `getContrastLevel()` for consistent thresholds, colors, labels
+
+- **Test Results** (all 8 cases pass with correct levels):
+  | Date | Index | Level | Expected Level |
+  |------|-------|-------|----------------|
+  | 1990-05-15 | 34% | 中度反差 | 中度反差 ✅ |
+  | 2001-11-23 | 22% | 輕度反差 | 輕度反差 ✅ |
+  | 1972-08-19 | 4% | 低反差 | 低反差 ✅ |
+  | 1999-12-31 | 9% | 低反差 | 低反差 ✅ |
+  | 1985-02-04 | 16% | 輕度反差 | 輕度反差 ✅ |
+  | 2008-06-06 | 34% | 中度反差 | 中度反差 ✅ |
+  | 1950-07-29 | 24% | 輕度反差 | 輕度反差 ✅ |
+  | 1950-01-05 | 24% | 輕度反差 | 輕度反差 ✅ |
+
+- Note: Index values for 3 cases changed slightly vs Round 3 due to personal year reference change (2026→birth year): 2001-11-23 (26→22%), 1985-02-04 (20→16%), 1950-01-05 (27→24%). Levels unchanged.
+
+- `npm run build` ✅ passes
+- `npm run lint` ✅ same baseline (12 errors, 24 warnings), no new errors in main code
+
+**Files modified**: `src/utils/destinyCalculator.ts`, `src/lib/readings.ts`, `src/components/DualChartVisualizer.tsx`
+**Files created**: `scripts/check-levels.ts` (temporary), updated `scripts/test-contrast.ts`
