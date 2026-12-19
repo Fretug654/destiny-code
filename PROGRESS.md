@@ -347,3 +347,29 @@ interface BirthData {
    - `http://localhost:3000/og-image.png` ✅ — HTTP 200, `image/png`, 18,379 bytes (>10 KB)
 
 **No fixes needed** — all verification checks passed cleanly.
+
+---
+
+### Shareable Cards Round 1 — 2026-12-19
+**Done**: Canvas 2D vertical share card generator with QR codes for social sharing.
+
+**Files created**:
+- `src/lib/shareCardGenerator.ts` — Offscreen Canvas 2D generator (1080x1920, 9:16 story format) producing PNG cards:
+  - Dark navy → cosmic purple gradient background with deterministic star dots
+  - Double gold border frame (outer 4px #e6c78a, inner 1px rgba 0.35)
+  - Header: "天命密碼" (gold bold 56px) + "雙曆命理解碼" (champagne 28px)
+  - Two side-by-side cards: Solar (gold accent, "陽曆·外在性格") and Lunar (purple accent, "陰曆·內在天命") with life path numbers and titles from `NUMBER_READINGS`
+  - Centerpiece: Contrast index percentage (96px) + 4-level pill badge (high=rose, medium=amber, mild=champagne, low=emerald) using `contrastReading.level/levelLabel` from result
+  - Quote box with CJK text wrapping (`wrapCjkText` helper) displaying `contrastReading.quote`
+  - Footer: QR code (220x220) in white rounded box (16px radius) + "掃碼測你的雙曆反差指數" / "也可直接與我對比雙曆默契" / `SITE_URL` (protocol stripped)
+  - Returns `{ dataUrl, blob, filename }` where filename = `destiny-code-YYYY-MM-DD.png`
+
+**Files modified**:
+- `package.json` — Added `qrcode` and `@types/qrcode` dependencies
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully)
+- `npm run lint` ✅ 12 errors, 24 warnings (same baseline, **0 new errors/warnings in shareCardGenerator.ts**)
+- TypeScript: fixed `ctx` non-null assertion (`canvas.getContext('2d')!`), custom `roundRect` helper (native `roundRect` doesn't accept `{tl,tr,br,bl}` object), removed unused `badgePaddingY` and `textMaxW` variables
+
+**Ready for commit**: `git add -A && git commit -m "feat(share): add canvas share card generator and qrcode"`
