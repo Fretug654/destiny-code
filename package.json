@@ -10,6 +10,7 @@
     "validate:content": "tsx src/lib/readings.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",
     "lunar-javascript": "^1.7.8",

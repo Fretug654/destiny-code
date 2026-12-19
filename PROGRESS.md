@@ -445,6 +445,59 @@ interface BirthData {
 
 ---
 
+### Retention Round 4 — 2026-12-19
+**Done**: Vercel Web Analytics integration + privacy policy truthful disclosure update.
+
+**Files created**: None (modifications only)
+
+**Files modified**:
+- `src/app/layout.tsx` — Added `import { Analytics } from '@vercel/analytics/next';` and `<Analytics />` after `{children}` in `<body>`
+- `src/app/privacy/page.tsx` — Updated to truthfully disclose analytics usage and saved birthday feature:
+  - Added new section **「三、網站分析」**: States Vercel Web Analytics is used (anonymous page views, device type, rough geography), **no cookies**, **no PII**, **no individual tracking**
+  - Expanded **「四、瀏覽器本地儲存」**: Mentions "記住我的生日" feature stores solar birthday in localStorage (plain text, only for auto-fill on return visits, never uploaded)
+  - Fixed section numbering: 五、分享功能 / 六、託管服務商的技術日誌 / 七、政策更新 / 八、相關連結
+  - Kept `updated="2026 年 12 月"`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 9 static routes including `/privacy`)
+- `npm run lint` ✅ 12 errors, 22 warnings (same baseline, no new errors in touched files)
+
+---
+
+### Retention Round 5 — 2026-12-19
+**Done**: Final verification of all Retention rounds (1-4) + push.
+
+**Verification Results**:
+1. **`npm run build`** ✅ — Compiles successfully, lists all 9 routes: `/`, `/_not-found`, `/methodology`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/terms`
+2. **`npm run lint`** ✅ — 12 errors, 22 warnings (total 34 ≤ baseline 36). No NEW errors/warnings in files touched by Rounds 1-4:
+   - `fortuneCalculator.ts`: 0 errors, 0 warnings
+   - `FortuneSection.tsx`: 0 errors, 0 warnings
+   - `calendarReminder.ts`: 0 errors, 0 warnings
+   - `savedBirth.ts`: 0 errors, 0 warnings
+   - `ReturnToolsSection.tsx`: 0 errors, 0 warnings
+   - `WelcomeBackBanner.tsx`: 0 errors, 0 warnings
+   - `layout.tsx`: 0 errors, 0 warnings (Analytics import)
+   - `privacy/page.tsx`: 0 errors, 0 warnings
+   - `page.tsx`: 4 issues (pre-existing only)
+3. **`npm run validate:content`** ✅ — "ALL CHECKS PASSED" (all 12 numbers + 9 grid keys complete).
+4. **`npx tsx scripts/test-contrast.ts`** ✅ — "All tests passed!" (8/8 test cases pass with correct index and level).
+5. **`npx tsx scripts/test-compare.ts`** ✅ — "All compare tests passed!" (4/4 test cases pass).
+6. **`npx tsx scripts/test-fortune.ts`** ✅ — "All fortune tests passed!" (4/4 test cases pass).
+7. **`git grep -nE "\brequire\(|\bmodule\.|__dirname" -- src`** ✅ — Only 2 allowed `require('lunar-javascript')` in `src/utils/destinyCalculator.ts`.
+8. **Production server route checks** (all HTTP 200):
+   - `http://localhost:3000/` ✅ — Contains birthday form, no error boundary
+   - `http://localhost:3000/?a=1985-02-04` ✅ — HTTP 200 (invite link flow works)
+   - `http://localhost:3000/privacy` ✅ — Contains "Vercel Web Analytics" and "記住我的生日"
+   - `http://localhost:3000/terms` ✅
+   - `http://localhost:3000/methodology` ✅
+   - `http://localhost:3000/robots.txt` ✅
+   - `http://localhost:3000/sitemap.xml` ✅
+   - `http://localhost:3000/og-image.png` ✅
+
+**All checks passed** — ready for push.
+
+---
+
 ### Shareable Cards Round 5 — 2026-12-19
 **Done**: Final verification of all Shareable Cards rounds (1-4) + push.
 
@@ -578,6 +631,59 @@ interface BirthData {
   - `WelcomeBackBanner.tsx`: **0 errors, 0 warnings**
   - `page.tsx`: 4 issues (pre-existing only)
 - `npx tsx` quick check ✅: `buildMonthlyIcs` produces valid iCalendar with `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`
+
+---
+
+### Retention Round 4 — 2026-12-19
+**Done**: Vercel Web Analytics integration + privacy policy truthful disclosure update.
+
+**Files created**: None (modifications only)
+
+**Files modified**:
+- `src/app/layout.tsx` — Added `import { Analytics } from '@vercel/analytics/next';` and `<Analytics />` after `{children}` in `<body>`
+- `src/app/privacy/page.tsx` — Updated to truthfully disclose analytics usage and saved birthday feature:
+  - Added new section **「三、網站分析」**: States Vercel Web Analytics is used (anonymous page views, device type, rough geography), **no cookies**, **no PII**, **no individual tracking**
+  - Expanded **「四、瀏覽器本地儲存」**: Mentions "記住我的生日" feature stores solar birthday in localStorage (plain text, only for auto-fill on return visits, never uploaded)
+  - Fixed section numbering: 五、分享功能 / 六、託管服務商的技術日誌 / 七、政策更新 / 八、相關連結
+  - Kept `updated="2026 年 12 月"`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 9 static routes including `/privacy`)
+- `npm run lint` ✅ 12 errors, 22 warnings (same baseline, no new errors in touched files)
+
+---
+
+### Retention Round 5 — 2026-12-19
+**Done**: Final verification of all Retention rounds (1-4) + push.
+
+**Verification Results**:
+1. **`npm run build`** ✅ — Compiles successfully, lists all 9 routes: `/`, `/_not-found`, `/methodology`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/terms`
+2. **`npm run lint`** ✅ — 12 errors, 22 warnings (total 34 ≤ baseline 36). No NEW errors/warnings in files touched by Rounds 1-4:
+   - `fortuneCalculator.ts`: 0 errors, 0 warnings
+   - `FortuneSection.tsx`: 0 errors, 0 warnings
+   - `calendarReminder.ts`: 0 errors, 0 warnings
+   - `savedBirth.ts`: 0 errors, 0 warnings
+   - `ReturnToolsSection.tsx`: 0 errors, 0 warnings
+   - `WelcomeBackBanner.tsx`: 0 errors, 0 warnings
+   - `layout.tsx`: 0 errors, 0 warnings (Analytics import)
+   - `privacy/page.tsx`: 0 errors, 0 warnings
+   - `page.tsx`: 4 issues (pre-existing only)
+3. **`npm run validate:content`** ✅ — "ALL CHECKS PASSED" (all 12 numbers + 9 grid keys complete).
+4. **`npx tsx scripts/test-contrast.ts`** ✅ — "All tests passed!" (8/8 test cases pass with correct index and level).
+5. **`npx tsx scripts/test-compare.ts`** ✅ — "All compare tests passed!" (4/4 test cases pass).
+6. **`npx tsx scripts/test-fortune.ts`** ✅ — "All fortune tests passed!" (4/4 test cases pass).
+7. **`git grep -nE "\brequire\(|\bmodule\.|__dirname" -- src`** ✅ — Only 2 allowed `require('lunar-javascript')` in `src/utils/destinyCalculator.ts`.
+8. **Production server route checks** (all HTTP 200):
+   - `http://localhost:3000/` ✅ — Contains birthday form, no error boundary
+   - `http://localhost:3000/?a=1985-02-04` ✅ — HTTP 200 (invite link flow works)
+   - `http://localhost:3000/privacy` ✅ — Contains "Vercel Web Analytics" and "記住我的生日"
+   - `http://localhost:3000/terms` ✅
+   - `http://localhost:3000/methodology` ✅
+   - `http://localhost:3000/robots.txt` ✅
+   - `http://localhost:3000/sitemap.xml` ✅
+   - `http://localhost:3000/og-image.png` ✅
+
+**All checks passed** — ready for push.
 
 ---
 
@@ -691,6 +797,59 @@ interface BirthData {
 
 ---
 
+### Retention Round 4 — 2026-12-19
+**Done**: Vercel Web Analytics integration + privacy policy truthful disclosure update.
+
+**Files created**: None (modifications only)
+
+**Files modified**:
+- `src/app/layout.tsx` — Added `import { Analytics } from '@vercel/analytics/next';` and `<Analytics />` after `{children}` in `<body>`
+- `src/app/privacy/page.tsx` — Updated to truthfully disclose analytics usage and saved birthday feature:
+  - Added new section **「三、網站分析」**: States Vercel Web Analytics is used (anonymous page views, device type, rough geography), **no cookies**, **no PII**, **no individual tracking**
+  - Expanded **「四、瀏覽器本地儲存」**: Mentions "記住我的生日" feature stores solar birthday in localStorage (plain text, only for auto-fill on return visits, never uploaded)
+  - Fixed section numbering: 五、分享功能 / 六、託管服務商的技術日誌 / 七、政策更新 / 八、相關連結
+  - Kept `updated="2026 年 12 月"`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 9 static routes including `/privacy`)
+- `npm run lint` ✅ 12 errors, 22 warnings (same baseline, no new errors in touched files)
+
+---
+
+### Retention Round 5 — 2026-12-19
+**Done**: Final verification of all Retention rounds (1-4) + push.
+
+**Verification Results**:
+1. **`npm run build`** ✅ — Compiles successfully, lists all 9 routes: `/`, `/_not-found`, `/methodology`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/terms`
+2. **`npm run lint`** ✅ — 12 errors, 22 warnings (total 34 ≤ baseline 36). No NEW errors/warnings in files touched by Rounds 1-4:
+   - `fortuneCalculator.ts`: 0 errors, 0 warnings
+   - `FortuneSection.tsx`: 0 errors, 0 warnings
+   - `calendarReminder.ts`: 0 errors, 0 warnings
+   - `savedBirth.ts`: 0 errors, 0 warnings
+   - `ReturnToolsSection.tsx`: 0 errors, 0 warnings
+   - `WelcomeBackBanner.tsx`: 0 errors, 0 warnings
+   - `layout.tsx`: 0 errors, 0 warnings (Analytics import)
+   - `privacy/page.tsx`: 0 errors, 0 warnings
+   - `page.tsx`: 4 issues (pre-existing only)
+3. **`npm run validate:content`** ✅ — "ALL CHECKS PASSED" (all 12 numbers + 9 grid keys complete).
+4. **`npx tsx scripts/test-contrast.ts`** ✅ — "All tests passed!" (8/8 test cases pass with correct index and level).
+5. **`npx tsx scripts/test-compare.ts`** ✅ — "All compare tests passed!" (4/4 test cases pass).
+6. **`npx tsx scripts/test-fortune.ts`** ✅ — "All fortune tests passed!" (4/4 test cases pass).
+7. **`git grep -nE "\brequire\(|\bmodule\.|__dirname" -- src`** ✅ — Only 2 allowed `require('lunar-javascript')` in `src/utils/destinyCalculator.ts`.
+8. **Production server route checks** (all HTTP 200):
+   - `http://localhost:3000/` ✅ — Contains birthday form, no error boundary
+   - `http://localhost:3000/?a=1985-02-04` ✅ — HTTP 200 (invite link flow works)
+   - `http://localhost:3000/privacy` ✅ — Contains "Vercel Web Analytics" and "記住我的生日"
+   - `http://localhost:3000/terms` ✅
+   - `http://localhost:3000/methodology` ✅
+   - `http://localhost:3000/robots.txt` ✅
+   - `http://localhost:3000/sitemap.xml` ✅
+   - `http://localhost:3000/og-image.png` ✅
+
+**All checks passed** — ready for push.
+
+---
+
 ### Shareable Cards Round 5 — 2026-12-19
 **Done**: Final verification of all Shareable Cards rounds (1-4) + push.
 
@@ -824,3 +983,56 @@ interface BirthData {
   - `WelcomeBackBanner.tsx`: **0 errors, 0 warnings**
   - `page.tsx`: 4 issues (pre-existing only)
 - `npx tsx` quick check ✅: `buildMonthlyIcs` produces valid iCalendar with `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`
+
+---
+
+### Retention Round 4 — 2026-12-19
+**Done**: Vercel Web Analytics integration + privacy policy truthful disclosure update.
+
+**Files created**: None (modifications only)
+
+**Files modified**:
+- `src/app/layout.tsx` — Added `import { Analytics } from '@vercel/analytics/next';` and `<Analytics />` after `{children}` in `<body>`
+- `src/app/privacy/page.tsx` — Updated to truthfully disclose analytics usage and saved birthday feature:
+  - Added new section **「三、網站分析」**: States Vercel Web Analytics is used (anonymous page views, device type, rough geography), **no cookies**, **no PII**, **no individual tracking**
+  - Expanded **「四、瀏覽器本地儲存」**: Mentions "記住我的生日" feature stores solar birthday in localStorage (plain text, only for auto-fill on return visits, never uploaded)
+  - Fixed section numbering: 五、分享功能 / 六、託管服務商的技術日誌 / 七、政策更新 / 八、相關連結
+  - Kept `updated="2026 年 12 月"`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 9 static routes including `/privacy`)
+- `npm run lint` ✅ 12 errors, 22 warnings (same baseline, no new errors in touched files)
+
+---
+
+### Retention Round 5 — 2026-12-19
+**Done**: Final verification of all Retention rounds (1-4) + push.
+
+**Verification Results**:
+1. **`npm run build`** ✅ — Compiles successfully, lists all 9 routes: `/`, `/_not-found`, `/methodology`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/terms`
+2. **`npm run lint`** ✅ — 12 errors, 22 warnings (total 34 ≤ baseline 36). No NEW errors/warnings in files touched by Rounds 1-4:
+   - `fortuneCalculator.ts`: 0 errors, 0 warnings
+   - `FortuneSection.tsx`: 0 errors, 0 warnings
+   - `calendarReminder.ts`: 0 errors, 0 warnings
+   - `savedBirth.ts`: 0 errors, 0 warnings
+   - `ReturnToolsSection.tsx`: 0 errors, 0 warnings
+   - `WelcomeBackBanner.tsx`: 0 errors, 0 warnings
+   - `layout.tsx`: 0 errors, 0 warnings (Analytics import)
+   - `privacy/page.tsx`: 0 errors, 0 warnings
+   - `page.tsx`: 4 issues (pre-existing only)
+3. **`npm run validate:content`** ✅ — "ALL CHECKS PASSED" (all 12 numbers + 9 grid keys complete).
+4. **`npx tsx scripts/test-contrast.ts`** ✅ — "All tests passed!" (8/8 test cases pass with correct index and level).
+5. **`npx tsx scripts/test-compare.ts`** ✅ — "All compare tests passed!" (4/4 test cases pass).
+6. **`npx tsx scripts/test-fortune.ts`** ✅ — "All fortune tests passed!" (4/4 test cases pass).
+7. **`git grep -nE "\brequire\(|\bmodule\.|__dirname" -- src`** ✅ — Only 2 allowed `require('lunar-javascript')` in `src/utils/destinyCalculator.ts`.
+8. **Production server route checks** (all HTTP 200):
+   - `http://localhost:3000/` ✅ — Contains birthday form, no error boundary
+   - `http://localhost:3000/?a=1985-02-04` ✅ — HTTP 200 (invite link flow works)
+   - `http://localhost:3000/privacy` ✅ — Contains "Vercel Web Analytics" and "記住我的生日"
+   - `http://localhost:3000/terms` ✅
+   - `http://localhost:3000/methodology` ✅
+   - `http://localhost:3000/robots.txt` ✅
+   - `http://localhost:3000/sitemap.xml` ✅
+   - `http://localhost:3000/og-image.png` ✅
+
+**All checks passed** — ready for push.
