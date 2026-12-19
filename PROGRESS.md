@@ -265,3 +265,23 @@ interface BirthData {
 - `npm run build` ✅ passes, includes `/privacy` and `/terms` as static pages
 - `npm run lint` ✅ 12 errors, 25 warnings (same baseline, no new errors in touched files)
 - No `href="#"` remains in `src/app/page.tsx` or `src/components/SiteFooter.tsx`
+
+---
+
+### Trust Basics Round 2 — 2026-12-19
+**Done**: `/methodology` page with detailed calculation explanations + header and footer links.
+
+**Files created**:
+- `src/app/methodology/page.tsx` — Server component using `InfoPageLayout`, Traditional Chinese (Taiwan wording). Four sections matching actual code:
+  1. **雙曆：陽曆與農曆** — `lunar-javascript` conversion, solar=外在性格, lunar=內在天命, 子時(23時)次日規則
+  2. **生命路徑數** — 數字相加化簡規則、大師數 11/22/33 保留、天賦數說明、12 種數字完整對照表（含稱號、特質、陰影）
+  3. **九宮格** — 月日補零、1-9 計數、洛書固定排版（4謀略/9理想/2合作 | 3表達/5核心/7智慧 | 8權威/1開創/6責任）、連線數判定
+  4. **反差指數與四個等級** — `reduceMaster` 先化簡、權重：生命路徑 40%、三天賦數 30%、九宮格 20%、流年(出生年基準) 10%、公式 `min(100, round(diff*100/9))`、四等級：0-14% 低反差、15-29% 輕度反差、30-39% 中度反差、40%+ 高反差、本地確定性計算提醒 + 回首頁連結
+
+**Files modified**:
+- `src/components/SiteFooter.tsx` — Added `<Link href="/methodology">計算方式</Link>` before privacy link
+- `src/app/page.tsx` — Added "計算方式" link in top header nav (imported `Link` from `next/link`)
+
+**Verification**:
+- `npm run build` ✅ passes, includes `/methodology` as static page
+- `npm run lint` ✅ 12 errors, 25 warnings (same baseline, no new errors in touched files)

@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { calculateDualDestiny, BirthData, DualChartResult } from '@/utils/destinyCalculator';
 import { hasPremiumAccess } from '@/services/userService';
 import { cn } from '@/lib/utils';
@@ -151,6 +152,9 @@ export default function HomePage() {
               </span>
             </div>
             <div className="hidden md:flex items-center gap-4">
+              <Link href="/methodology" className="text-sm text-champagne/60 hover:text-champagne transition-colors">
+                計算方式
+              </Link>
               <span className="text-sm text-champagne/60">雙曆命理解碼</span>
             </div>
           </nav>

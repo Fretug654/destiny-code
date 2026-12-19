@@ -10,8 +10,12 @@ export default function SiteFooter() {
         <p className="text-xs text-champagne/30">
           僅供娛樂與自我探索參考，不構成專業命理諮詢 · 計算引擎基於 lunar-javascript
         </p>
-        <div className="flex items-center justify-center gap-4 text-xs text-champagne/30">
+        <div className="flex items-center justify-center gap-4 text-xs text-champagne/30 flex-wrap">
           <span>© 2025 天命密碼</span>
+          <span>·</span>
+          <Link href="/methodology" className="hover:text-champagne transition-colors">
+            計算方式
+          </Link>
           <span>·</span>
           <Link href="/privacy" className="hover:text-champagne transition-colors">
             隱私權政策
