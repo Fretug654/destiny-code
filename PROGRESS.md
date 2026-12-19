@@ -246,3 +246,22 @@ interface BirthData {
 - `npm run build` ✅ compiles successfully
 - `npm run lint` ✅ no new errors in readings.ts (baseline 12 errors, 25 warnings unchanged)
 - No `require.main` or `module` code references remain (only in comment)
+
+---
+
+### Trust Basics Round 1 — 2026-12-19
+**Done**: Privacy Policy and Terms of Service pages with shared footer component.
+
+**Files created**:
+- `src/components/SiteFooter.tsx` — Server component with dark navy/gold design, proper `next/link` links to `/privacy` and `/terms`
+- `src/components/InfoPageLayout.tsx` — Server component layout with header (Sparkles logo + "← 回到首頁"), article card, and footer
+- `src/app/privacy/page.tsx` — Privacy policy (Traditional Chinese, Taiwan wording): local-only calculations, no personal data collected, localStorage only for anonymous guest ID + membership flag, share via browser APIs, Vercel technical logs, policy updates, link to `/terms`
+- `src/app/terms/page.tsx` — Terms of service (Traditional Chinese, Taiwan wording): service scope, entertainment-only disclaimer, usage rules, IP rights (users own their results), disclaimer, future paid features notice, terms updates, link to `/privacy`
+
+**Files modified**:
+- `src/app/page.tsx` — Replaced inline footer with `<SiteFooter />` import
+
+**Verification**:
+- `npm run build` ✅ passes, includes `/privacy` and `/terms` as static pages
+- `npm run lint` ✅ 12 errors, 25 warnings (same baseline, no new errors in touched files)
+- No `href="#"` remains in `src/app/page.tsx` or `src/components/SiteFooter.tsx`
