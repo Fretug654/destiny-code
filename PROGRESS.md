@@ -434,6 +434,44 @@ interface BirthData {
 
 ---
 
+### Retention Round 1 — 2026-12-19
+**Done**: Pure daily & monthly fortune calculator + unit test.
+
+**Files created**:
+- `src/utils/fortuneCalculator.ts` — Browser-safe pure TS module:
+  - `reduceToDigit(n)`: sums digits until 1..9 (no master numbers)
+  - `DailyFortune` interface: `{ dateLabel, personalDay, energyScore, themeTitle, outerAdvice, innerAdvice, luckyColor, luckyNumber, luckyAction }`
+  - `calculateDailyFortune(result, referenceDate)`:
+    - `personalYear = reduceToDigit(birthMonth + birthDay + refYear)`
+    - `personalMonth = reduceToDigit(personalYear + refMonth)`
+    - `personalDay = reduceToDigit(personalMonth + refDay)`
+    - 9-entry `DAILY_FORTUNE_TABLE` (theme, luckyColor, luckyAction) in Traditional Chinese (Taiwan wording, 「你」)
+    - `outerAdvice` mixes `themeTitle` + `NUMBER_READINGS[reduceMaster(solarLP)].title`
+    - `innerAdvice` mixes `themeTitle` + `NUMBER_READINGS[reduceMaster(lunarLP)].title`
+    - `energyScore = 60 + ((personalDay*7 + solarLP*3 + lunarLP*5 + refDay) % 39)` → 60..98
+    - `luckyNumber = reduceToDigit(personalDay + lunarLP)`
+  - `MonthlyFortune` interface: `{ monthLabel, personalMonth, themeTitle, summary, careerTip, loveTip, reminder }`
+  - `calculateMonthlyFortune(result, referenceDate)`:
+    - `personalMonth = reduceToDigit(personalYear + refMonth)`
+    - 9-entry `MONTHLY_FORTUNE_TABLE` (theme, careerTip, loveTip, reminder)
+    - Traditional Chinese (Taiwan wording)
+
+- `scripts/test-fortune.ts` — Runnable test suite (4 cases):
+  - (a) Same birthday + same date → deep-equal outputs ✅
+  - (b) 1985-02-04 on 2026-12-19 vs 2026-12-20 → different personalDay ✅
+  - (c) Master birthday 1950-07-29 → personalDay/personalMonth 1..9, energyScore 60..98, no NaN ✅
+  - (d) 5 birthdays × 3 dates → all string fields non-empty ✅
+
+**Files modified**: None (only new files created)
+
+**Verification**:
+- `npx tsx scripts/test-fortune.ts` ✅ "All fortune tests passed!"
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `fortuneCalculator.ts`: **0 errors, 0 warnings**
+
+---
+
 ### Shareable Cards Round 3 — 2026-12-19
 **Done**: Pure friend/partner compatibility calculator + unit test.
 
@@ -530,3 +568,41 @@ interface BirthData {
    - `http://localhost:3000/og-image.png` ✅
 
 **All checks passed** — ready for push.
+
+---
+
+### Retention Round 1 — 2026-12-19
+**Done**: Pure daily & monthly fortune calculator + unit test.
+
+**Files created**:
+- `src/utils/fortuneCalculator.ts` — Browser-safe pure TS module:
+  - `reduceToDigit(n)`: sums digits until 1..9 (no master numbers)
+  - `DailyFortune` interface: `{ dateLabel, personalDay, energyScore, themeTitle, outerAdvice, innerAdvice, luckyColor, luckyNumber, luckyAction }`
+  - `calculateDailyFortune(result, referenceDate)`:
+    - `personalYear = reduceToDigit(birthMonth + birthDay + refYear)`
+    - `personalMonth = reduceToDigit(personalYear + refMonth)`
+    - `personalDay = reduceToDigit(personalMonth + refDay)`
+    - 9-entry `DAILY_FORTUNE_TABLE` (theme, luckyColor, luckyAction) in Traditional Chinese (Taiwan wording, 「你」)
+    - `outerAdvice` mixes `themeTitle` + `NUMBER_READINGS[reduceMaster(solarLP)].title`
+    - `innerAdvice` mixes `themeTitle` + `NUMBER_READINGS[reduceMaster(lunarLP)].title`
+    - `energyScore = 60 + ((personalDay*7 + solarLP*3 + lunarLP*5 + refDay) % 39)` → 60..98
+    - `luckyNumber = reduceToDigit(personalDay + lunarLP)`
+  - `MonthlyFortune` interface: `{ monthLabel, personalMonth, themeTitle, summary, careerTip, loveTip, reminder }`
+  - `calculateMonthlyFortune(result, referenceDate)`:
+    - `personalMonth = reduceToDigit(personalYear + refMonth)`
+    - 9-entry `MONTHLY_FORTUNE_TABLE` (theme, careerTip, loveTip, reminder)
+    - Traditional Chinese (Taiwan wording)
+
+- `scripts/test-fortune.ts` — Runnable test suite (4 cases):
+  - (a) Same birthday + same date → deep-equal outputs ✅
+  - (b) 1985-02-04 on 2026-12-19 vs 2026-12-20 → different personalDay ✅
+  - (c) Master birthday 1950-07-29 → personalDay/personalMonth 1..9, energyScore 60..98, no NaN ✅
+  - (d) 5 birthdays × 3 dates → all string fields non-empty ✅
+
+**Files modified**: None (only new files created)
+
+**Verification**:
+- `npx tsx scripts/test-fortune.ts` ✅ "All fortune tests passed!"
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `fortuneCalculator.ts`: **0 errors, 0 warnings**
