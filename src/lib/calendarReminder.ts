@@ -15,9 +15,12 @@ function formatDtStamp(now: Date): string {
   return now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 }
 
-/** Format all-day date as yyyymmdd */
+/** Format all-day date as yyyymmdd (local calendar date, not UTC) */
 function formatDate(date: Date): string {
-  return date.toISOString().split('T')[0].replace(/-/g, '');
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}${m}${d}`;
 }
 
 /** Add days to a date (returns new Date) */
