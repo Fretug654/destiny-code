@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Lock, Unlock, Sparkles, Brain, Calendar, Eye, EyeOff, ChevronDown, ChevronUp, CreditCard, Gift } from 'lucide-react';
+import { Lock, Unlock, Sparkles, Brain, Calendar, ChevronDown, ChevronUp, CreditCard } from 'lucide-react';
 import { DeepReportLocked } from '@/utils/destinyCalculator';
 import { PAYMENT_PLANS, formatPrice, mockSuccessfulPaymentForTesting } from '@/services/paymentService';
 import { upgradeToPremium, hasPremiumAccess, getCurrentUser } from '@/services/userService';
@@ -187,16 +187,7 @@ export default function PaywallReportCard({
                     </div>
                   </div>
 
-                  {/* Expand/Collapse for unlocked */}
-                  {unlocked && content.length > 500 && (
-                    <button
-                      className="flex-shrink-0 p-1 text-champagne/50 hover:text-champagne transition-colors"
-                      aria-label="展開/收合"
-                    >
-                      <ChevronDown className="w-5 h-5" />
-                    </button>
-                  )}
-                </div>
+                                  </div>
               </div>
 
               {!isLast && (
@@ -303,24 +294,6 @@ export default function PaywallReportCard({
               🧪 開發測試：點擊上方按鈕即可模擬解鎖（無實際扣款）
             </p>
           </div>
-        </div>
-      )}
-
-      {/* Unlocked content actions */}
-      {unlocked && (
-        <div className="flex gap-3 pt-2 border-t border-champagne/20">
-          <button
-            className="flex-1 py-2 px-4 rounded-lg bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors flex items-center justify-center gap-2 text-sm font-medium"
-          >
-            <Eye className="w-4 h-4" />
-            查看完整報告
-          </button>
-          <button
-            className="flex-1 py-2 px-4 rounded-lg bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-purple-500/30"
-          >
-            <Gift className="w-4 h-4" />
-            送給好友測試
-          </button>
         </div>
       )}
     </div>

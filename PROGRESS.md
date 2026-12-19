@@ -305,3 +305,23 @@ interface BirthData {
 - `npm run lint` ✅ 12 errors, 25 warnings (same baseline, no new errors in touched files)
 - `destiny-code.app` no longer appears in `src/app/layout.tsx`
 - `public/og-image.png` exists (17.9 KB)
+
+---
+
+### Trust Basics Round 4 — 2026-12-19
+**Done**: Mock paywall hidden behind `NEXT_PUBLIC_ENABLE_PAYWALL` feature flag (defaults to OFF), dead buttons removed.
+
+**Files created**:
+- `src/lib/features.ts` — Exports `ENABLE_PAYWALL = process.env.NEXT_PUBLIC_ENABLE_PAYWALL === 'true'` (defaults to `false`).
+
+**Files modified**:
+- `src/app/page.tsx` — Import `ENABLE_PAYWALL` from `@/lib/features`. Wrapped `<PaywallReportCard ... />` in `{ENABLE_PAYWALL && ( ... )}`. Dynamic import and `isUnlocked` state kept intact.
+- `src/components/PaywallReportCard.tsx` — Removed 3 dead buttons with no `onClick`:
+  a) "Expand/Collapse for unlocked" chevron button (`aria-label="展開/收合"`, lines ~190-197).
+  b) "Unlocked content actions" block containing "查看完整報告" and "送給好友測試" (lines ~309-325).
+  - Removed unused `Eye` and `Gift` from `lucide-react` import (kept `ChevronDown`, `ChevronUp`). No other changes.
+- `src/app/layout.tsx` — Changed `description` from "免費測試，付費解鎖深度報告。" to "免費測試。".
+
+**Verification**:
+- `npm run build` ✅ passes
+- `npm run lint` ✅ 12 errors, 24 warnings (baseline was 12 errors, 25 warnings; PaywallReportCard warnings reduced from 6 to 5). No NEW lint errors in touched files.

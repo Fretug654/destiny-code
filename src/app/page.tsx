@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { calculateDualDestiny, BirthData, DualChartResult } from '@/utils/destinyCalculator';
 import { hasPremiumAccess } from '@/services/userService';
 import { cn } from '@/lib/utils';
+import { ENABLE_PAYWALL } from '@/lib/features';
 import SiteFooter from '@/components/SiteFooter';
 
 // Dynamic imports for heavy components
@@ -191,11 +192,13 @@ export default function HomePage() {
                 />
 
                 {/* Paywall Report Card */}
-                <PaywallReportCard
-                  deepReport={result.deepReportPreview}
-                  isUnlocked={isUnlocked}
-                  onUnlockChange={handleUnlockChange}
-                />
+                {ENABLE_PAYWALL && (
+                  <PaywallReportCard
+                    deepReport={result.deepReportPreview}
+                    isUnlocked={isUnlocked}
+                    onUnlockChange={handleUnlockChange}
+                  />
+                )}
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
