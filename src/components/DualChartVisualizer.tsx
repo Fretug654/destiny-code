@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Sun, Moon, Circle, HelpCircle, Copy, Check, Share2 } from 'lucide-react';
+import { Sun, Moon, Circle, HelpCircle, Copy, Check, Share2, ImageDown } from 'lucide-react';
 import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
 import { getContrastLevel, getContrastLevelLabel, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
@@ -10,6 +10,7 @@ interface DualChartVisualizerProps {
   result: DualChartResult;
   onCopyShare?: (text: string) => void;
   onShare?: (text: string) => void;
+  onOpenShareCard?: () => void;
 }
 
 const GRID_POSITIONS = [
@@ -340,7 +341,7 @@ function ContrastReadingDisplay({ reading }: { reading: ContrastReading }) {
   );
 }
 
-export default function DualChartVisualizer({ result, onCopyShare, onShare }: DualChartVisualizerProps) {
+export default function DualChartVisualizer({ result, onCopyShare, onShare, onOpenShareCard }: DualChartVisualizerProps) {
   const { solar, lunar, contrastIndex, contrastInsight, shareableText, contrastReading } = result;
 
   const handleCopy = async () => {
@@ -521,6 +522,15 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare }: Du
             系統分享
           </button>
         </div>
+        {onOpenShareCard && (
+          <button
+            onClick={onOpenShareCard}
+            className="w-full mt-3 py-2.5 px-4 rounded-lg bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-champagne/30"
+          >
+            <ImageDown className="w-4 h-4" />
+            生成分享圖卡
+          </button>
+        )}
       </div>
     </div>
   );

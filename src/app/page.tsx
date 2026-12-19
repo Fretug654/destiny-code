@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart } from 'lucide-react';
+import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart, ImageDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { calculateDualDestiny, BirthData, DualChartResult } from '@/utils/destinyCalculator';
@@ -44,6 +44,21 @@ const PaywallReportCard = dynamic(() => import('@/components/PaywallReportCard')
         <div className="h-32 bg-navy/50 rounded-xl" />
         <div className="h-32 bg-navy/50 rounded-xl" />
         <div className="h-32 bg-navy/50 rounded-xl" />
+      </div>
+    </div>
+  ),
+  ssr: false,
+});
+
+const ShareCardModal = dynamic(() => import('@/components/ShareCardModal').then(m => m.default), {
+  loading: () => (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
+      <div className="relative w-full max-w-md animate-slide-up bg-navy/95 border border-champagne/30 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="p-12 flex flex-col items-center justify-center">
+          <div className="w-10 h-10 border-3 border-champagne/30 border-t-champagne rounded-full animate-spin" />
+          <p className="mt-4 text-champagne/60 text-sm">載入分享圖卡中…</p>
+        </div>
       </div>
     </div>
   ),
@@ -126,6 +141,7 @@ export default function HomePage() {
     setIsUnlocked(false);
     setError(null);
     setCopiedText(null);
+    setShowShareModal(false);
   }, []);
 
   return (
@@ -189,6 +205,7 @@ export default function HomePage() {
                   result={result}
                   onCopyShare={handleCopyShare}
                   onShare={handleShare}
+                  onOpenShareCard={() => setShowShareModal(true)}
                 />
 
                 {/* Paywall Report Card */}
@@ -208,6 +225,13 @@ export default function HomePage() {
                   >
                     <Moon className="w-4 h-4" />
                     重新測算
+                  </button>
+                  <button
+                    onClick={() => setShowShareModal(true)}
+                    className="flex-1 py-3 px-6 rounded-xl bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all font-medium flex items-center justify-center gap-2 shadow-lg shadow-champagne/30"
+                  >
+                    <ImageDown className="w-4 h-4" />
+                    生成分享圖卡
                   </button>
                   <button
                     onClick={() => handleShare(result.shareableText)}
@@ -312,6 +336,16 @@ export default function HomePage() {
                   已複製到剪貼簿
                 </div>
               </div>
+            )}
+
+            {/* Share Card Modal */}
+            {result && (
+              <ShareCardModal
+                open={showShareModal}
+                onClose={() => setShowShareModal(false)}
+                result={result}
+                birthData={result.birthData}
+              />
             )}
           </div>
         </section>

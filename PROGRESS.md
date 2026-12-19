@@ -373,3 +373,31 @@ interface BirthData {
 - TypeScript: fixed `ctx` non-null assertion (`canvas.getContext('2d')!`), custom `roundRect` helper (native `roundRect` doesn't accept `{tl,tr,br,bl}` object), removed unused `badgePaddingY` and `textMaxW` variables
 
 **Ready for commit**: `git add -A && git commit -m "feat(share): add canvas share card generator and qrcode"`
+
+---
+
+### Shareable Cards Round 2 — 2026-12-19
+**Done**: Share card preview modal with download and mobile share integration.
+
+**Files created**:
+- `src/components/ShareCardModal.tsx` — Accessible client-side modal (`'use client'`) with:
+  - Props: `{ open, onClose, result, birthData }` using existing `showShareModal`/`setShowShareModal` state
+  - Async `useEffect` with `cancelled` cleanup flag generating card via `generateShareCard()` (no synchronous `setState` in effect body per React 19 ESLint rule)
+  - Dark navy/gold modal (`fixed inset-0 z-50 bg-black/75 backdrop-blur-sm`), Escape key & backdrop click close
+  - Header: "專屬雙曆分享圖卡" + close button (`X` from `lucide-react`)
+  - Live preview: loading spinner → `<img src={card.dataUrl}>` with `// eslint-disable-next-line @next/next/no-img-element` for iOS long-press save
+  - Buttons: "下載圖片" (creates temporary `<a download>`), "分享圖片" (uses `navigator.canShare`/`navigator.share` with `File` from blob; ignores `AbortError`; falls back to download + inline status "已下載圖片，可直接上傳到 IG / Threads / LINE 分享")
+  - Subtle hint: "手機用戶長按上方圖片，也可直接儲存至相簿"
+  - Traditional Chinese (Taiwan wording, 「你」), no raw `"` in JSX text
+
+**Files modified**:
+- `src/components/DualChartVisualizer.tsx` — Added optional `onOpenShareCard?: () => void` prop; added primary gold "生成分享圖卡" button (with `ImageDown` icon) in Social Share Card section when prop provided
+- `src/app/page.tsx` — Added `ImageDown` import; pass `onOpenShareCard={() => setShowShareModal(true)}` to `<DualChartVisualizer />`; added gold "生成分享圖卡" button in Action Buttons row; render `<ShareCardModal open={showShareModal} onClose={() => setShowShareModal(false)} result={result} birthData={result.birthData} />`; reset `setShowShareModal(false)` in `handleReset`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes generated)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `ShareCardModal.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing: 2 `@typescript-eslint/no-unused-vars`, 2 `@typescript-eslint/no-explicit-any`)
+  - `DualChartVisualizer.tsx`: 3 issues (pre-existing: 2 `react/no-unescaped-entities`, 1 `@typescript-eslint/no-unused-vars`)
+- No new errors/warnings in touched files vs baseline
