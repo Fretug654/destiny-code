@@ -78,6 +78,19 @@ const CompareSection = dynamic(() => import('@/components/CompareSection').then(
   ssr: false,
 });
 
+const FortuneSection = dynamic(() => import('@/components/FortuneSection').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-5 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/3" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+    </div>
+  ),
+  ssr: false,
+});
+
 // Safe subscribe function for useSyncExternalStore (no-op)
 const emptySubscribe = () => () => {};
 
@@ -231,6 +244,9 @@ export default function HomePage() {
                   onShare={handleShare}
                   onOpenShareCard={() => setShowShareModal(true)}
                 />
+
+                {/* Fortune Section */}
+                <FortuneSection result={result} />
 
                 {/* Compare Section */}
                 <CompareSection

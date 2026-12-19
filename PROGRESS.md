@@ -472,6 +472,33 @@ interface BirthData {
 
 ---
 
+### Retention Round 2 — 2026-12-19
+**Done**: Daily & monthly fortune UI wired into page.tsx.
+
+**Files created**:
+- `src/components/FortuneSection.tsx` — Client component with:
+  - Props: `{ result: DualChartResult }`
+  - Mounted flag via `useSyncExternalStore` (no `useEffect`/`setState`)
+  - `useMemo` for `daily`/`monthly` using `calculateDailyFortune`/`calculateMonthlyFortune` with `new Date()` (only after mount)
+  - Skeleton placeholder before mount (avoids hydration mismatch)
+  - State: `tab` ('day'|'month'), `copied` (reset via `setTimeout` in click handler, not effect)
+  - Dark navy/gold/purple card: Header "你的雙曆運勢" + two-tab switch ("今日運勢"/"本月運勢") with `aria-selected`
+  - Today tab: `dateLabel`, energy score badge (`energyScore 分`), `themeTitle`, "今日外在行動" (`outerAdvice`), "今日內在覺察" (`innerAdvice`), three chips (幸運色/幸運數字/今日小建議), "複製今日運勢" button (copies clean Chinese summary + `SITE_URL`)
+  - Month tab: `monthLabel`, `themeTitle`, `summary`, "工作／學業", "感情／人際", "本月關鍵提醒"
+  - Traditional Chinese (Taiwan wording, 「你」), no raw `"` in JSX text
+
+**Files modified**:
+- `src/app/page.tsx` — Added `FortuneSection` dynamic import (`ssr: false`); rendered `<FortuneSection result={result} />` below `<DualChartVisualizer />` and above `<CompareSection />`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `FortuneSection.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing only)
+- No new errors/warnings in touched files vs baseline
+
+---
+
 ### Shareable Cards Round 3 — 2026-12-19
 **Done**: Pure friend/partner compatibility calculator + unit test.
 
@@ -606,3 +633,30 @@ interface BirthData {
 - `npm run build` ✅ passes (compiles successfully, all 7 static routes)
 - `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
   - `fortuneCalculator.ts`: **0 errors, 0 warnings**
+
+---
+
+### Retention Round 2 — 2026-12-19
+**Done**: Daily & monthly fortune UI wired into page.tsx.
+
+**Files created**:
+- `src/components/FortuneSection.tsx` — Client component with:
+  - Props: `{ result: DualChartResult }`
+  - Mounted flag via `useSyncExternalStore` (no `useEffect`/`setState`)
+  - `useMemo` for `daily`/`monthly` using `calculateDailyFortune`/`calculateMonthlyFortune` with `new Date()` (only after mount)
+  - Skeleton placeholder before mount (avoids hydration mismatch)
+  - State: `tab` ('day'|'month'), `copied` (reset via `setTimeout` in click handler, not effect)
+  - Dark navy/gold/purple card: Header "你的雙曆運勢" + two-tab switch ("今日運勢"/"本月運勢") with `aria-selected`
+  - Today tab: `dateLabel`, energy score badge (`energyScore 分`), `themeTitle`, "今日外在行動" (`outerAdvice`), "今日內在覺察" (`innerAdvice`), three chips (幸運色/幸運數字/今日小建議), "複製今日運勢" button (copies clean Chinese summary + `SITE_URL`)
+  - Month tab: `monthLabel`, `themeTitle`, `summary`, "工作／學業", "感情／人際", "本月關鍵提醒"
+  - Traditional Chinese (Taiwan wording, 「你」), no raw `"` in JSX text
+
+**Files modified**:
+- `src/app/page.tsx` — Added `FortuneSection` dynamic import (`ssr: false`); rendered `<FortuneSection result={result} />` below `<DualChartVisualizer />` and above `<CompareSection />`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `FortuneSection.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing only)
+- No new errors/warnings in touched files vs baseline
