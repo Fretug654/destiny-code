@@ -404,6 +404,47 @@ interface BirthData {
 
 ---
 
+### Retention Round 3 — 2026-12-19
+**Done**: Calendar .ics reminders + opt-in saved birthday + return tools UI + welcome back banner.
+
+**Files created**:
+- `src/lib/calendarReminder.ts` — Zero-dep iCalendar generator (client-only, explicit `now: Date`):
+  - `buildBirthdayIcs(month, day, now)`: next upcoming birthday (today counts; Feb 29 → Feb 28 non-leap), all-day `DTSTART;VALUE=DATE`, `VALARM -P1D`
+  - `buildMonthlyIcs(now)`: next 1st of month, `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`, `VALARM PT9H` (9am)
+  - `downloadIcs(content, filename)`: Blob `text/calendar;charset=utf-8` + temporary `<a download>`
+  - Lines joined with `\r\n`, proper escaping, `UID` + `@destiny-code`, `PRODID:-//Destiny Code//ZH-TW`
+- `src/lib/savedBirth.ts` — Opt-in localStorage birth storage:
+  - `KEY='destiny_code_saved_birth'`, `SavedBirth = { year, month, day, hour? }`
+  - `saveBirth`, `clearBirth` (try/catch localStorage), dispatch `CustomEvent('destiny-saved-birth')`
+  - `useSyncExternalStore` store: `subscribeSavedBirth(cb)` (listens `storage` + custom event), `getSavedBirthSnapshot()` (raw string), `parseSavedBirth(raw) → SavedBirth | null`
+  - Server snapshot = `null`, never auto-save
+- `src/components/ReturnToolsSection.tsx` — Client component with:
+  - Props: `{ birthData: BirthData }`
+  - Buttons: "加入下次生日提醒 (.ics)" (`buildBirthdayIcs`), "加入每月 1 號運勢提醒 (.ics)" (`buildMonthlyIcs`), `new Date()` only in click handlers
+  - Saved birth toggle via `useSyncExternalStore`: "記住我的生日（僅存本機）" / "已記住，點此清除"
+  - Note: "只存在你的瀏覽器，不會上傳"
+- `src/components/WelcomeBackBanner.tsx` — Client component with:
+  - Props: `{ onOpen: (s: SavedBirth) => void }`
+  - Reads saved birth via `useSyncExternalStore`
+  - Shows gold banner: "歡迎回來！一鍵查看今日運勢（YYYY-MM-DD）" + "查看運勢" / "清除" buttons
+
+**Files modified**:
+- `src/app/page.tsx` — Dynamic imports (`ssr: false`) for both components:
+  - Results view: `<ReturnToolsSection birthData={result.birthData} />` below `<CompareSection />`
+  - Hero (no result): `<WelcomeBackBanner onOpen={...} />` above `<BirthInputForm />`; `onOpen` calls existing `handleSubmit({ solarDate: new Date(year, month-1, day), birthHour })`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `calendarReminder.ts`: **0 errors, 0 warnings**
+  - `savedBirth.ts`: **0 errors, 0 warnings**
+  - `ReturnToolsSection.tsx`: **0 errors, 0 warnings**
+  - `WelcomeBackBanner.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing only)
+- `npx tsx` quick check ✅: `buildMonthlyIcs` produces valid iCalendar with `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`
+
+---
+
 ### Shareable Cards Round 5 — 2026-12-19
 **Done**: Final verification of all Shareable Cards rounds (1-4) + push.
 
@@ -496,6 +537,47 @@ interface BirthData {
   - `FortuneSection.tsx`: **0 errors, 0 warnings**
   - `page.tsx`: 4 issues (pre-existing only)
 - No new errors/warnings in touched files vs baseline
+
+---
+
+### Retention Round 3 — 2026-12-19
+**Done**: Calendar .ics reminders + opt-in saved birthday + return tools UI + welcome back banner.
+
+**Files created**:
+- `src/lib/calendarReminder.ts` — Zero-dep iCalendar generator (client-only, explicit `now: Date`):
+  - `buildBirthdayIcs(month, day, now)`: next upcoming birthday (today counts; Feb 29 → Feb 28 non-leap), all-day `DTSTART;VALUE=DATE`, `VALARM -P1D`
+  - `buildMonthlyIcs(now)`: next 1st of month, `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`, `VALARM PT9H` (9am)
+  - `downloadIcs(content, filename)`: Blob `text/calendar;charset=utf-8` + temporary `<a download>`
+  - Lines joined with `\r\n`, proper escaping, `UID` + `@destiny-code`, `PRODID:-//Destiny Code//ZH-TW`
+- `src/lib/savedBirth.ts` — Opt-in localStorage birth storage:
+  - `KEY='destiny_code_saved_birth'`, `SavedBirth = { year, month, day, hour? }`
+  - `saveBirth`, `clearBirth` (try/catch localStorage), dispatch `CustomEvent('destiny-saved-birth')`
+  - `useSyncExternalStore` store: `subscribeSavedBirth(cb)` (listens `storage` + custom event), `getSavedBirthSnapshot()` (raw string), `parseSavedBirth(raw) → SavedBirth | null`
+  - Server snapshot = `null`, never auto-save
+- `src/components/ReturnToolsSection.tsx` — Client component with:
+  - Props: `{ birthData: BirthData }`
+  - Buttons: "加入下次生日提醒 (.ics)" (`buildBirthdayIcs`), "加入每月 1 號運勢提醒 (.ics)" (`buildMonthlyIcs`), `new Date()` only in click handlers
+  - Saved birth toggle via `useSyncExternalStore`: "記住我的生日（僅存本機）" / "已記住，點此清除"
+  - Note: "只存在你的瀏覽器，不會上傳"
+- `src/components/WelcomeBackBanner.tsx` — Client component with:
+  - Props: `{ onOpen: (s: SavedBirth) => void }`
+  - Reads saved birth via `useSyncExternalStore`
+  - Shows gold banner: "歡迎回來！一鍵查看今日運勢（YYYY-MM-DD）" + "查看運勢" / "清除" buttons
+
+**Files modified**:
+- `src/app/page.tsx` — Dynamic imports (`ssr: false`) for both components:
+  - Results view: `<ReturnToolsSection birthData={result.birthData} />` below `<CompareSection />`
+  - Hero (no result): `<WelcomeBackBanner onOpen={...} />` above `<BirthInputForm />`; `onOpen` calls existing `handleSubmit({ solarDate: new Date(year, month-1, day), birthHour })`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `calendarReminder.ts`: **0 errors, 0 warnings**
+  - `savedBirth.ts`: **0 errors, 0 warnings**
+  - `ReturnToolsSection.tsx`: **0 errors, 0 warnings**
+  - `WelcomeBackBanner.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing only)
+- `npx tsx` quick check ✅: `buildMonthlyIcs` produces valid iCalendar with `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`
 
 ---
 
@@ -568,6 +650,47 @@ interface BirthData {
 
 ---
 
+### Retention Round 3 — 2026-12-19
+**Done**: Calendar .ics reminders + opt-in saved birthday + return tools UI + welcome back banner.
+
+**Files created**:
+- `src/lib/calendarReminder.ts` — Zero-dep iCalendar generator (client-only, explicit `now: Date`):
+  - `buildBirthdayIcs(month, day, now)`: next upcoming birthday (today counts; Feb 29 → Feb 28 non-leap), all-day `DTSTART;VALUE=DATE`, `VALARM -P1D`
+  - `buildMonthlyIcs(now)`: next 1st of month, `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`, `VALARM PT9H` (9am)
+  - `downloadIcs(content, filename)`: Blob `text/calendar;charset=utf-8` + temporary `<a download>`
+  - Lines joined with `\r\n`, proper escaping, `UID` + `@destiny-code`, `PRODID:-//Destiny Code//ZH-TW`
+- `src/lib/savedBirth.ts` — Opt-in localStorage birth storage:
+  - `KEY='destiny_code_saved_birth'`, `SavedBirth = { year, month, day, hour? }`
+  - `saveBirth`, `clearBirth` (try/catch localStorage), dispatch `CustomEvent('destiny-saved-birth')`
+  - `useSyncExternalStore` store: `subscribeSavedBirth(cb)` (listens `storage` + custom event), `getSavedBirthSnapshot()` (raw string), `parseSavedBirth(raw) → SavedBirth | null`
+  - Server snapshot = `null`, never auto-save
+- `src/components/ReturnToolsSection.tsx` — Client component with:
+  - Props: `{ birthData: BirthData }`
+  - Buttons: "加入下次生日提醒 (.ics)" (`buildBirthdayIcs`), "加入每月 1 號運勢提醒 (.ics)" (`buildMonthlyIcs`), `new Date()` only in click handlers
+  - Saved birth toggle via `useSyncExternalStore`: "記住我的生日（僅存本機）" / "已記住，點此清除"
+  - Note: "只存在你的瀏覽器，不會上傳"
+- `src/components/WelcomeBackBanner.tsx` — Client component with:
+  - Props: `{ onOpen: (s: SavedBirth) => void }`
+  - Reads saved birth via `useSyncExternalStore`
+  - Shows gold banner: "歡迎回來！一鍵查看今日運勢（YYYY-MM-DD）" + "查看運勢" / "清除" buttons
+
+**Files modified**:
+- `src/app/page.tsx` — Dynamic imports (`ssr: false`) for both components:
+  - Results view: `<ReturnToolsSection birthData={result.birthData} />` below `<CompareSection />`
+  - Hero (no result): `<WelcomeBackBanner onOpen={...} />` above `<BirthInputForm />`; `onOpen` calls existing `handleSubmit({ solarDate: new Date(year, month-1, day), birthHour })`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `calendarReminder.ts`: **0 errors, 0 warnings**
+  - `savedBirth.ts`: **0 errors, 0 warnings**
+  - `ReturnToolsSection.tsx`: **0 errors, 0 warnings**
+  - `WelcomeBackBanner.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing only)
+- `npx tsx` quick check ✅: `buildMonthlyIcs` produces valid iCalendar with `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`
+
+---
+
 ### Shareable Cards Round 5 — 2026-12-19
 **Done**: Final verification of all Shareable Cards rounds (1-4) + push.
 
@@ -660,3 +783,44 @@ interface BirthData {
   - `FortuneSection.tsx`: **0 errors, 0 warnings**
   - `page.tsx`: 4 issues (pre-existing only)
 - No new errors/warnings in touched files vs baseline
+
+---
+
+### Retention Round 3 — 2026-12-19
+**Done**: Calendar .ics reminders + opt-in saved birthday + return tools UI + welcome back banner.
+
+**Files created**:
+- `src/lib/calendarReminder.ts` — Zero-dep iCalendar generator (client-only, explicit `now: Date`):
+  - `buildBirthdayIcs(month, day, now)`: next upcoming birthday (today counts; Feb 29 → Feb 28 non-leap), all-day `DTSTART;VALUE=DATE`, `VALARM -P1D`
+  - `buildMonthlyIcs(now)`: next 1st of month, `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`, `VALARM PT9H` (9am)
+  - `downloadIcs(content, filename)`: Blob `text/calendar;charset=utf-8` + temporary `<a download>`
+  - Lines joined with `\r\n`, proper escaping, `UID` + `@destiny-code`, `PRODID:-//Destiny Code//ZH-TW`
+- `src/lib/savedBirth.ts` — Opt-in localStorage birth storage:
+  - `KEY='destiny_code_saved_birth'`, `SavedBirth = { year, month, day, hour? }`
+  - `saveBirth`, `clearBirth` (try/catch localStorage), dispatch `CustomEvent('destiny-saved-birth')`
+  - `useSyncExternalStore` store: `subscribeSavedBirth(cb)` (listens `storage` + custom event), `getSavedBirthSnapshot()` (raw string), `parseSavedBirth(raw) → SavedBirth | null`
+  - Server snapshot = `null`, never auto-save
+- `src/components/ReturnToolsSection.tsx` — Client component with:
+  - Props: `{ birthData: BirthData }`
+  - Buttons: "加入下次生日提醒 (.ics)" (`buildBirthdayIcs`), "加入每月 1 號運勢提醒 (.ics)" (`buildMonthlyIcs`), `new Date()` only in click handlers
+  - Saved birth toggle via `useSyncExternalStore`: "記住我的生日（僅存本機）" / "已記住，點此清除"
+  - Note: "只存在你的瀏覽器，不會上傳"
+- `src/components/WelcomeBackBanner.tsx` — Client component with:
+  - Props: `{ onOpen: (s: SavedBirth) => void }`
+  - Reads saved birth via `useSyncExternalStore`
+  - Shows gold banner: "歡迎回來！一鍵查看今日運勢（YYYY-MM-DD）" + "查看運勢" / "清除" buttons
+
+**Files modified**:
+- `src/app/page.tsx` — Dynamic imports (`ssr: false`) for both components:
+  - Results view: `<ReturnToolsSection birthData={result.birthData} />` below `<CompareSection />`
+  - Hero (no result): `<WelcomeBackBanner onOpen={...} />` above `<BirthInputForm />`; `onOpen` calls existing `handleSubmit({ solarDate: new Date(year, month-1, day), birthHour })`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `calendarReminder.ts`: **0 errors, 0 warnings**
+  - `savedBirth.ts`: **0 errors, 0 warnings**
+  - `ReturnToolsSection.tsx`: **0 errors, 0 warnings**
+  - `WelcomeBackBanner.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing only)
+- `npx tsx` quick check ✅: `buildMonthlyIcs` produces valid iCalendar with `RRULE:FREQ=MONTHLY;BYMONTHDAY=1`

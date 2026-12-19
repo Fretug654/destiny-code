@@ -91,6 +91,23 @@ const FortuneSection = dynamic(() => import('@/components/FortuneSection').then(
   ssr: false,
 });
 
+const ReturnToolsSection = dynamic(() => import('@/components/ReturnToolsSection').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-5 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/3" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+    </div>
+  ),
+  ssr: false,
+});
+
+const WelcomeBackBanner = dynamic(() => import('@/components/WelcomeBackBanner').then(m => m.default), {
+  loading: () => <div className="animate-pulse h-20 bg-navy/50 rounded-xl" />,
+  ssr: false,
+});
+
 // Safe subscribe function for useSyncExternalStore (no-op)
 const emptySubscribe = () => () => {};
 
@@ -255,6 +272,9 @@ export default function HomePage() {
                   initialPartnerDate={invitedDate}
                 />
 
+                {/* Return Tools Section */}
+                <ReturnToolsSection birthData={result.birthData} />
+
                 {/* Paywall Report Card */}
                 {ENABLE_PAYWALL && (
                   <PaywallReportCard
@@ -341,6 +361,14 @@ export default function HomePage() {
                     免費核心功能
                   </span>
                 </div>
+
+                {/* Welcome Back Banner */}
+                <WelcomeBackBanner
+                  onOpen={(saved) => handleSubmit({
+                    solarDate: new Date(saved.year, saved.month - 1, saved.day),
+                    birthHour: saved.hour,
+                  })}
+                />
 
                 {/* Birth Input Form */}
                 <div className="max-w-md mx-auto">
