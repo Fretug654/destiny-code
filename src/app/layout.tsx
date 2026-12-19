@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,11 +28,11 @@ export const metadata: Metadata = {
     address: false,
     email: false,
   },
-  metadataBase: new URL("https://destiny-code.app"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "zh_TW",
-    url: "https://destiny-code.app",
+    url: "/",
     siteName: "天命密碼",
     title: "天命密碼 | 雙曆命理解碼 · 發現真實的你",
     description: "輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。",
@@ -64,8 +65,6 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",
 };

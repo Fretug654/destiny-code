@@ -285,3 +285,23 @@ interface BirthData {
 **Verification**:
 - `npm run build` ✅ passes, includes `/methodology` as static page
 - `npm run lint` ✅ 12 errors, 25 warnings (same baseline, no new errors in touched files)
+
+---
+
+### Trust Basics Round 3 — 2026-12-19
+**Done**: SEO and social sharing basics — robots.txt, sitemap.xml, static OG image, SITE_URL metadata fix.
+
+**Files created**:
+- `public/og-image.png` — 1200x630 static PNG generated via PowerShell System.Drawing (Microsoft JhengHei font). Dark navy (#0a0f24) background, gold (#e6c78a) border, centered text: "天命密碼" (gold, bold), "雙曆命理解碼" (white), "陽曆看外在性格 · 農曆看內在天命 · 反差指數" (champagne), "免費測試 · 本地計算 · 不收集個資" (muted champagne). Size: 17.9 KB (>10 KB).
+- `src/lib/siteUrl.ts` — Exports `SITE_URL` from `NEXT_PUBLIC_SITE_URL` or defaults to `https://destiny-code-lovat.vercel.app`, trailing slash removed.
+- `src/app/robots.ts` — Uses `MetadataRoute.Robots`, allows all, references `${SITE_URL}/sitemap.xml`.
+- `src/app/sitemap.ts` — Uses `MetadataRoute.Sitemap`, lists `/`, `/methodology`, `/privacy`, `/terms` with fixed `lastModified` (no `new Date()`), appropriate priorities.
+
+**Files modified**:
+- `src/app/layout.tsx` — Import `SITE_URL` from `@/lib/siteUrl`. Changed `metadataBase: new URL("https://destiny-code.app")` → `new URL(SITE_URL)`. Changed `openGraph.url: "https://destiny-code.app"` → `"/"`. Simplified `icons` to only `icon: "/favicon.ico"` (removed missing `/favicon-16x16.png` and `/apple-touch-icon.png`).
+
+**Verification**:
+- `npm run build` ✅ passes, includes `/robots.txt` and `/sitemap.xml` as static routes
+- `npm run lint` ✅ 12 errors, 25 warnings (same baseline, no new errors in touched files)
+- `destiny-code.app` no longer appears in `src/app/layout.tsx`
+- `public/og-image.png` exists (17.9 KB)
