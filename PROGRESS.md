@@ -401,3 +401,36 @@ interface BirthData {
   - `page.tsx`: 4 issues (pre-existing: 2 `@typescript-eslint/no-unused-vars`, 2 `@typescript-eslint/no-explicit-any`)
   - `DualChartVisualizer.tsx`: 3 issues (pre-existing: 2 `react/no-unescaped-entities`, 1 `@typescript-eslint/no-unused-vars`)
 - No new errors/warnings in touched files vs baseline
+
+---
+
+### Shareable Cards Round 3 — 2026-12-19
+**Done**: Pure friend/partner compatibility calculator + unit test.
+
+**Files created**:
+- `src/utils/compareCalculator.ts` — Pure TypeScript browser-safe module:
+  - `parseBirthDateParam(raw: string | null): string | null` — validates YYYY-MM-DD, real calendar date, year 1900..current
+  - `CompareResult` interface — `{ surfaceScore, innerScore, contrastGap, overallScore, levelLabel, strengths[2], watchOuts[2], goldenLine }`
+  - `compareDualCharts(personA, personB): CompareResult` — deterministic scoring using `reduceMaster()` for Master Numbers 11/22/33:
+    - `pairHarmony()` helper: root distance mapping 55..98 + grid overlap bonus (shared filled cells in 3x3 grid)
+    - `surfaceScore`: solar chart harmony (35% weight)
+    - `innerScore`: lunar chart harmony (45% weight)
+    - `contrastGap`: `|personA.contrastIndex - personB.contrastIndex|`
+    - `overallScore`: `round(0.35*surface + 0.45*inner + 0.20*max(0,100-gap))` clamped 0..100
+    - `levelLabel`: ≥80 "靈魂共振", ≥65 "互補合拍", ≥50 "磨合生花", else "高張力碰撞"
+    - `strengths`/`watchOuts`: 2 Taiwan-wording strings each referencing outer/inner titles from `NUMBER_READINGS`
+    - `goldenLine`: punchy shareable sentence summarizing the pair
+
+- `scripts/test-compare.ts` — Runnable test suite (4 cases):
+  - (a) Identical birthdays → contrastGap=0, overallScore≥85 ✅
+  - (b) 1985-02-04 vs 1990-05-15 → valid scores, non-empty arrays ✅
+  - (c) Master-number vs single-digit → no NaN, valid scores ✅
+  - (d) `parseBirthDateParam` accepts '1985-02-04', rejects '1800-01-01', '2099-01-01', '2020-02-30', 'abc', null ✅
+
+**Files modified**: None (only new files created)
+
+**Verification**:
+- `npx tsx scripts/test-compare.ts` ✅ "All compare tests passed!"
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `compareCalculator.ts`: **0 errors, 0 warnings**
