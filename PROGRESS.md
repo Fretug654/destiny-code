@@ -434,3 +434,39 @@ interface BirthData {
 - `npm run build` ✅ passes (compiles successfully, all 7 static routes)
 - `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
   - `compareCalculator.ts`: **0 errors, 0 warnings**
+
+---
+
+### Shareable Cards Round 4 — 2026-12-19
+**Done**: Compare with friend/partner UI + invite link flow (`?a=YYYY-MM-DD`).
+
+**Files created**:
+- `src/components/CompareSection.tsx` — Client component with:
+  - Props: `{ personA, personABirth, initialPartnerDate }`
+  - State: `partnerName`, `partnerDate`, `submittedDate`, `copiedKind`, `inputError`
+  - `useMemo` comparison using `parseBirthDateParam` + `calculateDualDestiny` + `compareDualCharts` (no `setState` in `useEffect`)
+  - Dark navy/gold/purple card: Header "與朋友／另一半對比" + subtitle about local calculation
+  - Top action: "複製對比邀請連結" button (copies `${SITE_URL}/?a=YYYY-MM-DD`)
+  - Form: optional nickname + `<input type="date">` + "開始對比" (validates via `parseBirthDateParam`)
+  - When comparison exists: Overall Match Score badge (`overallScore%` + `levelLabel`), side-by-side "你" vs partner summary (solar/lunar life paths, contrast index), 3 progress bars (陽曆外在默契 `surfaceScore%`, 農曆內在共鳴 `innerScore%`, 反差落差 `contrastGap%`), "互補亮點" (`strengths`), "相處提醒" (`watchOuts`), highlighted "關係金句" (`goldenLine`), "複製對比結果" button
+  - Traditional Chinese (Taiwan wording, 「你」), no raw `"` in JSX text
+
+**Files modified**:
+- `src/app/page.tsx` — Added `useSyncExternalStore` import; safe `?a=` param reading without `useSearchParams`/`useEffect`:
+  ```ts
+  const emptySubscribe = () => () => {};
+  const invitedDate = useSyncExternalStore(
+    emptySubscribe,
+    () => parseBirthDateParam(new URLSearchParams(window.location.search).get('a')),
+    () => null
+  );
+  ```
+  - Initial Hero View: gold invite banner when `invitedDate` present ("有人邀請你對比雙曆反差！...")
+  - Results View: `<CompareSection personA={result} personABirth={result.birthData} initialPartnerDate={invitedDate} />` below `<DualChartVisualizer />`
+
+**Verification**:
+- `npm run build` ✅ passes (compiles successfully, all 7 static routes including `/`)
+- `npm run lint` ✅ 12 errors, 22 warnings (total 34 ≤ baseline 36)
+  - `CompareSection.tsx`: **0 errors, 0 warnings**
+  - `page.tsx`: 4 issues (pre-existing: 2 `@typescript-eslint/no-unused-vars`, 2 `@typescript-eslint/no-explicit-any`)
+- No new errors/warnings in touched files vs baseline

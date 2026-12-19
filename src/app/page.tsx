@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart, ImageDown } from 'lucide-react';
+import { useState, useCallback, useSyncExternalStore } from 'react';
+import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart, ImageDown, Users } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { calculateDualDestiny, BirthData, DualChartResult } from '@/utils/destinyCalculator';
 import { hasPremiumAccess } from '@/services/userService';
 import { cn } from '@/lib/utils';
 import { ENABLE_PAYWALL } from '@/lib/features';
+import { parseBirthDateParam } from '@/utils/compareCalculator';
 import SiteFooter from '@/components/SiteFooter';
 
 // Dynamic imports for heavy components
@@ -65,6 +66,21 @@ const ShareCardModal = dynamic(() => import('@/components/ShareCardModal').then(
   ssr: false,
 });
 
+const CompareSection = dynamic(() => import('@/components/CompareSection').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-5 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/3" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="h-10 bg-navy/50 rounded" />
+    </div>
+  ),
+  ssr: false,
+});
+
+// Safe subscribe function for useSyncExternalStore (no-op)
+const emptySubscribe = () => () => {};
+
 export default function HomePage() {
   const [result, setResult] = useState<DualChartResult & { birthData: BirthData; deepReportPreview: any } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -72,6 +88,14 @@ export default function HomePage() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Read ?a=YYYY-MM-DD safely without useSearchParams (Next 16 cacheComponents breaks unsuspensed useSearchParams)
+  // and without useEffect+setState (react-hooks/set-state-in-effect)
+  const invitedDate = useSyncExternalStore(
+    emptySubscribe,
+    () => parseBirthDateParam(new URLSearchParams(window.location.search).get('a')),
+    () => null
+  );
 
   const handleSubmit = useCallback(async (birthData: any) => {
     setIsLoading(true);
@@ -208,6 +232,13 @@ export default function HomePage() {
                   onOpenShareCard={() => setShowShareModal(true)}
                 />
 
+                {/* Compare Section */}
+                <CompareSection
+                  personA={result}
+                  personABirth={result.birthData}
+                  initialPartnerDate={invitedDate}
+                />
+
                 {/* Paywall Report Card */}
                 {ENABLE_PAYWALL && (
                   <PaywallReportCard
@@ -245,6 +276,16 @@ export default function HomePage() {
             ) : (
               // Initial Hero View
               <div className="text-center space-y-8 animate-fade-in">
+                {/* Invite Banner */}
+                {invitedDate && (
+                  <div className="p-4 rounded-xl bg-gradient-to-r from-champagne/20 to-purple-500/20 border border-champagne/40 animate-slide-up">
+                    <p className="text-champagne text-sm text-center">
+                      <Users className="w-4 h-4 inline-block align-middle mr-1" />
+                      有人邀請你對比雙曆反差！輸入你的陽曆生日，解碼後即可直接查看你們的默契指數。
+                    </p>
+                  </div>
+                )}
+
                 {/* Logo/Icon */}
                 <div className="relative inline-block">
                   <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-gradient-to-br from-champagne/20 to-purple-500/20 border border-champagne/30 flex items-center justify-center mx-auto animate-pulse-glow">
