@@ -325,3 +325,25 @@ interface BirthData {
 **Verification**:
 - `npm run build` ✅ passes
 - `npm run lint` ✅ 12 errors, 24 warnings (baseline was 12 errors, 25 warnings; PaywallReportCard warnings reduced from 6 to 5). No NEW lint errors in touched files.
+
+---
+
+### Trust Basics Round 5 — 2026-12-19
+**Done**: Final verification of all Trust Basics rounds (1-4).
+
+**Verification Results**:
+1. **`npm run build`** ✅ — Compiles successfully, lists all 7 routes: `/`, `/privacy`, `/terms`, `/methodology`, `/robots.txt`, `/sitemap.xml`, `/_not-found`
+2. **`npm run lint`** ✅ — 12 errors, 24 warnings (baseline 12/25). No NEW errors in files touched by Rounds 1-4.
+3. **`npm run validate:content`** ✅ — "ALL CHECKS PASSED" (all 12 numbers + 9 grid keys complete).
+4. **`npx tsx scripts/test-contrast.ts`** ✅ — "All tests passed!" (8/8 test cases pass with correct index and level).
+5. **`git grep -nE "\brequire\(|\bmodule\.|__dirname" -- src`** ✅ — Only 2 allowed `require('lunar-javascript')` in `src/utils/destinyCalculator.ts`.
+6. **Production server route checks** (all HTTP 200):
+   - `http://localhost:3000/` ✅ — Contains birthday form, og:image uses `https://destiny-code-lovat.vercel.app/og-image.png`, no `destiny-code.app`
+   - `http://localhost:3000/privacy` ✅ — Contains "隱私權政策"
+   - `http://localhost:3000/terms` ✅ — Contains "服務條款"
+   - `http://localhost:3000/methodology` ✅ — Contains "計算方式"
+   - `http://localhost:3000/robots.txt` ✅ — Contains `Sitemap: https://destiny-code-lovat.vercel.app/sitemap.xml`
+   - `http://localhost:3000/sitemap.xml` ✅ — Lists `/`, `/methodology`, `/privacy`, `/terms`
+   - `http://localhost:3000/og-image.png` ✅ — HTTP 200, `image/png`, 18,379 bytes (>10 KB)
+
+**No fixes needed** — all verification checks passed cleanly.
