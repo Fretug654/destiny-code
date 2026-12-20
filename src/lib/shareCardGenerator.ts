@@ -2,6 +2,57 @@ import QRCode from 'qrcode';
 import { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import { NUMBER_READINGS, ReadingNumber } from '@/lib/readings';
 import { SITE_URL } from '@/lib/siteUrl';
+import { getCharacterArt } from '@/lib/characterArt';
+
+const FALLBACK_PORTRAIT_SRC = '/characters/char-1.webp';
+
+/** Load portrait for canvas; never rejects — returns null on timeout/error */
+function loadPortraitImage(src: string, timeoutMs = 8000): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    let settled = false;
+    const finish = (value: HTMLImageElement | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = window.setTimeout(() => finish(null), timeoutMs);
+    img.onload = () => finish(img);
+    img.onerror = () => finish(null);
+    img.src = src;
+  });
+}
+
+function drawBrandSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: number) {
+  const s = scale;
+  ctx.save();
+  ctx.translate(cx - 32 * s, cy - 32 * s);
+  ctx.scale(s, s);
+  ctx.fillStyle = '#0a0f24';
+  roundRect(ctx, 0, 0, 64, 64, 14);
+  ctx.fill();
+  ctx.strokeStyle = '#e6c78a';
+  ctx.lineWidth = 1.5;
+  roundRect(ctx, 4, 4, 56, 56, 12);
+  ctx.stroke();
+  ctx.strokeStyle = '#e6c78a';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(18, 46);
+  ctx.lineTo(46, 18);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(22, 42);
+  ctx.lineTo(38, 26);
+  ctx.stroke();
+  ctx.fillStyle = '#b91c1c';
+  ctx.beginPath();
+  ctx.arc(44, 40, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 
 export interface ShareCardInput {
   result: DualChartResult;
@@ -128,29 +179,53 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
+  drawBrandSeal(ctx, framePadding + 56, headerY + 12, 0.85);
+
   // "天命密碼" (gold, bold)
+  ctx.textAlign = 'center';
   ctx.font = `bold 56px ${fontStack}`;
   ctx.fillStyle = '#e6c78a';
-  ctx.fillText('天命密碼', W / 2, headerY);
+  ctx.fillText('天命密碼', W / 2 + 20, headerY);
 
   // "雙曆命理解碼" (champagne)
   ctx.font = `28px ${fontStack}`;
   ctx.fillStyle = '#f5f0e8';
   ctx.fillText('雙曆命理解碼', W / 2, headerY + 70);
-
-  // ===== Two side-by-side cards =====
-  const cardY = 260;
-  const cardGap = 40;
-  const cardW = (W - framePadding * 2 - cardGap * 2 - 24) / 2;
-  const cardH = 320;
-  const leftX = framePadding + 12;
-  const rightX = leftX + cardW + cardGap;
+  ctx.font = `20px ${fontStack}`;
+  ctx.fillStyle = 'rgba(230, 199, 138, 0.55)';
+  ctx.fillText('鐵畫狂墨 · 江湖命格', W / 2, headerY + 108);
 
   const solarLP = result.solar.lifePathNumber;
   const lunarLP = result.lunar.lifePathNumber;
 
+  const solarArt = getCharacterArt(solarLP);
+  const lunarArt = getCharacterArt(lunarLP);
+  const [solarImg, lunarImg, fallbackImg] = await Promise.all([
+    loadPortraitImage(solarArt.src),
+    loadPortraitImage(lunarArt.src),
+    loadPortraitImage(FALLBACK_PORTRAIT_SRC),
+  ]);
+  const solarPortrait = solarImg ?? fallbackImg;
+  const lunarPortrait = lunarImg ?? fallbackImg;
+
+  // ===== Two side-by-side cards =====
+  const cardY = 300;
+  const cardGap = 40;
+  const cardW = (W - framePadding * 2 - cardGap * 2 - 24) / 2;
+  const cardH = 400;
+  const leftX = framePadding + 12;
+  const rightX = leftX + cardW + cardGap;
+
   // Helper to draw a card
-  function drawCard(x: number, y: number, accentColor: string, label: string, number: number, title: string) {
+  function drawCard(
+    x: number,
+    y: number,
+    accentColor: string,
+    label: string,
+    number: number,
+    title: string,
+    portrait: HTMLImageElement | null
+  ) {
     // Card background
     const cardGradient = ctx.createLinearGradient(x, y, x, y + cardH);
     cardGradient.addColorStop(0, 'rgba(18, 24, 38, 0.95)');
@@ -180,24 +255,45 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
     // Label (e.g., "陽曆 · 外在性格")
     ctx.font = `22px ${fontStack}`;
     ctx.fillStyle = '#e6c78a';
-    ctx.fillText(label, centerX, y + 60);
+    ctx.fillText(label, centerX, y + 48);
 
-    // Life path number (large)
-    ctx.font = `bold 110px ${fontStack}`;
+    const portraitSize = Math.min(cardW - 32, 200);
+    const portraitX = centerX - portraitSize / 2;
+    const portraitY = y + 68;
+    if (portrait) {
+      ctx.save();
+      ctx.beginPath();
+      roundRect(ctx, portraitX, portraitY, portraitSize, portraitSize, 16);
+      ctx.clip();
+      ctx.drawImage(portrait, portraitX, portraitY, portraitSize, portraitSize);
+      ctx.restore();
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      roundRect(ctx, portraitX, portraitY, portraitSize, portraitSize, 16);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(portraitX, portraitY + portraitSize - 48, portraitSize, 48);
+    }
+
+    // Life path number
+    ctx.font = `bold 52px ${fontStack}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(String(number), centerX, y + 170);
+    ctx.fillText(String(number), centerX, portraitY + portraitSize + 52);
 
     // Title from NUMBER_READINGS
-    ctx.font = `26px ${fontStack}`;
+    ctx.font = `24px ${fontStack}`;
     ctx.fillStyle = '#e6c78a';
-    ctx.fillText(title, centerX, y + 240);
+    ctx.fillText(title, centerX, portraitY + portraitSize + 96);
   }
 
-  const solarTitle = NUMBER_READINGS[solarLP as ReadingNumber]?.title || '';
-  const lunarTitle = NUMBER_READINGS[lunarLP as ReadingNumber]?.title || '';
+  const solarTitle = NUMBER_READINGS[solarLP as ReadingNumber]?.title || solarArt.title;
+  const lunarTitle = NUMBER_READINGS[lunarLP as ReadingNumber]?.title || lunarArt.title;
 
-  drawCard(leftX, cardY, '#e6c78a', '陽曆 · 外在性格', solarLP, solarTitle);
-  drawCard(rightX, cardY, '#a855f7', '陰曆 · 內在天命', lunarLP, lunarTitle);
+  drawCard(leftX, cardY, '#e6c78a', '陽曆 · 外在表現', solarLP, solarTitle, solarPortrait);
+  drawCard(rightX, cardY, '#a855f7', '陰曆 · 內在底色', lunarLP, lunarTitle, lunarPortrait);
+
+  drawBrandSeal(ctx, W / 2, cardY + cardH + 36, 0.45);
 
   // ===== Centerpiece: Contrast Index =====
   const centerY = cardY + cardH + 80;

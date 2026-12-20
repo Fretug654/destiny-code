@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { Sparkles, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import SiteFooter from './SiteFooter';
+import BrandMark from '@/components/BrandMark';
 
 interface InfoPageLayoutProps {
   title: string;
@@ -27,9 +28,7 @@ export default function InfoPageLayout({ title, updated, children }: InfoPageLay
           <nav className="max-w-6xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center gap-3" aria-label="回到首頁">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-champagne to-champagne-dark">
-                  <Sparkles className="w-6 h-6 text-navy" />
-                </div>
+                <BrandMark size={40} className="rounded-xl" />
                 <span className="font-display font-bold text-xl md:text-2xl gradient-text">
                   天命密碼
                 </span>
