@@ -91,6 +91,17 @@ const FortuneSection = dynamic(() => import('@/components/FortuneSection').then(
   ssr: false,
 });
 
+const TarotSection = dynamic(() => import('@/components/TarotSection').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-5 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/3" />
+      <div className="h-48 bg-navy/50 rounded-xl mx-auto max-w-xs" />
+      <div className="h-10 bg-navy/50 rounded" />
+    </div>
+  ),
+  ssr: false,
+});
+
 const ReturnToolsSection = dynamic(() => import('@/components/ReturnToolsSection').then(m => m.default), {
   loading: () => (
     <div className="card-mystic p-6 space-y-5 animate-pulse">
@@ -264,6 +275,9 @@ export default function HomePage() {
 
                 {/* Fortune Section */}
                 <FortuneSection result={result} />
+
+                {/* Tarot Section */}
+                <TarotSection result={result} />
 
                 {/* Compare Section */}
                 <CompareSection
