@@ -102,6 +102,22 @@ const TarotSection = dynamic(() => import('@/components/TarotSection').then(m =>
   ssr: false,
 });
 
+const YearlyForecastSection = dynamic(() => import('@/components/YearlyForecastSection').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-5 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/3" />
+      <div className="h-10 bg-navy/50 rounded" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="h-24 bg-navy/50 rounded-xl" />
+        <div className="h-24 bg-navy/50 rounded-xl" />
+        <div className="h-24 bg-navy/50 rounded-xl" />
+        <div className="h-24 bg-navy/50 rounded-xl" />
+      </div>
+    </div>
+  ),
+  ssr: false,
+});
+
 const ReturnToolsSection = dynamic(() => import('@/components/ReturnToolsSection').then(m => m.default), {
   loading: () => (
     <div className="card-mystic p-6 space-y-5 animate-pulse">
@@ -278,6 +294,9 @@ export default function HomePage() {
 
                 {/* Tarot Section */}
                 <TarotSection result={result} />
+
+                {/* Yearly Forecast Section */}
+                <YearlyForecastSection result={result} />
 
                 {/* Compare Section */}
                 <CompareSection

@@ -141,6 +141,21 @@ export default function MethodologyPage() {
             <Link href="/" className="underline hover:text-champagne transition-colors ml-2">開始測算</Link>
           </p>
         </section>
+
+        <section className="space-y-3 border-l-2 border-champagne/30 pl-4">
+          <h2 className="text-xl font-semibold text-champagne">每日塔羅與個人流年</h2>
+          <ul className="list-disc list-inside space-y-2 text-champagne/70">
+            <li>
+              <strong>每日塔羅</strong>由你的生日與當天日期決定，同一天、同一個生日會抽到相同的牌；
+              計算在你的瀏覽器本地端完成。
+            </li>
+            <li>
+              <strong>個人流年</strong>與每月數字，由生日的月、日加上所選年份，以數字化約（加總至個位數）方式計算；
+              星等與提醒同樣依此規則產生。
+            </li>
+            <li>兩者皆僅供娛樂與自我反思，不構成任何專業建議。</li>
+          </ul>
+        </section>
       </section>
     </InfoPageLayout>
   );
