@@ -7,26 +7,17 @@ import { buildBirthdayIcs, buildMonthlyIcs, downloadIcs } from '@/lib/calendarRe
 import { saveBirth, clearBirth, subscribeSavedBirth, getSavedBirthSnapshot, parseSavedBirth } from '@/lib/savedBirth';
 import { cn } from '@/lib/utils';
 
+const getServerSnapshot = () => null;
+
 interface ReturnToolsSectionProps {
   birthData: BirthData;
 }
 
 export default function ReturnToolsSection({ birthData }: ReturnToolsSectionProps) {
   const [copiedKind, setCopiedKind] = useState<'birthday' | 'monthly' | null>(null);
-  const [savedBirth, setSavedBirth] = useState<{ year: number; month: number; day: number; hour?: number } | null>(null);
 
-  // Subscribe to saved birth changes via useSyncExternalStore
-  const subscribe = (callback: () => void) => subscribeSavedBirth(callback);
-  const getSnapshot = () => getSavedBirthSnapshot();
-  const getServerSnapshot = () => null;
-
-  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const parsed = parseSavedBirth(raw);
-
-  // Sync local state with parsed
-  if (parsed !== savedBirth) {
-    setSavedBirth(parsed);
-  }
+  const raw = useSyncExternalStore(subscribeSavedBirth, getSavedBirthSnapshot, getServerSnapshot);
+  const savedBirth = parseSavedBirth(raw);
 
   const handleBirthdayIcs = () => {
     const now = new Date();
