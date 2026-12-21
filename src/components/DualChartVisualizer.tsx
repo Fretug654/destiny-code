@@ -1,10 +1,11 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Sun, Moon, Circle, HelpCircle, Copy, Check, Share2, ImageDown } from 'lucide-react';
+import { Sun, Moon, Circle, HelpCircle, Copy, Share2, ImageDown } from 'lucide-react';
 import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
 import { getContrastLevel, getContrastLevelLabel, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
+import CharacterPortrait from '@/components/CharacterPortrait';
 
 interface DualChartVisualizerProps {
   result: DualChartResult;
@@ -448,17 +449,30 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
 
         {/* Insight */}
         <p className="relative z-10 mt-4 text-center text-champagne/80 text-sm leading-relaxed italic">
-          "{contrastInsight}"
+          「{contrastInsight}」
         </p>
       </div>
 
       {/* Contrast Reading Deep Dive */}
       {contrastReading && <ContrastReadingDisplay reading={contrastReading} />}
 
+      {/* Wuxia character portraits — 陽曆 / 陰曆 */}
+      <div className="p-5 md:p-6 rounded-2xl bg-navy/50 border border-champagne/15 shadow-ink-vignette">
+        <h3 className="text-center text-sm font-medium text-champagne/70 mb-5 tracking-wide">
+          江湖命格角色 · 鐵畫狂墨
+        </h3>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-12">
+          <CharacterPortrait lifePathNumber={solar.lifePathNumber} variant="solar" size="lg" />
+          <div className="hidden sm:block w-px h-32 bg-gradient-to-b from-transparent via-champagne/30 to-transparent" aria-hidden />
+          <CharacterPortrait lifePathNumber={lunar.lifePathNumber} variant="lunar" size="lg" />
+        </div>
+      </div>
+
       {/* Dual Charts Side by Side */}
       <div className="grid md:grid-cols-2 gap-4">
         {/* Solar Chart */}
         <div className="space-y-4">
+          <CharacterPortrait lifePathNumber={solar.lifePathNumber} variant="solar" size="sm" className="md:hidden mx-auto" />
           <LifePathBadge number={solar.lifePathNumber} label="生命路徑數" size="lg" />
 
           <NumerologyGrid chart={solar} title="陽曆（外在性格/社會面具）" accentColor="champagne" />
@@ -476,6 +490,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
 
         {/* Lunar Chart */}
         <div className="space-y-4">
+          <CharacterPortrait lifePathNumber={lunar.lifePathNumber} variant="lunar" size="sm" className="md:hidden mx-auto" />
           <LifePathBadge number={lunar.lifePathNumber} label="隱藏天命數" size="lg" />
 
           <NumerologyGrid chart={lunar} title="陰曆（內在潛意識/天命因果）" accentColor="purple" />

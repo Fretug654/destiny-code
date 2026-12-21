@@ -1,15 +1,16 @@
 'use client';
 
 import { useState, useCallback, useSyncExternalStore } from 'react';
-import { Sparkles, Moon, Sun, Share2, Copy, Check, Info, AlertCircle, Heart, ImageDown, Users } from 'lucide-react';
+import { Sparkles, Moon, Sun, Share2, Check, Info, AlertCircle, Heart, ImageDown, Users } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { calculateDualDestiny, BirthData, DualChartResult } from '@/utils/destinyCalculator';
+import { calculateDualDestiny } from '@/utils/destinyCalculator';
 import { hasPremiumAccess } from '@/services/userService';
-import { cn } from '@/lib/utils';
 import { ENABLE_PAYWALL } from '@/lib/features';
 import { parseBirthDateParam } from '@/utils/compareCalculator';
 import SiteFooter from '@/components/SiteFooter';
+import BrandMark from '@/components/BrandMark';
+import CharacterShowcaseStrip from '@/components/CharacterShowcaseStrip';
 
 // Dynamic imports for heavy components
 const BirthInputForm = dynamic(() => import('@/components/BirthInputForm').then(m => m.default), {
@@ -138,8 +139,15 @@ const WelcomeBackBanner = dynamic(() => import('@/components/WelcomeBackBanner')
 // Safe subscribe function for useSyncExternalStore (no-op)
 const emptySubscribe = () => () => {};
 
+type DualDestinyResult = ReturnType<typeof calculateDualDestiny>;
+
+type BirthSubmitPayload = {
+  solarDate: Date;
+  birthHour?: number;
+};
+
 export default function HomePage() {
-  const [result, setResult] = useState<DualChartResult & { birthData: BirthData; deepReportPreview: any } | null>(null);
+  const [result, setResult] = useState<DualDestinyResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -154,7 +162,7 @@ export default function HomePage() {
     () => null
   );
 
-  const handleSubmit = useCallback(async (birthData: any) => {
+  const handleSubmit = useCallback(async (birthData: BirthSubmitPayload) => {
     setIsLoading(true);
     setError(null);
     setResult(null);
@@ -242,12 +250,13 @@ export default function HomePage() {
         <header className="px-4 py-6 md:px-8 lg:px-16">
           <nav className="max-w-6xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-gradient-to-br from-champagne to-champagne-dark">
-                <Sparkles className="w-6 h-6 text-navy" />
+              <BrandMark size={40} className="rounded-xl shadow-lg shadow-champagne/10" />
+              <div className="flex flex-col">
+                <span className="font-display font-bold text-xl md:text-2xl gradient-text leading-tight">
+                  天命密碼
+                </span>
+                <span className="text-[10px] md:text-xs text-champagne/45 tracking-wide">鐵畫狂墨 · 雙曆命理</span>
               </div>
-              <span className="font-display font-bold text-xl md:text-2xl gradient-text">
-                天命密碼
-              </span>
             </div>
             <div className="hidden md:flex items-center gap-4">
               <Link href="/methodology" className="text-sm text-champagne/60 hover:text-champagne transition-colors">
@@ -412,6 +421,8 @@ export default function HomePage() {
                     defaultHour="12"
                   />
                 </div>
+
+                <CharacterShowcaseStrip />
 
                 {/* Features Preview */}
                 <div className="grid sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-8">

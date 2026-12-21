@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { X, Download, Share2, ImageDown, Check, AlertCircle } from 'lucide-react';
 import { generateShareCard, ShareCardInput } from '@/lib/shareCardGenerator';
 import { DualChartResult, BirthData } from '@/utils/destinyCalculator';
+import BrandMark from '@/components/BrandMark';
+import CharacterPortrait from '@/components/CharacterPortrait';
 
 interface ShareCardModalProps {
   open: boolean;
@@ -136,8 +138,14 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-champagne/20">
           <h2 id="share-modal-title" className="text-lg font-semibold text-champagne flex items-center gap-2">
-            <ImageDown className="w-5 h-5" />
-            專屬雙曆分享圖卡
+            <BrandMark size={28} />
+            <span className="flex flex-col items-start leading-tight">
+              <span className="flex items-center gap-1.5">
+                <ImageDown className="w-4 h-4" />
+                專屬雙曆分享圖卡
+              </span>
+              <span className="text-[10px] font-normal text-champagne/50">鐵畫狂墨 · 江湖命格角色</span>
+            </span>
           </h2>
           <button
             onClick={handleClose}
@@ -175,6 +183,10 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
 
           {card && !loading && !error && (
             <>
+              <div className="flex justify-center gap-6 pb-2">
+                <CharacterPortrait lifePathNumber={result.solar.lifePathNumber} variant="solar" size="sm" />
+                <CharacterPortrait lifePathNumber={result.lunar.lifePathNumber} variant="lunar" size="sm" />
+              </div>
               {/* Preview Image */}
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
