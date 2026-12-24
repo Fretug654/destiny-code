@@ -11,10 +11,12 @@ export function buildPageMetadata({
   title,
   description,
   path,
+  generatedOgImage = false,
 }: {
   title: string;
   description: string;
   path: string;
+  generatedOgImage?: boolean;
 }): Metadata {
   return {
     title,
@@ -27,13 +29,13 @@ export function buildPageMetadata({
       siteName: '天命密碼',
       title,
       description,
-      images: [OG_IMAGE],
+      ...(generatedOgImage ? {} : { images: [OG_IMAGE] }),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/og-image.png'],
+      ...(generatedOgImage ? {} : { images: ['/og-image.png'] }),
     },
   };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import InfoPageLayout from '@/components/InfoPageLayout';
+import PremiumPurchaseTracker from '@/components/PremiumPurchaseTracker';
 import PremiumReportView from '@/components/PremiumReportView';
 import ReceiptActions from '@/components/ReceiptActions';
 import { birthInputToDate } from '@/lib/checkoutInput';
@@ -47,6 +48,7 @@ async function ReceiptContent({ params }: PageProps) {
   return (
     <InfoPageLayout title="深度報告收據">
       <div className="space-y-6">
+        <PremiumPurchaseTracker sessionId={verified.payload.sid} />
         <ReceiptActions token={token} />
         <p className="no-print text-sm text-champagne/75">
           請收藏這個連結。之後不必登入，也能再次打開完整報告。

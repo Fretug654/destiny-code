@@ -6,6 +6,7 @@ import { DualChartResult } from '@/utils/destinyCalculator';
 import { drawDailyTarot, DailyTarot } from '@/utils/tarotCalculator';
 import { SITE_URL } from '@/lib/siteUrl';
 import { cn } from '@/lib/utils';
+import { trackTarotUsed } from '@/lib/analytics';
 
 interface TarotSectionProps {
   result: DualChartResult;
@@ -20,6 +21,11 @@ const THEME_LABELS: Record<DailyTarot['theme'], string> = {
 export default function TarotSection({ result }: TarotSectionProps) {
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const revealTarot = () => {
+    setRevealed(true);
+    trackTarotUsed();
+  };
 
   const emptySubscribe = () => () => {};
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
@@ -81,7 +87,7 @@ ${tarot.note}
           {!revealed ? (
             <button
               type="button"
-              onClick={() => setRevealed(true)}
+              onClick={revealTarot}
               className={cn(
                 'w-full h-full rounded-2xl border-2 border-champagne/80',
                 'bg-gradient-to-br from-navy via-purple-950/80 to-navy',
@@ -139,7 +145,7 @@ ${tarot.note}
         {!revealed && (
           <button
             type="button"
-            onClick={() => setRevealed(true)}
+            onClick={revealTarot}
             className="w-full max-w-xs min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-champagne/15 text-champagne border border-champagne/40 hover:bg-champagne/25 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
           >
             翻開今日的牌

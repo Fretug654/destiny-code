@@ -142,7 +142,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto min-w-0">
+    <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6 w-full max-w-md mx-auto min-w-0">
       {/* Solar Date Input */}
       <div className="space-y-2">
         <label htmlFor="solarDate" className="block text-sm font-medium text-champagne/80 flex items-center gap-2">
@@ -163,7 +163,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
             max={new Date().toISOString().split('T')[0]}
             min="1900-01-01"
             aria-invalid={errors.date ? 'true' : 'false'}
-            aria-describedby={errors.date ? 'date-error' : undefined}
+            aria-describedby={errors.date ? 'date-error' : 'solar-date-lunar-note'}
           />
           {isConverting && (
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-champagne/75">
@@ -176,10 +176,14 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
             </div>
           )}
         </div>
-        {errors.date && (
+        {errors.date ? (
           <p id="date-error" className="text-sm text-red-400 flex items-center gap-1" role="alert">
             <AlertCircle className="w-3 h-3" />
             {errors.date}
+          </p>
+        ) : (
+          <p id="solar-date-lunar-note" className="text-xs text-champagne/80 leading-relaxed">
+            國曆自動轉農曆計算，無需自行換算
           </p>
         )}
       </div>
@@ -243,28 +247,11 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
         </div>
       </div>
 
-      {/* Lunar Date Preview */}
-      {lunarPreview && solarDate && (
-        <div className="relative p-4 rounded-xl bg-gradient-to-r from-purple-900/30 to-purple-900/10 border border-purple-500/30 animate-slide-up">
-          <div className="flex items-center gap-2 text-champagne mb-2">
-            <Calendar className="w-5 h-5" />
-            <span className="font-medium">自動換算農曆</span>
-          </div>
-          <p className="text-lg font-mono text-white">{formatLunarDate(lunarPreview)}</p>
-          <p className="text-sm text-champagne/70 mt-1">
-            陽曆 {lunarPreview.solarYear} 年 {lunarPreview.solarMonth} 月 {lunarPreview.solarDay} 日
-            {lunarPreview.birthHour !== undefined && ` ${lunarPreview.birthHour} 時`}
-            {lunarPreview.birthHour !== undefined && lunarPreview.birthHour >= 23 && '（子時已自動換日）'}
-            · 生肖 {getZodiac(lunarPreview.lunarYear)}
-          </p>
-        </div>
-      )}
-
       {/* Submit Button */}
       <button
         type="submit"
         disabled={isLoading || !solarDate}
-        className={`w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden
+        className={`w-full min-h-12 py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden shadow-lg shadow-champagne/20
           ${isLoading || !solarDate
             ? 'bg-champagne/20 text-champagne/75 cursor-not-allowed'
             : 'bg-gradient-to-r from-champagne to-yellow-600 text-navy hover:from-yellow-500 hover:to-champagne shadow-lg shadow-champagne/30'
@@ -283,6 +270,23 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
           </>
         )}
       </button>
+
+      {/* Lunar Date Preview */}
+      {lunarPreview && solarDate && (
+        <div className="relative p-3 md:p-4 rounded-xl bg-gradient-to-r from-purple-900/30 to-purple-900/10 border border-purple-500/30 animate-slide-up">
+          <div className="flex items-center gap-2 text-champagne mb-1 md:mb-2">
+            <Calendar className="w-5 h-5" />
+            <span className="font-medium">自動換算農曆</span>
+          </div>
+          <p className="text-base md:text-lg font-mono text-white">{formatLunarDate(lunarPreview)}</p>
+          <p className="text-sm text-champagne/70 mt-1">
+            陽曆 {lunarPreview.solarYear} 年 {lunarPreview.solarMonth} 月 {lunarPreview.solarDay} 日
+            {lunarPreview.birthHour !== undefined && ` ${lunarPreview.birthHour} 時`}
+            {lunarPreview.birthHour !== undefined && lunarPreview.birthHour >= 23 && '（子時已自動換日）'}
+            · 生肖 {getZodiac(lunarPreview.lunarYear)}
+          </p>
+        </div>
+      )}
 
       <p className="text-center text-xs text-champagne/75">
         僅需陽曆生日，農曆自動換算 · 不收集個資 · 本地計算

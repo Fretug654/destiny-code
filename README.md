@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Anonymous analytics
+
+Optional Postgres-backed anonymous analytics. Copy `.env.example` and set `DATABASE_URL` plus `ADMIN_ANALYTICS_SECRET`, then apply `db/migrations/001_anonymous_analytics.sql`. If `DATABASE_URL` is unset, event ingestion no-ops so local and preview builds keep working.
+
 ## Getting Started
 
 First, run the development server:

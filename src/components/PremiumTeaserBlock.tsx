@@ -1,11 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Briefcase, Calendar, Heart, Lock, Sparkles, Wallet } from 'lucide-react';
 import type { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import { buildPremiumDepthReport } from '@/lib/premiumReport';
-import { PREMIUM_PRICE_DISPLAY } from '@/lib/premiumPrice';
+import { PREMIUM_PRICE_DISPLAY, parsePremiumPriceDisplay } from '@/lib/premiumPrice';
+import { trackCheckoutStarted, trackPaywallViewed } from '@/lib/analytics';
+import { trackInitiateCheckout } from '@/lib/adPixels';
 import { cn } from '@/lib/utils';
+
+const PREMIUM_PLAN_ID = 'premium_depth';
 
 type PremiumTeaserBlockProps = {
   result: DualChartResult & { birthData: BirthData };
@@ -22,6 +26,11 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
   const report = useMemo(() => buildPremiumDepthReport(result), [result]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const price = useMemo(() => parsePremiumPriceDisplay(), []);
+
+  useEffect(() => {
+    trackPaywallViewed();
+  }, []);
 
   const sections = [
     { ...SECTION_META[0], title: report.love.title, preview: report.love.preview },
@@ -33,6 +42,14 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
   const handleCheckout = async () => {
     setIsLoading(true);
     setError(null);
+    trackCheckoutStarted(PREMIUM_PLAN_ID);
+    trackInitiateCheckout({
+      eventId: `checkout-${PREMIUM_PLAN_ID}-${Date.now()}`,
+      value: price.value,
+      currency: price.currency,
+      contentIds: [PREMIUM_PLAN_ID],
+      contentName: '雙曆深度解析報告',
+    });
     try {
       const response = await fetch('/api/checkout', {
         method: 'POST',

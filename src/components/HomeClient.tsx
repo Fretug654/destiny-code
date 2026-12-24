@@ -15,6 +15,9 @@ import ResultShareBar from '@/components/ResultShareBar';
 import HeroShareButton from '@/components/HeroShareButton';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
 import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
+import ResultSectionObserver from '@/components/ResultSectionObserver';
+import { trackCalculationCompleted, trackShareClicked } from '@/lib/analytics';
+import { trackViewContent } from '@/lib/adPixels';
 
 type HomeClientProps = {
   heroHeadline: ReactNode;
@@ -213,6 +216,15 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       }
 
       setResult(calculation);
+      trackCalculationCompleted(birthData.solarDate.getFullYear());
+      trackViewContent({
+        eventId: `reading-${calculation.solar.lifePathNumber}-${calculation.lunar.lifePathNumber}-${calculation.contrastIndex}-${Date.now()}`,
+        contentIds: [
+          String(calculation.solar.lifePathNumber),
+          String(calculation.lunar.lifePathNumber),
+        ],
+        contentName: '雙曆命理解碼結果',
+      });
 
       // Check premium status
       const premium = await hasPremiumAccess();
@@ -230,6 +242,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
   const handleCopyShare = useCallback(async (text: string) => {
     const { copyText } = await import('@/lib/share');
     const ok = await copyText(text);
+    trackShareClicked('copy');
     if (ok) {
       setCopiedText(text);
       setTimeout(() => setCopiedText(null), 2000);
@@ -256,6 +269,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       ? buildShareCaption(solar, lunar, gap)
       : text;
     const outcome = await shareResult({ url, text: caption });
+    trackShareClicked(outcome === 'cancelled' ? 'cancelled' : 'native');
     if (outcome === 'copied' || outcome === 'preview') {
       handleCopyShare(`${caption}\n${url}`);
     }
@@ -287,7 +301,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       {/* Main Content */}
       <main className="relative z-10 flex-1 flex flex-col w-full max-w-full min-w-0">
         {/* Header */}
-        <header className="px-4 py-6 md:px-8 lg:px-16 w-full max-w-full">
+        <header className="px-4 py-3 md:py-6 md:px-8 lg:px-16 w-full max-w-full">
           <nav className="max-w-6xl mx-auto flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-3 min-w-0">
               <BrandMark size={40} className="rounded-xl shadow-lg shadow-champagne/10" />
@@ -308,11 +322,12 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
         </header>
 
         {/* Hero Section */}
-        <section className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 md:py-16 w-full max-w-full min-w-0">
+        <section className="relative z-10 flex-1 flex items-start md:items-center justify-center px-4 py-4 md:py-16 w-full max-w-full min-w-0">
           <div className="w-full max-w-4xl mx-auto min-w-0">
             {result ? (
               // Results View
               <div className="space-y-8 animate-fade-in">
+                <ResultSectionObserver />
                 {/* Result Header */}
                 <div className="text-center mb-4">
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-champagne/10 border border-champagne/30 text-champagne text-sm font-medium mb-4">
@@ -339,31 +354,43 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                 <ResultShareBar result={result} />
 
                 {/* Dual Chart Visualizer */}
-                <DualChartVisualizer
-                  result={result}
-                  onCopyShare={handleCopyShare}
-                  onShare={handleShare}
-                  onOpenShareCard={() => setShowShareModal(true)}
-                />
+                <div data-analytics-section="dual_chart">
+                  <DualChartVisualizer
+                    result={result}
+                    onCopyShare={handleCopyShare}
+                    onShare={handleShare}
+                    onOpenShareCard={() => setShowShareModal(true)}
+                  />
+                </div>
 
                 {/* Fortune Section */}
-                <FortuneSection result={result} />
+                <div data-analytics-section="fortune">
+                  <FortuneSection result={result} />
+                </div>
 
                 {/* Tarot Section */}
-                <TarotSection result={result} />
+                <div data-analytics-section="tarot">
+                  <TarotSection result={result} />
+                </div>
 
                 {/* Yearly Forecast Section */}
-                <YearlyForecastSection result={result} />
+                <div data-analytics-section="yearly_forecast">
+                  <YearlyForecastSection result={result} />
+                </div>
 
                 {/* Compare Section */}
-                <CompareSection
-                  personA={result}
-                  personABirth={result.birthData}
-                  initialPartnerDate={invitedDate}
-                />
+                <div data-analytics-section="compare">
+                  <CompareSection
+                    personA={result}
+                    personABirth={result.birthData}
+                    initialPartnerDate={invitedDate}
+                  />
+                </div>
 
                 {/* Return Tools Section */}
-                <ReturnToolsSection birthData={result.birthData} />
+                <div data-analytics-section="return_tools">
+                  <ReturnToolsSection birthData={result.birthData} />
+                </div>
 
                 {checkoutCancelled && (
                   <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
@@ -371,15 +398,19 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                   </div>
                 )}
 
-                <PremiumTeaserBlock result={result} />
+                <div data-analytics-section="paywall">
+                  <PremiumTeaserBlock result={result} />
+                </div>
 
                 {/* Paywall Report Card */}
                 {ENABLE_PAYWALL && (
-                  <PaywallReportCard
-                    deepReport={result.deepReportPreview}
-                    isUnlocked={isUnlocked}
-                    onUnlockChange={handleUnlockChange}
-                  />
+                  <div data-analytics-section="paywall">
+                    <PaywallReportCard
+                      deepReport={result.deepReportPreview}
+                      isUnlocked={isUnlocked}
+                      onUnlockChange={handleUnlockChange}
+                    />
+                  </div>
                 )}
 
                 {/* Action Buttons */}
@@ -409,7 +440,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
               </div>
             ) : (
               // Initial Hero View
-              <div className="text-center space-y-8 animate-fade-in">
+              <div className="text-center space-y-4 md:space-y-8 animate-fade-in">
                 {checkoutCancelled && (
                   <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
                     你已取消付款。重新輸入生日即可繼續使用免費測算，想解鎖深度報告時可以再試一次。
@@ -426,8 +457,8 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                   </div>
                 )}
 
-                {/* Logo/Icon */}
-                <div className="relative inline-block">
+                {/* Logo/Icon — keep the first mobile screen focused on the form */}
+                <div className="relative hidden md:inline-block">
                   <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-gradient-to-br from-champagne/20 to-purple-500/20 border border-champagne/30 flex items-center justify-center mx-auto animate-pulse-glow">
                     <Sparkles className="w-12 h-12 md:w-16 md:h-16 text-champagne" />
                   </div>
@@ -438,6 +469,16 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
 
                 {/* Headline — server-rendered for search engines */}
                 {heroHeadline}
+
+                {/* Birth Input Form — primary CTA stays above the fold on mobile */}
+                <div className="max-w-md mx-auto">
+                  <BirthInputForm
+                    onSubmit={handleSubmit}
+                    isLoading={isLoading}
+                    defaultDate="1990-05-15"
+                    defaultHour="12"
+                  />
+                </div>
 
                 {/* Trust Badges */}
                 <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 text-sm text-champagne/75">
@@ -470,16 +511,6 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     </p>
                   </div>
                 )}
-
-                {/* Birth Input Form */}
-                <div className="max-w-md mx-auto">
-                  <BirthInputForm
-                    onSubmit={handleSubmit}
-                    isLoading={isLoading}
-                    defaultDate="1990-05-15"
-                    defaultHour="12"
-                  />
-                </div>
 
                 <HeroShareButton />
 
