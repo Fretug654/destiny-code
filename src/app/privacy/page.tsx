@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">二、不收集的資料</h2>
         <ul className="list-disc list-inside space-y-2 text-champagne/70">
           <li>無需註冊／登入，不蒐集姓名、電子郵件、電話、身分證字號等可識別個人身分的資訊。</li>
-          <li>不販售、不出租、不共享任何使用者資料給第三方。</li>
+          <li>不販售、不出租你的個人資料。若啟用廣告像素，僅傳送標準轉換事件，不含你輸入的生日或命盤內容。</li>
         </ul>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">三、網站分析</h2>
@@ -37,7 +37,16 @@ export default function PrivacyPage() {
           亦<strong className="text-white">不追蹤個別使用者行為</strong>。分析資料僅供我們了解整體流量趨勢，不會關聯到你輸入的生日或命盤結果。
         </p>
 
-        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">四、瀏覽器本地儲存</h2>
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">四、廣告像素</h2>
+        <p className="text-champagne/70">
+          若網站有設定廣告像素，瀏覽器可能載入 <strong className="text-white">X（Twitter）廣告像素</strong>與
+          <strong className="text-white"> Meta（Facebook）像素</strong>，用來衡量廣告成效。
+          這些像素可能記錄頁面瀏覽、查看測算結果、開始結帳與完成購買等標準事件。
+          我們<strong className="text-white">不會把你輸入的生日或命盤內容</strong>傳給廣告平台。
+          你可以使用瀏覽器的廣告封鎖或追蹤防護功能停用這些像素，不影響核心測算。
+        </p>
+
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">五、瀏覽器本地儲存</h2>
         <ul className="list-disc list-inside space-y-2 text-champagne/70">
           <li>本網站僅在瀏覽器 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">localStorage</code>
               中儲存：一組隨機產生的匿名訪客 ID、以及會員狀態旗標（是否為付費會員）。</li>
@@ -46,27 +55,27 @@ export default function PrivacyPage() {
           <li>你可隨時透過介面上的「忘記生日」按鈕、或瀏覽器「清除網站資料」移除上述資料，不影響後續使用。</li>
         </ul>
 
-        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">五、分享功能</h2>
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、分享功能</h2>
         <p className="text-champagne/70">
           「複製文字」與「分享結果」按鈕由瀏覽器／作業系統原生 API 處理（<code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">navigator.clipboard</code>、
           <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">navigator.share</code>）。
           本站不會收集、記錄或存取你分享的內容。
         </p>
 
-        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、託管服務商的技術日誌</h2>
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">七、託管服務商的技術日誌</h2>
         <p className="text-champagne/70">
           本網站部署於 Vercel。Vercel 為了安全性與營運需要，可能保留標準的技術存取日誌
           （IP 位址、瀏覽器型別、請求時間等），<strong className="text-white">不包含你輸入的生日資料</strong>。
           這些日誌由 Vercel 依其隱私權政策管理，非本站所控制。
         </p>
 
-        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">七、政策更新</h2>
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">八、政策更新</h2>
         <p className="text-champagne/70">
           本政策若有修訂，將在此頁面公開最新版本，並更新上方「最後更新」日期。
           建議你定期查閱。重大變更時，我們會在網站顯著位置提示。
         </p>
 
-        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">八、相關連結</h2>
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">九、相關連結</h2>
         <p className="text-champagne/70">
           請同時參閱<a href="/terms" className="underline hover:text-champagne transition-colors">《服務條款》</a>。
         </p>

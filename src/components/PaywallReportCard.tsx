@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Lock, Unlock, Sparkles, Brain, Calendar, ChevronDown, ChevronUp, CreditCard } from 'lucide-react';
 import { DeepReportLocked } from '@/utils/destinyCalculator';
 import { PAYMENT_PLANS, formatPrice, mockSuccessfulPaymentForTesting } from '@/services/paymentService';
-import { upgradeToPremium, hasPremiumAccess, getCurrentUser } from '@/services/userService';
+import { upgradeToPremium } from '@/services/userService';
 import { cn } from '@/lib/utils';
+import { trackInitiateCheckout, trackPurchase } from '@/lib/adPixels';
 
 interface PaywallReportCardProps {
   deepReport: DeepReportLocked;
@@ -48,18 +49,33 @@ export default function PaywallReportCard({
   const [showPlans, setShowPlans] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string>('yearly');
   const [isProcessing, setIsProcessing] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   // Sync with parent
   const unlocked = isUnlocked || initialUnlocked;
 
   const handleUnlock = async (planId: string) => {
     setIsProcessing(true);
+    const plan = PAYMENT_PLANS.find(p => p.id === planId);
+    const checkoutValue = (plan?.price ?? 0) / 100;
+    trackInitiateCheckout({
+      eventId: `checkout-${planId}-${Date.now()}`,
+      value: checkoutValue,
+      currency: plan?.currency || 'TWD',
+      contentIds: [planId],
+      contentName: plan?.name || '深度天命報告',
+    });
     try {
       // Mock payment for testing
       const result = await mockSuccessfulPaymentForTesting(planId);
       if (result.success) {
-        await upgradeToPremium(PAYMENT_PLANS.find(p => p.id === planId)?.durationDays || 365);
+        await upgradeToPremium(plan?.durationDays || 365);
+        trackPurchase({
+          eventId: result.paymentIntentId,
+          value: checkoutValue,
+          currency: plan?.currency || 'TWD',
+          contentIds: [planId],
+          contentName: plan?.name || '深度天命報告',
+        });
         setIsUnlocked(true);
         onUnlockChange?.(true);
         setShowPlans(false);
@@ -203,7 +219,7 @@ export default function PaywallReportCard({
         <div className="space-y-4 animate-slide-up">
           {/* Benefit highlights */}
           <div className="grid sm:grid-cols-3 gap-3">
-            {REPORT_SECTIONS.map((section, i) => (
+            {REPORT_SECTIONS.map((section) => (
               <div key={section.id} className="p-3 rounded-xl bg-navy/50 border border-champagne/10 text-center">
                 <section.icon className="w-5 h-5 mx-auto mb-1" style={{ opacity: 0.6 }} />
                 <p className="text-xs text-champagne/70">{section.title}</p>
