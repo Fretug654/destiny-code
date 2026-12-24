@@ -274,7 +274,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       {/* Main Content */}
       <main className="relative z-10 flex-1 flex flex-col w-full max-w-full min-w-0">
         {/* Header */}
-        <header className="px-4 py-6 md:px-8 lg:px-16 w-full max-w-full">
+        <header className="px-4 py-3 md:py-6 md:px-8 lg:px-16 w-full max-w-full">
           <nav className="max-w-6xl mx-auto flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-3 min-w-0">
               <BrandMark size={40} className="rounded-xl shadow-lg shadow-champagne/10" />
@@ -295,7 +295,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
         </header>
 
         {/* Hero Section */}
-        <section className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 md:py-16 w-full max-w-full min-w-0">
+        <section className="relative z-10 flex-1 flex items-start md:items-center justify-center px-4 py-4 md:py-16 w-full max-w-full min-w-0">
           <div className="w-full max-w-4xl mx-auto min-w-0">
             {result ? (
               // Results View
@@ -388,7 +388,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
               </div>
             ) : (
               // Initial Hero View
-              <div className="text-center space-y-8 animate-fade-in">
+              <div className="text-center space-y-4 md:space-y-8 animate-fade-in">
                 {/* Invite Banner */}
                 {invitedDate && (
                   <div className="p-4 rounded-xl bg-gradient-to-r from-champagne/20 to-purple-500/20 border border-champagne/40 animate-slide-up">
@@ -399,8 +399,8 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                   </div>
                 )}
 
-                {/* Logo/Icon */}
-                <div className="relative inline-block">
+                {/* Logo/Icon — keep the first mobile screen focused on the form */}
+                <div className="relative hidden md:inline-block">
                   <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-gradient-to-br from-champagne/20 to-purple-500/20 border border-champagne/30 flex items-center justify-center mx-auto animate-pulse-glow">
                     <Sparkles className="w-12 h-12 md:w-16 md:h-16 text-champagne" />
                   </div>
@@ -411,6 +411,16 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
 
                 {/* Headline — server-rendered for search engines */}
                 {heroHeadline}
+
+                {/* Birth Input Form — primary CTA stays above the fold on mobile */}
+                <div className="max-w-md mx-auto">
+                  <BirthInputForm
+                    onSubmit={handleSubmit}
+                    isLoading={isLoading}
+                    defaultDate="1990-05-15"
+                    defaultHour="12"
+                  />
+                </div>
 
                 {/* Trust Badges */}
                 <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 text-sm text-champagne/75">
@@ -443,16 +453,6 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     </p>
                   </div>
                 )}
-
-                {/* Birth Input Form */}
-                <div className="max-w-md mx-auto">
-                  <BirthInputForm
-                    onSubmit={handleSubmit}
-                    isLoading={isLoading}
-                    defaultDate="1990-05-15"
-                    defaultHour="12"
-                  />
-                </div>
 
                 <HeroShareButton />
 

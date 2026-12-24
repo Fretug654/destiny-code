@@ -5,6 +5,7 @@ export const metadata = buildPageMetadata({
   title: '隱私權政策',
   description: '天命密碼隱私權政策 - 所有計算在本地端進行，不收集個人資料',
   path: '/privacy',
+  generatedOgImage: true,
 });
 
 export default function PrivacyPage() {

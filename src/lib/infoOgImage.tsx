@@ -1,0 +1,95 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ImageResponse } from 'next/og';
+
+export const infoOgImageSize = { width: 1200, height: 630 };
+export const infoOgImageContentType = 'image/png';
+
+const REMOTE_FONT_URL =
+  'https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-tc@5.2.5/chinese-traditional-700-normal.ttf';
+
+async function loadCjkFont(): Promise<ArrayBuffer | null> {
+  try {
+    const local = await readFile(join(process.cwd(), 'src/fonts/NotoSansTC-OG-Bold.ttf'));
+    return local.buffer.slice(local.byteOffset, local.byteOffset + local.byteLength);
+  } catch {
+    // Continue to remote fallback.
+  }
+
+  try {
+    const response = await fetch(REMOTE_FONT_URL);
+    if (!response.ok) return null;
+    return await response.arrayBuffer();
+  } catch {
+    return null;
+  }
+}
+
+export async function createInfoOgImage({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
+  const fontData = await loadCjkFont();
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          background: 'linear-gradient(180deg, #0a0f24 0%, #1c113a 100%)',
+          color: '#f5f0e8',
+          padding: '56px 64px',
+          fontFamily: fontData ? 'Noto Sans TC' : 'sans-serif',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ fontSize: 42, color: '#e6c78a', fontWeight: 700 }}>天命密碼</div>
+            <div style={{ fontSize: 22, color: 'rgba(230,199,138,0.85)', marginTop: 8 }}>
+              鐵畫狂墨 · 雙曆命理解碼
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              width: 28,
+              height: 28,
+              borderRadius: 999,
+              background: '#b91c1c',
+            }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ fontSize: 72, color: '#ffffff', fontWeight: 700, lineHeight: 1.15 }}>{title}</div>
+          <div style={{ fontSize: 32, color: '#e6c78a', marginTop: 20, lineHeight: 1.4 }}>{subtitle}</div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ fontSize: 20, color: 'rgba(230,199,138,0.9)' }}>僅供娛樂與自我探索參考</div>
+          <div style={{ fontSize: 20, color: '#e6c78a' }}>destiny-code-lovat.vercel.app</div>
+        </div>
+      </div>
+    ),
+    {
+      ...infoOgImageSize,
+      fonts: fontData
+        ? [
+            {
+              name: 'Noto Sans TC',
+              data: fontData,
+              style: 'normal',
+              weight: 700,
+            },
+          ]
+        : undefined,
+    }
+  );
+}
