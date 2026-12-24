@@ -15,6 +15,7 @@ import ResultShareBar from '@/components/ResultShareBar';
 import HeroShareButton from '@/components/HeroShareButton';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
 import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
+import { trackViewContent } from '@/lib/adPixels';
 
 type HomeClientProps = {
   heroHeadline: ReactNode;
@@ -191,6 +192,14 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       }
 
       setResult(calculation);
+      trackViewContent({
+        eventId: `reading-${calculation.solar.lifePathNumber}-${calculation.lunar.lifePathNumber}-${calculation.contrastIndex}-${Date.now()}`,
+        contentIds: [
+          String(calculation.solar.lifePathNumber),
+          String(calculation.lunar.lifePathNumber),
+        ],
+        contentName: '雙曆命理解碼結果',
+      });
 
       // Check premium status
       const premium = await hasPremiumAccess();
