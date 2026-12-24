@@ -128,6 +128,22 @@ const YearlyForecastSection = dynamic(() => import('@/components/YearlyForecastS
   ssr: false,
 });
 
+const PremiumTeaserBlock = dynamic(() => import('@/components/PremiumTeaserBlock').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-5 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/3" />
+      <div className="grid md:grid-cols-2 gap-3">
+        <div className="h-32 bg-navy/50 rounded-xl" />
+        <div className="h-32 bg-navy/50 rounded-xl" />
+        <div className="h-32 bg-navy/50 rounded-xl" />
+        <div className="h-32 bg-navy/50 rounded-xl" />
+      </div>
+      <div className="h-12 bg-navy/50 rounded-xl" />
+    </div>
+  ),
+  ssr: false,
+});
+
 const ReturnToolsSection = dynamic(() => import('@/components/ReturnToolsSection').then(m => m.default), {
   loading: () => (
     <div className="card-mystic p-6 space-y-5 animate-pulse">
@@ -169,6 +185,12 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
     emptySubscribe,
     () => parseBirthDateParam(new URLSearchParams(window.location.search).get('a')),
     () => null
+  );
+
+  const checkoutCancelled = useSyncExternalStore(
+    emptySubscribe,
+    () => new URLSearchParams(window.location.search).get('checkout') === 'cancelled',
+    () => false
   );
 
   const handleSubmit = useCallback(async (birthData: BirthSubmitPayload) => {
@@ -343,6 +365,14 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                 {/* Return Tools Section */}
                 <ReturnToolsSection birthData={result.birthData} />
 
+                {checkoutCancelled && (
+                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
+                    你已取消付款。免費測算結果仍完整保留，想解鎖深度報告時可以再試一次。
+                  </div>
+                )}
+
+                <PremiumTeaserBlock result={result} />
+
                 {/* Paywall Report Card */}
                 {ENABLE_PAYWALL && (
                   <PaywallReportCard
@@ -380,6 +410,12 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
             ) : (
               // Initial Hero View
               <div className="text-center space-y-8 animate-fade-in">
+                {checkoutCancelled && (
+                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
+                    你已取消付款。重新輸入生日即可繼續使用免費測算，想解鎖深度報告時可以再試一次。
+                  </div>
+                )}
+
                 {/* Invite Banner */}
                 {invitedDate && (
                   <div className="p-4 rounded-xl bg-gradient-to-r from-champagne/20 to-purple-500/20 border border-champagne/40 animate-slide-up">

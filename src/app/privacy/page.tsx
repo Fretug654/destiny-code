@@ -18,15 +18,17 @@ export default function PrivacyPage() {
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">一、資料處理原則：完全本地端計算</h2>
         <ul className="list-disc list-inside space-y-2 text-champagne/70">
-          <li>所有命理計算（陽曆生日、出生時辰 → 農曆日期、生命路徑數字、九宮格、反差指數等）
-              全部在你的瀏覽器本地端執行，<strong className="text-white">永不傳送至伺服器</strong>，也不會被我們儲存。</li>
-          <li>你輸入的生日資料僅存在於瀏覽器記憶體中，僅用於即時計算與畫面呈現。</li>
+          <li>免費命理計算（陽曆生日、出生時辰 → 農曆日期、生命路徑數字、九宮格、反差指數等）
+              在你的瀏覽器本地端執行，不會為了免費結果而上傳生日。</li>
+          <li>若你選擇單次付費解鎖深度報告，出生年月日與可選時辰會送到本站伺服器與 Stripe，
+              僅用於重建已購買的報告與核對付款，不會拿去建立帳號。</li>
         </ul>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">二、不收集的資料</h2>
         <ul className="list-disc list-inside space-y-2 text-champagne/70">
-          <li>無需註冊／登入，不蒐集姓名、電子郵件、電話、身分證字號等可識別個人身分的資訊。</li>
-          <li>不販售、不出租、不共享任何使用者資料給第三方。</li>
+          <li>無需註冊／登入，不蒐集姓名、電話、身分證字號等可識別個人身分的資訊。</li>
+          <li>付款由 Stripe 處理。Stripe 可能依其隱私權政策處理付款所需資料（例如卡片資訊或電子信箱收據）。本站不儲存完整卡號。</li>
+          <li>不販售、不出租使用者資料。</li>
         </ul>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">三、網站分析</h2>
