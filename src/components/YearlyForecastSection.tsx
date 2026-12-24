@@ -6,6 +6,7 @@ import { DualChartResult } from '@/utils/destinyCalculator';
 import { calculateYearlyForecast, YearlyForecast } from '@/utils/yearlyForecast';
 import { SITE_URL } from '@/lib/siteUrl';
 import { cn } from '@/lib/utils';
+import { trackYearlyForecastUsed } from '@/lib/analytics';
 
 interface YearlyForecastSectionProps {
   result: DualChartResult;
@@ -87,7 +88,10 @@ ${forecast.summary}
           <button
             type="button"
             aria-pressed={isThisYear}
-            onClick={() => setSelectedYear(null)}
+            onClick={() => {
+              setSelectedYear(null);
+              trackYearlyForecastUsed();
+            }}
             className={cn(
               'inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-all motion-reduce:transition-none',
               isThisYear
@@ -100,7 +104,10 @@ ${forecast.summary}
           <button
             type="button"
             aria-pressed={isNextYear}
-            onClick={() => setSelectedYear(currentYear !== null ? currentYear + 1 : null)}
+            onClick={() => {
+              setSelectedYear(currentYear !== null ? currentYear + 1 : null);
+              trackYearlyForecastUsed();
+            }}
             className={cn(
               'inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-all motion-reduce:transition-none',
               isNextYear

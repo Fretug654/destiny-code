@@ -5,6 +5,7 @@ import { Share2 } from 'lucide-react';
 import { SITE_URL } from '@/lib/siteUrl';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
 import { copyText, shareResult } from '@/lib/share';
+import { trackShareClicked } from '@/lib/analytics';
 
 export default function HeroShareButton() {
   const [hint, setHint] = useState<string | null>(null);
@@ -14,6 +15,7 @@ export default function HeroShareButton() {
       ? '天命密碼｜雙曆命理解碼。跨年雙曆解碼 · 看看 2027 哪個你會走出來'
       : '天命密碼｜雙曆命理解碼。輸入陽曆生日，看看外在性格與內在天命的反差。';
     const outcome = await shareResult({ url: SITE_URL, text });
+    trackShareClicked('hero');
     if (outcome === 'copied') {
       setHint('已複製網站連結');
       setTimeout(() => setHint(null), 2000);

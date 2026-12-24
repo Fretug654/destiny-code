@@ -1,11 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Unlock, Sparkles, Brain, Calendar, ChevronDown, ChevronUp, CreditCard } from 'lucide-react';
 import { DeepReportLocked } from '@/utils/destinyCalculator';
 import { PAYMENT_PLANS, formatPrice, mockSuccessfulPaymentForTesting } from '@/services/paymentService';
 import { upgradeToPremium } from '@/services/userService';
 import { cn } from '@/lib/utils';
+import {
+  trackCheckoutStarted,
+  trackPaywallViewed,
+  trackPurchaseCompleted,
+} from '@/lib/analytics';
 import { trackInitiateCheckout, trackPurchase } from '@/lib/adPixels';
 
 interface PaywallReportCardProps {
@@ -53,8 +58,15 @@ export default function PaywallReportCard({
   // Sync with parent
   const unlocked = isUnlocked || initialUnlocked;
 
+  useEffect(() => {
+    if (!unlocked) {
+      trackPaywallViewed();
+    }
+  }, [unlocked]);
+
   const handleUnlock = async (planId: string) => {
     setIsProcessing(true);
+    trackCheckoutStarted(planId);
     const plan = PAYMENT_PLANS.find(p => p.id === planId);
     const checkoutValue = (plan?.price ?? 0) / 100;
     trackInitiateCheckout({
@@ -79,6 +91,7 @@ export default function PaywallReportCard({
         setIsUnlocked(true);
         onUnlockChange?.(true);
         setShowPlans(false);
+        trackPurchaseCompleted(planId);
       }
     } catch (error) {
       console.error('Unlock failed:', error);

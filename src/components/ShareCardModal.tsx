@@ -10,6 +10,7 @@ import { SITE_URL } from '@/lib/siteUrl';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
 import { buildResultSlug, buildShareCaption, isReadingNumber } from '@/lib/resultSlug';
 import { shareResult } from '@/lib/share';
+import { trackShareClicked } from '@/lib/analytics';
 
 interface ShareCardModalProps {
   open: boolean;
@@ -76,6 +77,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    trackShareClicked('share_card_download');
   };
 
   const handleShare = async () => {
@@ -99,6 +101,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
         : result.contrastReading.quote;
 
       const outcome = await shareResult({ url, text, blob: card.blob });
+      trackShareClicked('share_card');
       if (outcome === 'preview') {
         setShareStatus('downloaded');
       } else if (outcome === 'cancelled') {

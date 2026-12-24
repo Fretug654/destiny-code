@@ -15,6 +15,8 @@ import ResultShareBar from '@/components/ResultShareBar';
 import HeroShareButton from '@/components/HeroShareButton';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
 import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
+import ResultSectionObserver from '@/components/ResultSectionObserver';
+import { trackCalculationCompleted, trackShareClicked } from '@/lib/analytics';
 import { trackViewContent } from '@/lib/adPixels';
 
 type HomeClientProps = {
@@ -192,6 +194,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       }
 
       setResult(calculation);
+      trackCalculationCompleted(birthData.solarDate.getFullYear());
       trackViewContent({
         eventId: `reading-${calculation.solar.lifePathNumber}-${calculation.lunar.lifePathNumber}-${calculation.contrastIndex}-${Date.now()}`,
         contentIds: [
@@ -217,6 +220,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
   const handleCopyShare = useCallback(async (text: string) => {
     const { copyText } = await import('@/lib/share');
     const ok = await copyText(text);
+    trackShareClicked('copy');
     if (ok) {
       setCopiedText(text);
       setTimeout(() => setCopiedText(null), 2000);
@@ -243,6 +247,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       ? buildShareCaption(solar, lunar, gap)
       : text;
     const outcome = await shareResult({ url, text: caption });
+    trackShareClicked(outcome === 'cancelled' ? 'cancelled' : 'native');
     if (outcome === 'copied' || outcome === 'preview') {
       handleCopyShare(`${caption}\n${url}`);
     }
@@ -300,6 +305,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
             {result ? (
               // Results View
               <div className="space-y-8 animate-fade-in">
+                <ResultSectionObserver />
                 {/* Result Header */}
                 <div className="text-center mb-4">
                   <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-champagne/10 border border-champagne/30 text-champagne text-sm font-medium mb-4">
@@ -326,39 +332,53 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                 <ResultShareBar result={result} />
 
                 {/* Dual Chart Visualizer */}
-                <DualChartVisualizer
-                  result={result}
-                  onCopyShare={handleCopyShare}
-                  onShare={handleShare}
-                  onOpenShareCard={() => setShowShareModal(true)}
-                />
+                <div data-analytics-section="dual_chart">
+                  <DualChartVisualizer
+                    result={result}
+                    onCopyShare={handleCopyShare}
+                    onShare={handleShare}
+                    onOpenShareCard={() => setShowShareModal(true)}
+                  />
+                </div>
 
                 {/* Fortune Section */}
-                <FortuneSection result={result} />
+                <div data-analytics-section="fortune">
+                  <FortuneSection result={result} />
+                </div>
 
                 {/* Tarot Section */}
-                <TarotSection result={result} />
+                <div data-analytics-section="tarot">
+                  <TarotSection result={result} />
+                </div>
 
                 {/* Yearly Forecast Section */}
-                <YearlyForecastSection result={result} />
+                <div data-analytics-section="yearly_forecast">
+                  <YearlyForecastSection result={result} />
+                </div>
 
                 {/* Compare Section */}
-                <CompareSection
-                  personA={result}
-                  personABirth={result.birthData}
-                  initialPartnerDate={invitedDate}
-                />
+                <div data-analytics-section="compare">
+                  <CompareSection
+                    personA={result}
+                    personABirth={result.birthData}
+                    initialPartnerDate={invitedDate}
+                  />
+                </div>
 
                 {/* Return Tools Section */}
-                <ReturnToolsSection birthData={result.birthData} />
+                <div data-analytics-section="return_tools">
+                  <ReturnToolsSection birthData={result.birthData} />
+                </div>
 
                 {/* Paywall Report Card */}
                 {ENABLE_PAYWALL && (
-                  <PaywallReportCard
-                    deepReport={result.deepReportPreview}
-                    isUnlocked={isUnlocked}
-                    onUnlockChange={handleUnlockChange}
-                  />
+                  <div data-analytics-section="paywall">
+                    <PaywallReportCard
+                      deepReport={result.deepReportPreview}
+                      isUnlocked={isUnlocked}
+                      onUnlockChange={handleUnlockChange}
+                    />
+                  </div>
                 )}
 
                 {/* Action Buttons */}
