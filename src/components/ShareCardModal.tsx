@@ -144,12 +144,12 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
                 <ImageDown className="w-4 h-4" />
                 專屬雙曆分享圖卡
               </span>
-              <span className="text-[10px] font-normal text-champagne/50">鐵畫狂墨 · 江湖命格角色</span>
+              <span className="text-[10px] font-normal text-champagne/75">鐵畫狂墨 · 江湖命格角色</span>
             </span>
           </h2>
           <button
             onClick={handleClose}
-            className="p-2 rounded-lg bg-navy/50 text-champagne/60 hover:text-champagne hover:bg-champagne/10 transition-colors"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-lg bg-navy/50 text-champagne/75 hover:text-champagne hover:bg-champagne/10 transition-colors"
             aria-label="關閉"
           >
             <X className="w-5 h-5" />
@@ -161,7 +161,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
           {loading && (
             <div className="flex flex-col items-center justify-center py-12">
               <div className="w-10 h-10 border-3 border-champagne/30 border-t-champagne rounded-full animate-spin" />
-              <p className="mt-4 text-champagne/60 text-sm">正在生成你的專屬分享圖卡…</p>
+              <p className="mt-4 text-champagne/75 text-sm">正在生成你的專屬分享圖卡…</p>
             </div>
           )}
 
@@ -196,8 +196,11 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
                   className="w-full max-w-[280px] mx-auto rounded-xl border border-champagne/30 shadow-2xl"
                 />
                 {/* Subtle hint for mobile users */}
-                <p className="text-center text-xs text-champagne/40 mt-2">
+                <p className="text-center text-xs text-champagne/75 mt-2">
                   手機用戶長按上方圖片，也可直接儲存至相簿
+                </p>
+                <p className="text-center text-xs text-champagne/75">
+                  僅供娛樂與自我探索參考
                 </p>
               </div>
 
@@ -236,7 +239,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
               )}
 
               {/* Mobile hint */}
-              <p className="text-center text-xs text-champagne/40 pt-2">
+              <p className="text-center text-xs text-champagne/75 pt-2">
                 手機用戶長按上方圖片，也可直接儲存至相簿
               </p>
             </>

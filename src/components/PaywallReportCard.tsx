@@ -96,7 +96,7 @@ export default function PaywallReportCard({
           </div>
           <div>
             <h3 className="font-semibold text-white">解鎖深度天命報告</h3>
-            <p className="text-sm text-champagne/60">三大核心模組 · 專屬您的靈魂藍圖</p>
+            <p className="text-sm text-champagne/75">三大核心模組 · 專屬您的靈魂藍圖</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -156,17 +156,17 @@ export default function PaywallReportCard({
                     <h4 className={cn('font-medium text-white mb-1', unlocked ? '' : 'line-clamp-1')}>
                       {section.title}
                       {!unlocked && (
-                        <Lock className="w-4 h-4 inline-block ml-2 text-champagne/40" aria-hidden="true" />
+                        <Lock className="w-4 h-4 inline-block ml-2 text-champagne/75" aria-hidden="true" />
                       )}
                     </h4>
-                    <p className={cn('text-sm text-champagne/60 mb-3', unlocked ? '' : 'line-clamp-1')}>
+                    <p className={cn('text-sm text-champagne/75 mb-3', unlocked ? '' : 'line-clamp-1')}>
                       {section.description}
                     </p>
 
                     {/* Content Preview */}
                     <div className={cn(
                       'p-3 rounded-lg bg-navy/40 border border-champagne/10 text-sm leading-relaxed',
-                      unlocked ? 'text-champagne/90' : 'text-champagne/50'
+                      unlocked ? 'text-champagne/90' : 'text-champagne/75'
                     )}>
                       {unlocked ? (
                         <div
@@ -179,7 +179,7 @@ export default function PaywallReportCard({
                             <p className="blur-sm select-none" dangerouslySetInnerHTML={{ __html: getBlurContent(content) }} />
                             <div className="absolute inset-0 bg-gradient-to-t from-navy/40 to-transparent pointer-events-none" />
                           </div>
-                          <p className="text-center text-champagne/40 text-xs mt-2">
+                          <p className="text-center text-champagne/75 text-xs mt-2">
                             🔒 升級會員查看完整內容
                           </p>
                         </>
@@ -217,7 +217,7 @@ export default function PaywallReportCard({
               <span className="text-sm font-medium text-champagne">選擇方案</span>
               <button
                 onClick={() => setShowPlans(!showPlans)}
-                className="flex items-center gap-1 text-sm text-champagne/60 hover:text-champagne transition-colors"
+                className="flex items-center gap-1 text-sm text-champagne/75 hover:text-champagne transition-colors"
               >
                 {showPlans ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
@@ -247,7 +247,7 @@ export default function PaywallReportCard({
                     <div className="text-2xl font-bold font-mono text-champagne mt-1">
                       {formatPrice(plan.price)}
                     </div>
-                    <div className="text-xs text-champagne/50 mt-1">{plan.description}</div>
+                    <div className="text-xs text-champagne/75 mt-1">{plan.description}</div>
                     <ul className="mt-3 space-y-1.5">
                       {plan.features.map((feature, fi) => (
                         <li key={fi} className="flex items-center gap-1.5 text-xs text-champagne/70">
@@ -268,7 +268,7 @@ export default function PaywallReportCard({
               className={cn(
                 'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden',
                 isProcessing
-                  ? 'bg-champagne/20 text-champagne/40 cursor-not-allowed'
+                  ? 'bg-champagne/20 text-champagne/75 cursor-not-allowed'
                   : 'bg-gradient-to-r from-champagne to-yellow-600 text-navy hover:from-yellow-500 hover:to-champagne shadow-lg shadow-champagne/30'
               )}
             >
@@ -290,7 +290,7 @@ export default function PaywallReportCard({
             </button>
 
             {/* Test unlock hint */}
-            <p className="text-center text-xs text-champagne/30">
+            <p className="text-center text-xs text-champagne/75">
               🧪 開發測試：點擊上方按鈕即可模擬解鎖（無實際扣款）
             </p>
           </div>

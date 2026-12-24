@@ -440,6 +440,11 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   ctx.fillStyle = '#ffffff99';
   ctx.fillText(siteUrlDisplay, textX, qrBoxY + 145);
 
+  ctx.textAlign = 'center';
+  ctx.font = `20px ${fontStack}`;
+  ctx.fillStyle = 'rgba(230, 199, 138, 0.85)';
+  ctx.fillText('僅供娛樂與自我探索參考', W / 2, Math.min(H - 48, qrBoxY + qrBoxSize + 36));
+
   // ===== Convert to data URL and Blob =====
   const dataUrl = canvas.toDataURL('image/png');
 

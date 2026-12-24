@@ -76,10 +76,10 @@ ${daily.dateLabel}
             aria-selected={tab === 'day'}
             onClick={() => setTab('day')}
             className={cn(
-              'px-4 py-2 rounded-md text-sm font-medium transition-all',
+              'inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-all',
               tab === 'day'
                 ? 'bg-champagne/20 text-champagne shadow-sm'
-                : 'text-champagne/60 hover:text-champagne'
+                : 'text-champagne/75 hover:text-champagne'
             )}
           >
             <Sun className="w-4 h-4 inline mr-1" />
@@ -90,10 +90,10 @@ ${daily.dateLabel}
             aria-selected={tab === 'month'}
             onClick={() => setTab('month')}
             className={cn(
-              'px-4 py-2 rounded-md text-sm font-medium transition-all',
+              'inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-all',
               tab === 'month'
                 ? 'bg-purple-500/20 text-purple-400 shadow-sm'
-                : 'text-champagne/60 hover:text-champagne'
+                : 'text-champagne/75 hover:text-champagne'
             )}
           >
             <Moon className="w-4 h-4 inline mr-1" />
@@ -114,7 +114,7 @@ ${daily.dateLabel}
             <div className="flex items-center gap-3">
               <Star className="w-5 h-5 text-champagne" />
               <span className="text-2xl font-bold font-mono text-white">{daily.energyScore} 分</span>
-              <span className="text-sm text-champagne/60">能量指數</span>
+              <span className="text-sm text-champagne/75">能量指數</span>
             </div>
           </div>
 
@@ -155,7 +155,7 @@ ${daily.dateLabel}
               <Hash className="w-4 h-4 text-champagne" />
               <span className="text-sm text-champagne/80">幸運數字：{daily.luckyNumber}</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-navy/50 border border-champagne/20 flex-1 min-w-[200px]">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-navy/50 border border-champagne/20 flex-1 min-w-0 max-w-full">
               <MessageSquare className="w-4 h-4 text-champagne" />
               <span className="text-sm text-champagne/80">今日小建議：{daily.luckyAction}</span>
             </div>
@@ -164,7 +164,7 @@ ${daily.dateLabel}
           {/* Copy Button */}
           <button
             onClick={handleCopy}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm"
+            className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm"
           >
             <Copy className="w-4 h-4" />
             複製今日運勢

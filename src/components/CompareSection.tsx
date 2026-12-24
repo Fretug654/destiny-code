@@ -90,7 +90,7 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
           <Users className="w-5 h-5" />
           與朋友／另一半對比
         </h3>
-        <p className="text-sm text-champagne/60 mt-1">
+        <p className="text-sm text-champagne/75 mt-1">
           輸入對方的陽曆生日，立即看你們的外在默契與內在共鳴（所有計算皆在本地完成）
         </p>
       </div>
@@ -98,7 +98,7 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
       {/* Top Action: Copy Invite Link */}
       <button
         onClick={handleCopyInviteLink}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm"
+        className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm"
       >
         <Copy className="w-4 h-4" />
         複製對比邀請連結
@@ -110,30 +110,30 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="block text-xs text-champagne/50 mb-1">對方暱稱（選填，如：好友／另一半）</label>
+          <label className="block text-xs text-champagne/75 mb-1">對方暱稱（選填，如：好友／另一半）</label>
           <input
             type="text"
             value={partnerName}
             onChange={e => setPartnerName(e.target.value)}
             placeholder="好友／另一半"
-            className="w-full px-4 py-2.5 rounded-xl bg-navy/50 border border-champagne/20 text-white placeholder-champagne/40 focus:border-champagne/50 focus:outline-none transition-colors text-sm"
+            className="w-full max-w-full min-w-0 min-h-11 px-4 py-2.5 rounded-xl bg-navy/50 border border-champagne/20 text-white placeholder-champagne/70 focus:border-champagne/50 focus:outline-none transition-colors text-sm"
             maxLength={12}
           />
         </div>
         <div>
-          <label className="block text-xs text-champagne/50 mb-1">對方陽曆生日</label>
+          <label className="block text-xs text-champagne/75 mb-1">對方陽曆生日</label>
           <input
             type="date"
             value={partnerDate}
             onChange={e => setPartnerDate(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl bg-navy/50 border border-champagne/20 text-white focus:border-champagne/50 focus:outline-none transition-colors text-sm"
+            className="w-full max-w-full min-w-0 min-h-11 px-4 py-2.5 rounded-xl bg-navy/50 border border-champagne/20 text-white focus:border-champagne/50 focus:outline-none transition-colors text-sm"
             max={new Date().toISOString().split('T')[0]}
           />
           {inputError && <p className="mt-1 text-xs text-red-400">{inputError}</p>}
         </div>
         <button
           type="submit"
-          className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 transition-all font-medium text-sm shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2"
+          className="w-full min-h-11 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 transition-all font-medium text-sm shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2"
         >
           <Sparkles className="w-4 h-4" />
           開始對比
@@ -171,15 +171,15 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
               </h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-champagne/60">陽曆外在數</span>
+                  <span className="text-champagne/75">陽曆外在數</span>
                   <span className="font-mono font-bold text-white">{personA.solar.lifePathNumber}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-champagne/60">陰曆內在數</span>
+                  <span className="text-champagne/75">陰曆內在數</span>
                   <span className="font-mono font-bold text-white">{personA.lunar.lifePathNumber}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-champagne/60">反差指數</span>
+                  <span className="text-champagne/75">反差指數</span>
                   <span className="font-mono font-bold text-white">{personA.contrastIndex}%</span>
                 </div>
               </div>
@@ -191,19 +191,19 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
               </h4>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-champagne/60">陽曆外在數</span>
+                  <span className="text-champagne/75">陽曆外在數</span>
                   <span className="font-mono font-bold text-white">
                     {NUMBER_READINGS[personA.solar.lifePathNumber as keyof typeof NUMBER_READINGS]?.title || '—'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-champagne/60">陰曆內在數</span>
+                  <span className="text-champagne/75">陰曆內在數</span>
                   <span className="font-mono font-bold text-white">
                     {NUMBER_READINGS[personA.lunar.lifePathNumber as keyof typeof NUMBER_READINGS]?.title || '—'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-champagne/60">反差指數</span>
+                  <span className="text-champagne/75">反差指數</span>
                   <span className="font-mono font-bold text-white">
                     {comparison.contrastGap >= 0 ? '—' : '—'}
                   </span>
@@ -296,7 +296,7 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
           {/* Copy Result Button */}
           <button
             onClick={handleCopyResult}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm"
+            className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm"
           >
             <Copy className="w-4 h-4" />
             複製對比結果

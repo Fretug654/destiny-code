@@ -7,7 +7,7 @@ import BrandMark from '@/components/BrandMark';
 export default function CharacterShowcaseStrip() {
   return (
     <section
-      className="max-w-4xl mx-auto pt-6 pb-2 px-2"
+      className="max-w-4xl mx-auto pt-6 pb-2 px-2 w-full min-w-0"
       aria-labelledby="jianghu-characters-heading"
     >
       <div className="flex flex-col items-center gap-3 mb-4">
@@ -17,12 +17,12 @@ export default function CharacterShowcaseStrip() {
             江湖命格角色 · <span className="text-champagne">鐵畫狂墨</span>
           </h2>
         </div>
-        <p className="text-xs text-champagne/45 max-w-lg text-center leading-relaxed">
+        <p className="text-xs text-champagne/75 max-w-lg text-center leading-relaxed px-2">
           十二種生命路徑，十二位水墨江湖俠影。輸入生日後，你的陽曆與陰曆命格將對應專屬角色人像。
         </p>
       </div>
-      <div className="overflow-x-auto pb-2 -mx-2 px-2">
-        <ul className="flex gap-3 md:gap-4 min-w-min justify-start md:justify-center">
+      <div className="overflow-x-auto pb-2 -mx-2 px-2 max-w-full">
+        <ul className="flex gap-3 md:gap-4 w-max max-w-none justify-start md:justify-center md:w-full md:max-w-full md:flex-wrap">
           {SHOWCASE_CHARACTER_PATHS.map((n) => {
             const art = getCharacterArt(n);
             return (

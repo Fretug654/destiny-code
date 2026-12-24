@@ -66,7 +66,7 @@ ${tarot.note}
           <Sparkles className="w-5 h-5" />
           每日一張塔羅牌
         </h3>
-        <p className="text-sm text-champagne/60">
+        <p className="text-sm text-champagne/75">
           同一天、同一個生日，抽到的牌會一樣
         </p>
       </div>
@@ -108,9 +108,9 @@ ${tarot.note}
                 )}
               >
                 <div className="text-center space-y-1">
-                  <p className="text-xs text-champagne/50">{tarot.dateLabel}</p>
+                  <p className="text-xs text-champagne/75">{tarot.dateLabel}</p>
                   <h4 className="text-xl font-bold text-champagne">{tarot.card.name}</h4>
-                  <p className="text-sm text-champagne/60 font-mono">{tarot.card.nameEn}</p>
+                  <p className="text-sm text-champagne/75 font-mono">{tarot.card.nameEn}</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2">
                   {tarot.card.keywords.map((kw) => (
@@ -124,7 +124,7 @@ ${tarot.note}
                 </div>
                 <p className="text-sm text-champagne/90 text-center leading-relaxed">{tarot.card.message}</p>
                 <div className="space-y-2">
-                  <p className="text-xs text-champagne/50 uppercase tracking-wide">今日小行動</p>
+                  <p className="text-xs text-champagne/75 uppercase tracking-wide">今日小行動</p>
                   <p className="text-sm text-champagne">{tarot.card.action}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-navy/50 border border-purple-500/20">
@@ -140,7 +140,7 @@ ${tarot.note}
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="w-full max-w-xs flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-champagne/15 text-champagne border border-champagne/40 hover:bg-champagne/25 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
+            className="w-full max-w-xs min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-champagne/15 text-champagne border border-champagne/40 hover:bg-champagne/25 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
           >
             翻開今日的牌
           </button>
@@ -150,7 +150,7 @@ ${tarot.note}
           <button
             type="button"
             onClick={handleCopy}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
+            className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
           >
             <Copy className="w-4 h-4" />
             複製今日塔羅
@@ -164,7 +164,7 @@ ${tarot.note}
         )}
       </div>
 
-      <p className="text-xs text-champagne/40 text-center leading-relaxed">
+      <p className="text-xs text-champagne/75 text-center leading-relaxed">
         塔羅牌僅供娛樂與自我反思，不構成任何專業建議。
       </p>
     </div>

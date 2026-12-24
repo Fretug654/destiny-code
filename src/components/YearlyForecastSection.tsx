@@ -89,10 +89,10 @@ ${forecast.summary}
             aria-pressed={isThisYear}
             onClick={() => setSelectedYear(null)}
             className={cn(
-              'px-4 py-2 rounded-md text-sm font-medium transition-all motion-reduce:transition-none',
+              'inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-all motion-reduce:transition-none',
               isThisYear
                 ? 'bg-champagne/20 text-champagne shadow-sm'
-                : 'text-champagne/60 hover:text-champagne'
+                : 'text-champagne/75 hover:text-champagne'
             )}
           >
             今年
@@ -102,10 +102,10 @@ ${forecast.summary}
             aria-pressed={isNextYear}
             onClick={() => setSelectedYear(currentYear !== null ? currentYear + 1 : null)}
             className={cn(
-              'px-4 py-2 rounded-md text-sm font-medium transition-all motion-reduce:transition-none',
+              'inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-all motion-reduce:transition-none',
               isNextYear
                 ? 'bg-purple-500/20 text-purple-400 shadow-sm'
-                : 'text-champagne/60 hover:text-champagne'
+                : 'text-champagne/75 hover:text-champagne'
             )}
           >
             明年
@@ -171,7 +171,7 @@ ${forecast.summary}
                     </span>
                   )}
                   {isCareful && (
-                    <span className="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-navy-light text-champagne/50">
+                    <span className="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-navy-light text-champagne/75">
                       留意
                     </span>
                   )}
@@ -183,7 +183,7 @@ ${forecast.summary}
                     <span aria-hidden="true">{renderStars(m.stars)}</span>
                   </p>
                   <p className="text-champagne/90 font-medium">{m.keyword}</p>
-                  <p className="text-champagne/60 text-xs leading-snug">{m.tip}</p>
+                  <p className="text-champagne/75 text-xs leading-snug">{m.tip}</p>
                 </div>
               );
             })}
@@ -192,7 +192,7 @@ ${forecast.summary}
           <button
             type="button"
             onClick={handleCopy}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
+            className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-champagne border border-champagne/30 hover:bg-champagne/10 transition-colors font-medium text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60 motion-reduce:transition-none"
           >
             <Copy className="w-4 h-4" />
             複製我的流年摘要
@@ -206,7 +206,7 @@ ${forecast.summary}
         </>
       )}
 
-      <p className="text-xs text-champagne/40 text-center leading-relaxed">
+      <p className="text-xs text-champagne/75 text-center leading-relaxed">
         流年內容僅供娛樂與自我反思，不構成任何專業建議。
       </p>
     </div>
