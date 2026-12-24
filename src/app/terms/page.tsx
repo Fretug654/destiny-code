@@ -19,8 +19,8 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">一、服務內容</h2>
         <p className="text-champagne/70">
           本服務提供雙曆（陽曆／農曆）命理解碼工具，包含：生命路徑數字、天賦數字、九宮格、反差指數、
-          流年運勢等命理計算與視覺化呈現。核心計算功能免費開放；未來可能推出付費進階報告，
-          將另行說明定價與退費規則。
+          流年運勢等命理計算與視覺化呈現。核心計算功能免費開放。你也可以選擇單次付費解鎖深度報告
+          （感情、事業、財運與 2027 逐月流年），免訂閱、免註冊登入。實際扣款金額以結帳頁與 Stripe 價格為準。
         </p>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">二、僅供娛樂與自我探索</h2>
@@ -83,8 +83,8 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、服務變更</h2>
         <p className="text-champagne/70">
           開發者保留隨時修改、暫停或終止服務（含免費與付費功能）的權利。
-          若未來推出付費方案，將於付費頁面清楚說明定價、付費方式、退費條件與訂閱週期，
-          不會在你不知情的情況下自動扣款。
+          付費深度報告為單次購買，不會自動續訂或在你不知情的情況下扣款。
+          付款完成後，你會取得可收藏的收據連結，用來再次開啟同一份報告。
         </p>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">七、條款更新</h2>

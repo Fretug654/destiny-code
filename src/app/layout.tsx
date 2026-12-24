@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
@@ -123,7 +124,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-navy text-foreground">
         {children}
-        <AnalyticsTracker />
+        <Suspense fallback={null}>
+          <AnalyticsTracker />
+        </Suspense>
         <AdPixels />
         <Analytics />
       </body>
