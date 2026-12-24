@@ -5,6 +5,7 @@ export const metadata = buildPageMetadata({
   title: '服務條款',
   description: '天命密碼服務條款 - 僅供娛樂與自我探索參考',
   path: '/terms',
+  generatedOgImage: true,
 });
 
 export default function TermsPage() {

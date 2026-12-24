@@ -6,6 +6,7 @@ export const metadata = buildPageMetadata({
   title: '計算方式',
   description: '天命密碼計算方式說明 - 雙曆命理、生命路徑數、九宮格、反差指數詳細說明',
   path: '/methodology',
+  generatedOgImage: true,
 });
 
 export default function MethodologyPage() {
