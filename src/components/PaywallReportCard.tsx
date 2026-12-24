@@ -1,11 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Unlock, Sparkles, Brain, Calendar, ChevronDown, ChevronUp, CreditCard } from 'lucide-react';
 import { DeepReportLocked } from '@/utils/destinyCalculator';
 import { PAYMENT_PLANS, formatPrice, mockSuccessfulPaymentForTesting } from '@/services/paymentService';
 import { upgradeToPremium, hasPremiumAccess, getCurrentUser } from '@/services/userService';
 import { cn } from '@/lib/utils';
+import {
+  trackCheckoutStarted,
+  trackPaywallViewed,
+  trackPurchaseCompleted,
+} from '@/lib/analytics';
 
 interface PaywallReportCardProps {
   deepReport: DeepReportLocked;
@@ -53,8 +58,15 @@ export default function PaywallReportCard({
   // Sync with parent
   const unlocked = isUnlocked || initialUnlocked;
 
+  useEffect(() => {
+    if (!unlocked) {
+      trackPaywallViewed();
+    }
+  }, [unlocked]);
+
   const handleUnlock = async (planId: string) => {
     setIsProcessing(true);
+    trackCheckoutStarted(planId);
     try {
       // Mock payment for testing
       const result = await mockSuccessfulPaymentForTesting(planId);
@@ -63,6 +75,7 @@ export default function PaywallReportCard({
         setIsUnlocked(true);
         onUnlockChange?.(true);
         setShowPlans(false);
+        trackPurchaseCompleted(planId);
       }
     } catch (error) {
       console.error('Unlock failed:', error);

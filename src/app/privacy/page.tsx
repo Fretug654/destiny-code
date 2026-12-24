@@ -35,11 +35,20 @@ export default function PrivacyPage() {
           Vercel Web Analytics <strong className="text-white">不使用 Cookie</strong>、<strong className="text-white">不蒐集個人識別資訊（PII）</strong>、
           亦<strong className="text-white">不追蹤個別使用者行為</strong>。分析資料僅供我們了解整體流量趨勢，不會關聯到你輸入的生日或命盤結果。
         </p>
+        <p className="text-champagne/70">
+          此外，本網站會記錄匿名使用事件（例如頁面瀏覽、完成測算、查看區塊、使用塔羅／流年、點擊分享），
+          用來了解整體使用情況與廣告來源。這些事件只搭配瀏覽器產生的隨機工作階段代碼，
+          <strong className="text-white">不收集姓名、電子郵件、電話或 IP 位址</strong>。
+          若你完成測算，我們可能保存<strong className="text-white">出生年份</strong>並換算成年齡層（例如 25–34），
+          不會保存完整生日，也不會用來識別你的身分。你仍無需註冊或登入。
+        </p>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">四、瀏覽器本地儲存</h2>
         <ul className="list-disc list-inside space-y-2 text-champagne/70">
           <li>本網站僅在瀏覽器 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">localStorage</code>
               中儲存：一組隨機產生的匿名訪客 ID、以及會員狀態旗標（是否為付費會員）。</li>
+          <li>匿名分析會在 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">sessionStorage</code>
+              保存隨機工作階段代碼、廣告來源參數（UTM），以及測算後的出生年份，方便同一趟造訪延續統計。</li>
           <li>若你開啟「記住我的生日」功能，生日資料（陽曆日期）將以純文字形式儲存於 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">localStorage</code>
               中，<strong className="text-white">僅用於下次造訪時自動填入表單</strong>，不會上傳至伺服器。</li>
           <li>你可隨時透過介面上的「忘記生日」按鈕、或瀏覽器「清除網站資料」移除上述資料，不影響後續使用。</li>

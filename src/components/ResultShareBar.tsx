@@ -12,6 +12,7 @@ import {
   isReadingNumber,
 } from '@/lib/resultSlug';
 import { copyText, shareResult, threadsShareUrl, xShareUrl } from '@/lib/share';
+import { trackShareClicked } from '@/lib/analytics';
 
 interface ResultShareBarProps {
   result: DualChartResult;
@@ -54,6 +55,7 @@ export default function ResultShareBar({ result }: ResultShareBarProps) {
         text: shareMeta.caption,
         blob: card.blob,
       });
+      trackShareClicked('result_bar');
       if (outcome === 'preview') {
         setPreviewUrl(card.dataUrl);
         setStatus('長按圖片即可儲存');
@@ -80,6 +82,7 @@ export default function ResultShareBar({ result }: ResultShareBarProps) {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      trackShareClicked('download');
       setPreviewUrl(card.dataUrl);
       setStatus('已下載結果圖');
     } catch {
@@ -92,6 +95,7 @@ export default function ResultShareBar({ result }: ResultShareBarProps) {
   const handleCopyLink = async () => {
     if (!shareMeta) return;
     const ok = await copyText(`${shareMeta.caption}\n${shareMeta.url}`);
+    trackShareClicked('copy_link');
     setStatus(ok ? '已複製分享文字與連結' : '複製失敗，請手動複製');
   };
 
@@ -123,6 +127,7 @@ export default function ResultShareBar({ result }: ResultShareBarProps) {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <a
           href={threadsShareUrl(shareMeta.caption, shareMeta.url)}
+          onClick={() => trackShareClicked('threads')}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-champagne/30 text-champagne hover:bg-champagne/10 text-sm font-medium"
@@ -131,6 +136,7 @@ export default function ResultShareBar({ result }: ResultShareBarProps) {
         </a>
         <a
           href={xShareUrl(shareMeta.caption, shareMeta.url)}
+          onClick={() => trackShareClicked('x')}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center min-h-11 px-4 rounded-xl border border-champagne/30 text-champagne hover:bg-champagne/10 text-sm font-medium"
