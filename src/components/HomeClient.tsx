@@ -11,6 +11,10 @@ import { parseBirthDateParam } from '@/utils/compareCalculator';
 import SiteFooter from '@/components/SiteFooter';
 import BrandMark from '@/components/BrandMark';
 import CharacterShowcaseStrip from '@/components/CharacterShowcaseStrip';
+import ResultShareBar from '@/components/ResultShareBar';
+import HeroShareButton from '@/components/HeroShareButton';
+import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
+import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
 
 type HomeClientProps = {
   heroHeadline: ReactNode;
@@ -202,29 +206,38 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
   }, []);
 
   const handleCopyShare = useCallback(async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const { copyText } = await import('@/lib/share');
+    const ok = await copyText(text);
+    if (ok) {
       setCopiedText(text);
       setTimeout(() => setCopiedText(null), 2000);
-    } catch {
+    } else {
       setError('複製失敗，請手動複製');
     }
   }, []);
 
   const handleShare = useCallback(async (text: string) => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: '天命密碼測試結果',
-          text,
-        });
-      } catch {
-        handleCopyShare(text);
-      }
-    } else {
+    if (!result) {
       handleCopyShare(text);
+      return;
     }
-  }, [handleCopyShare]);
+    const { shareResult } = await import('@/lib/share');
+    const { buildResultSlug, buildShareCaption, isReadingNumber } = await import('@/lib/resultSlug');
+    const { SITE_URL } = await import('@/lib/siteUrl');
+    const solar = result.solar.lifePathNumber;
+    const lunar = result.lunar.lifePathNumber;
+    const gap = result.contrastIndex;
+    const url = isReadingNumber(solar) && isReadingNumber(lunar)
+      ? `${SITE_URL}/r/${buildResultSlug(solar, lunar, gap)}`
+      : SITE_URL;
+    const caption = isReadingNumber(solar) && isReadingNumber(lunar)
+      ? buildShareCaption(solar, lunar, gap)
+      : text;
+    const outcome = await shareResult({ url, text: caption });
+    if (outcome === 'copied' || outcome === 'preview') {
+      handleCopyShare(`${caption}\n${url}`);
+    }
+  }, [handleCopyShare, result]);
 
   const handleUnlockChange = useCallback((unlocked: boolean) => {
     setIsUnlocked(unlocked);
@@ -287,6 +300,9 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                   <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-2">
                     你的雙曆命運藍圖
                   </h2>
+                  <p className="text-base md:text-lg text-white font-medium mb-2">
+                    外在你是【{NUMBER_READINGS[result.solar.lifePathNumber as ReadingNumber]?.title ?? '外在性格'}】，內在你是【{NUMBER_READINGS[result.lunar.lifePathNumber as ReadingNumber]?.title ?? '內在天命'}】，雙曆反差度 {result.contrastIndex}%。
+                  </p>
                   <p className="text-champagne/80">
                     陽曆 {result.birthData.solarYear} 年 {result.birthData.solarMonth} 月 {result.birthData.solarDay} 日
                     {result.birthData.birthHour !== undefined && ` · ${result.birthData.birthHour} 時`}
@@ -297,6 +313,8 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     僅供娛樂與自我探索參考，不構成專業命理、醫療、心理、法律或財務建議。
                   </p>
                 </div>
+
+                <ResultShareBar result={result} />
 
                 {/* Dual Chart Visualizer */}
                 <DualChartVisualizer
@@ -409,6 +427,14 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                   })}
                 />
 
+                {SHOW_NEW_YEAR_BANNER && (
+                  <div className="max-w-md mx-auto px-4 py-3 rounded-xl border border-champagne/30 bg-gradient-to-r from-champagne/10 to-purple-500/10">
+                    <p className="text-sm text-champagne text-center leading-relaxed">
+                      跨年雙曆解碼 · 看看 2027 哪個你會走出來
+                    </p>
+                  </div>
+                )}
+
                 {/* Birth Input Form */}
                 <div className="max-w-md mx-auto">
                   <BirthInputForm
@@ -418,6 +444,8 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     defaultHour="12"
                   />
                 </div>
+
+                <HeroShareButton />
 
                 <CharacterShowcaseStrip />
 

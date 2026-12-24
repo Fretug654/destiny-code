@@ -6,6 +6,10 @@ import { generateShareCard, ShareCardInput } from '@/lib/shareCardGenerator';
 import { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import BrandMark from '@/components/BrandMark';
 import CharacterPortrait from '@/components/CharacterPortrait';
+import { SITE_URL } from '@/lib/siteUrl';
+import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
+import { buildResultSlug, buildShareCaption, isReadingNumber } from '@/lib/resultSlug';
+import { shareResult } from '@/lib/share';
 
 interface ShareCardModalProps {
   open: boolean;
@@ -78,30 +82,29 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
     if (!card) return;
     setShareStatus('sharing');
     try {
-      const file = new File([card.blob], card.filename, { type: 'image/png' });
-      const shareData = {
-        title: '天命密碼｜我的雙曆反差指數',
-        text: result.contrastReading.quote,
-        files: [file],
-      };
+      const solar = result.solar.lifePathNumber;
+      const lunar = result.lunar.lifePathNumber;
+      const gap = result.contrastIndex;
+      const slug = isReadingNumber(solar) && isReadingNumber(lunar)
+        ? buildResultSlug(solar, lunar, gap)
+        : `${solar}-${lunar}-${gap}`;
+      const url = `${SITE_URL}/r/${slug}`;
+      const text = isReadingNumber(solar) && isReadingNumber(lunar)
+        ? buildShareCaption(
+            solar,
+            lunar,
+            gap,
+            SHOW_NEW_YEAR_BANNER ? '跨年雙曆解碼 · 看看 2027 哪個你會走出來' : undefined
+          )
+        : result.contrastReading.quote;
 
-      if (navigator.canShare && navigator.canShare(shareData)) {
-        try {
-          await navigator.share(shareData);
-          setShareStatus('idle');
-        } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            // User cancelled share dialog
-            setShareStatus('idle');
-          } else {
-            throw err;
-          }
-        }
-      } else {
-        // Fallback: trigger download
-        handleDownload();
+      const outcome = await shareResult({ url, text, blob: card.blob });
+      if (outcome === 'preview') {
         setShareStatus('downloaded');
-        setTimeout(() => setShareStatus('idle'), 3000);
+      } else if (outcome === 'cancelled') {
+        setShareStatus('idle');
+      } else {
+        setShareStatus('idle');
       }
     } catch {
       setShareStatus('error');
@@ -197,7 +200,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
                 />
                 {/* Subtle hint for mobile users */}
                 <p className="text-center text-xs text-champagne/75 mt-2">
-                  手機用戶長按上方圖片，也可直接儲存至相簿
+                  長按圖片即可儲存
                 </p>
                 <p className="text-center text-xs text-champagne/75">
                   僅供娛樂與自我探索參考
@@ -212,7 +215,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
                   className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-champagne/10 text-champagne border border-champagne/30 hover:bg-champagne/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium text-sm"
                 >
                   <Download className="w-4 h-4" />
-                  下載圖片
+                  下載結果圖
                 </button>
                 <button
                   onClick={handleShare}
@@ -220,7 +223,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
                   className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium text-sm shadow-lg shadow-purple-500/30"
                 >
                   <Share2 className="w-4 h-4" />
-                  {shareStatus === 'sharing' ? '分享中…' : '分享圖片'}
+                  {shareStatus === 'sharing' ? '分享中…' : '分享我的結果'}
                 </button>
               </div>
 
@@ -240,7 +243,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
 
               {/* Mobile hint */}
               <p className="text-center text-xs text-champagne/75 pt-2">
-                手機用戶長按上方圖片，也可直接儲存至相簿
+                長按圖片即可儲存
               </p>
             </>
           )}

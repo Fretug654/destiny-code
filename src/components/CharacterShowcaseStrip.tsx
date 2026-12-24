@@ -22,7 +22,7 @@ export default function CharacterShowcaseStrip() {
         </p>
       </div>
       <div className="overflow-x-auto pb-2 -mx-2 px-2 max-w-full">
-        <ul className="flex gap-3 md:gap-4 w-max max-w-none justify-start md:justify-center md:w-full md:max-w-full md:flex-wrap">
+        <ul className="flex gap-3 md:gap-4 min-w-min justify-start md:justify-center">
           {SHOWCASE_CHARACTER_PATHS.map((n) => {
             const art = getCharacterArt(n);
             return (

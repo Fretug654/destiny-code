@@ -524,6 +524,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
         <div className="p-4 bg-navy/30 rounded-lg border border-champagne/10 font-mono text-xs text-champagne/80 whitespace-pre-wrap max-h-40 overflow-auto">
           {shareableText}
         </div>
+        <p className="mt-2 text-xs text-champagne/80">僅供娛樂與自我探索參考</p>
         <div className="flex gap-3 mt-3">
           <button
             onClick={handleCopy}
@@ -546,7 +547,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
             className="w-full mt-3 min-h-11 py-2.5 px-4 rounded-lg bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-champagne/30"
           >
             <ImageDown className="w-4 h-4" />
-            生成分享圖卡
+            下載結果圖
           </button>
         )}
       </div>

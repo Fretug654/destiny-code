@@ -1,0 +1,40 @@
+'use client';
+
+import { useState } from 'react';
+import { Share2 } from 'lucide-react';
+import { SITE_URL } from '@/lib/siteUrl';
+import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
+import { copyText, shareResult } from '@/lib/share';
+
+export default function HeroShareButton() {
+  const [hint, setHint] = useState<string | null>(null);
+
+  const handleShare = async () => {
+    const text = SHOW_NEW_YEAR_BANNER
+      ? '天命密碼｜雙曆命理解碼。跨年雙曆解碼 · 看看 2027 哪個你會走出來'
+      : '天命密碼｜雙曆命理解碼。輸入陽曆生日，看看外在性格與內在天命的反差。';
+    const outcome = await shareResult({ url: SITE_URL, text });
+    if (outcome === 'copied') {
+      setHint('已複製網站連結');
+      setTimeout(() => setHint(null), 2000);
+    } else if (outcome === 'preview') {
+      const ok = await copyText(`${text}\n${SITE_URL}`);
+      setHint(ok ? '已複製網站連結' : '請手動複製網址');
+      setTimeout(() => setHint(null), 2000);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <button
+        type="button"
+        onClick={handleShare}
+        className="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-full border border-champagne/30 text-sm text-champagne/85 hover:text-champagne hover:bg-champagne/10 transition-colors"
+      >
+        <Share2 className="w-4 h-4" />
+        分享天命密碼
+      </button>
+      {hint && <p className="text-xs text-champagne/80">{hint}</p>}
+    </div>
+  );
+}

@@ -74,6 +74,9 @@ export default function TermsPage() {
             十二幅「鐵畫狂墨」江湖命格角色人像為本站原創視覺作品，用於對應生命路徑數 1–9、11、22、33。
             人像僅作為結果呈現與分享圖卡素材，不代表任何官方認證或專業鑑定。
           </li>
+          <li>
+            結果預覽圖使用 Noto Sans TC 子集字型（SIL Open Font License 1.1）。
+          </li>
         </ul>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、服務變更</h2>
