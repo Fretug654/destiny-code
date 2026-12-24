@@ -102,10 +102,10 @@ function NumerologyGrid({ chart, title, accentColor }: { chart: NumerologyChart;
               )}
               style={{ '--accent': accentColor } as React.CSSProperties}
             >
-              <span className="text-[10px] text-champagne/50 font-medium">{pos.label}</span>
+              <span className="text-[10px] text-champagne/75 font-medium">{pos.label}</span>
               <span className={cn(
                 'font-mono font-bold',
-                count > 0 ? `text-${accentColor === 'champagne' ? 'champagne' : 'purple-400'} text-2xl` : 'text-champagne/20 text-lg'
+                count > 0 ? `text-${accentColor === 'champagne' ? 'champagne' : 'purple-400'} text-2xl` : 'text-champagne/70 text-lg'
               )}>
                 {pos.num}
               </span>
@@ -133,7 +133,7 @@ function NumerologyGrid({ chart, title, accentColor }: { chart: NumerologyChart;
       </div>
 
       {/* Stats */}
-      <div className="flex items-center justify-between text-xs text-champagne/60 border-t border-champagne/10 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-champagne/75 border-t border-champagne/10 pt-3">
         <span>連線位置：{connections}/9</span>
         <span>總能量點：{totalCount}</span>
         <span className={cn('font-medium px-2 py-0.5 rounded', connections >= 7 ? 'text-emerald-400 bg-emerald-400/10' : connections >= 5 ? 'text-champagne bg-champagne/10' : 'text-orange-400 bg-orange-400/10')}>
@@ -147,7 +147,7 @@ function NumerologyGrid({ chart, title, accentColor }: { chart: NumerologyChart;
 function TalentNumberRow({ chart, label }: { chart: NumerologyChart; label: string }) {
   return (
     <div className="flex items-center gap-3 p-3 bg-navy/30 rounded-xl border border-champagne/10">
-      <span className="text-sm text-champagne/60 w-20">{label}</span>
+      <span className="text-sm text-champagne/75 w-20">{label}</span>
       <div className="flex gap-2">
         {chart.talentNumbers.map((num, idx) => (
           <div key={idx} className="flex flex-col items-center gap-0.5">
@@ -158,7 +158,7 @@ function TalentNumberRow({ chart, label }: { chart: NumerologyChart; label: stri
             )}>
               {num}
             </div>
-            <span className="text-[10px] text-champagne/50">
+            <span className="text-[10px] text-champagne/75">
               {['年', '月', '日'][idx]}
             </span>
           </div>
@@ -176,19 +176,19 @@ function LifePathPersonality({ number, accentColor }: { number: number; accentCo
     <div className="p-4 rounded-xl border border-champagne/10 bg-navy/30">
       <h5 className={cn('font-medium mb-3 flex items-center gap-2', `text-${accentColor}`)}>
         <span className="text-lg">{reading.title}</span>
-        <span className="text-xs font-normal text-champagne/50">({reading.keywords.join('、')})</span>
+        <span className="text-xs font-normal text-champagne/75">({reading.keywords.join('、')})</span>
       </h5>
       <div className="grid md:grid-cols-2 gap-4 text-sm text-champagne/80 leading-relaxed">
         <div>
-          <p className="font-medium text-champagne/60 mb-1">外在表現（陽）</p>
+          <p className="font-medium text-champagne/75 mb-1">外在表現（陽）</p>
           <p>{reading.outer}</p>
         </div>
         <div>
-          <p className="font-medium text-champagne/60 mb-1">內在渴望（陰）</p>
+          <p className="font-medium text-champagne/75 mb-1">內在渴望（陰）</p>
           <p>{reading.inner}</p>
         </div>
       </div>
-      <p className="mt-3 text-xs text-champagne/60 italic border-t border-champagne/10 pt-3">
+      <p className="mt-3 text-xs text-champagne/75 italic border-t border-champagne/10 pt-3">
         ⚡ 核心課題：{reading.innerLesson}
       </p>
     </div>
@@ -222,7 +222,7 @@ function GridExplanation({ solarChart, lunarChart }: { solarChart: NumerologyCha
           <span className="text-lg">📐</span>
           九宮格詳細解讀
         </h4>
-        <p className="text-sm text-champagne/60 mb-4">{GRID_INTRO}</p>
+        <p className="text-sm text-champagne/75 mb-4">{GRID_INTRO}</p>
 
         <div className="space-y-3">
           {gridPositions.map(pos => {
@@ -249,7 +249,7 @@ function GridExplanation({ solarChart, lunarChart }: { solarChart: NumerologyCha
 
             return (
               <div key={pos.num} className="p-4 rounded-lg bg-navy/30 border border-champagne/10">
-                <div className="flex items-center gap-3 mb-2">
+                <div className="flex flex-wrap items-center gap-3 mb-2 min-w-0">
                   <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm"
                        style={{ background: getGridGradientColor(pos.num) }}>
                     {pos.num}
@@ -257,18 +257,18 @@ function GridExplanation({ solarChart, lunarChart }: { solarChart: NumerologyCha
                   <div className="flex-1">
                     <h5 className="font-medium text-champagne flex items-center gap-2">
                       <span>{meaning.label}</span>
-                      <span className="text-xs text-champagne/50 font-normal">({pos.label})</span>
+                      <span className="text-xs text-champagne/75 font-normal">({pos.label})</span>
                     </h5>
-                    <p className="text-xs text-champagne/50">{meaning.meaning}</p>
+                    <p className="text-xs text-champagne/75">{meaning.meaning}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="px-2 py-0.5 rounded text-xs font-medium bg-champagne/10 text-champagne">
                       陽:{solarCount} 陰:{lunarCount}
                     </span>
                     <span className="px-2 py-0.5 rounded text-xs font-medium bg-purple-500/10 text-purple-400">
                       總計:{totalCount}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-navy/50 text-champagne/60">
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-navy/50 text-champagne/75">
                       {displayLabel}
                     </span>
                   </div>
@@ -316,7 +316,7 @@ function ContrastReadingDisplay({ reading }: { reading: ContrastReading }) {
 
         {/* Rarity Note */}
         {reading.rarityNote && (
-          <p className="text-xs text-champagne/50 text-center">
+          <p className="text-xs text-champagne/75 text-center">
             💡 {reading.rarityNote}
           </p>
         )}
@@ -371,7 +371,10 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 animate-fade-in w-full max-w-full min-w-0">
+      <p className="text-center text-sm text-champagne/75">
+        僅供娛樂與自我探索參考，不構成專業建議。
+      </p>
       {/* Contrast Index Meter */}
       <div className="relative p-6 rounded-2xl bg-gradient-to-br from-purple-900/40 to-navy/50 border border-purple-500/30 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-500/10 via-transparent to-transparent" />
@@ -422,7 +425,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
           </svg>
           <div className="absolute inset-0 flex items-center justify-center flex-col">
             <span className="text-4xl font-bold font-mono text-white">{contrastIndex}%</span>
-            <span className="text-xs text-champagne/60 mt-1">反差程度</span>
+            <span className="text-xs text-champagne/75 mt-1">反差程度</span>
           </div>
         </div>
 
@@ -444,7 +447,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
               </span>
             );
           })()}
-          <HelpCircle className="w-4 h-4 text-champagne/40 cursor-help" aria-label="反差指數越高，代表外在性格與內在天命差異越大，擁有雙重生存智慧" />
+          <HelpCircle className="w-5 h-5 text-champagne/75 cursor-help" aria-label="反差指數越高，代表外在性格與內在天命差異越大，擁有雙重生存智慧" />
         </div>
 
         {/* Insight */}
@@ -482,7 +485,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
           <div className="space-y-2">
             <TalentNumberRow chart={solar} label="天賦數" />
             <div className="flex items-center gap-3 p-3 bg-navy/30 rounded-xl border border-champagne/10">
-              <span className="text-sm text-champagne/60 w-20">本流年</span>
+              <span className="text-sm text-champagne/75 w-20">本流年</span>
               <LifePathBadge number={solar.personalYear} label="能量" size="sm" />
             </div>
           </div>
@@ -500,7 +503,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
           <div className="space-y-2">
             <TalentNumberRow chart={lunar} label="隱藏天賦" />
             <div className="flex items-center gap-3 p-3 bg-navy/30 rounded-xl border border-champagne/10">
-              <span className="text-sm text-champagne/60 w-20">本流年</span>
+              <span className="text-sm text-champagne/75 w-20">本流年</span>
               <LifePathBadge number={lunar.personalYear} label="能量" size="sm" />
             </div>
           </div>
@@ -521,17 +524,18 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
         <div className="p-4 bg-navy/30 rounded-lg border border-champagne/10 font-mono text-xs text-champagne/80 whitespace-pre-wrap max-h-40 overflow-auto">
           {shareableText}
         </div>
+        <p className="mt-2 text-xs text-champagne/80">僅供娛樂與自我探索參考</p>
         <div className="flex gap-3 mt-3">
           <button
             onClick={handleCopy}
-            className="flex-1 py-2 px-4 rounded-lg bg-champagne/10 text-champagne border border-champagne/30 hover:bg-champagne/20 transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+            className="flex-1 min-h-11 py-2 px-4 rounded-lg bg-champagne/10 text-champagne border border-champagne/30 hover:bg-champagne/20 transition-colors flex items-center justify-center gap-2 text-sm font-medium"
           >
             <Copy className="w-4 h-4" />
             複製文字
           </button>
           <button
             onClick={handleShare}
-            className="flex-1 py-2 px-4 rounded-lg bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-purple-500/30"
+            className="flex-1 min-h-11 py-2 px-4 rounded-lg bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-500 hover:to-purple-600 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-purple-500/30"
           >
             <Share2 className="w-4 h-4" />
             系統分享
@@ -540,10 +544,10 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
         {onOpenShareCard && (
           <button
             onClick={onOpenShareCard}
-            className="w-full mt-3 py-2.5 px-4 rounded-lg bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-champagne/30"
+            className="w-full mt-3 min-h-11 py-2.5 px-4 rounded-lg bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-champagne/30"
           >
             <ImageDown className="w-4 h-4" />
-            生成分享圖卡
+            下載結果圖
           </button>
         )}
       </div>

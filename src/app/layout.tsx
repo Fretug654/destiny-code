@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { SITE_URL } from "@/lib/siteUrl";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -14,12 +13,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_TITLE = "天命密碼 | 雙曆命理解碼 · 發現真實的你";
+const SITE_DESCRIPTION =
+  "唯一結合陽曆/陰曆雙曆命理的數字解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。免費測試。";
+
 export const metadata: Metadata = {
   title: {
-    default: "天命密碼 | 雙曆命理解碼 · 發現真實的你",
+    default: SITE_TITLE,
     template: "%s | 天命密碼",
   },
-  description: "唯一結合陽曆/陰曆雙曆命理的數字解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。免費測試。",
+  description: SITE_DESCRIPTION,
   keywords: ["命理", "數字命理", "農曆", "陽曆", "生命數字", "天命", "性格分析", "流年運勢"],
   authors: [{ name: "天命密碼團隊" }],
   creator: "天命密碼",
@@ -29,14 +32,15 @@ export const metadata: Metadata = {
     address: false,
     email: false,
   },
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL("https://destiny-code-lovat.vercel.app"),
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "zh_TW",
-    url: "/",
+    url: "https://destiny-code-lovat.vercel.app/",
     siteName: "天命密碼",
-    title: "天命密碼 | 雙曆命理解碼 · 發現真實的你",
-    description: "輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/og-image.png",
@@ -48,7 +52,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "天命密碼 | 雙曆命理解碼",
+    title: SITE_TITLE,
     description: "發現你的外在面具與內在真我，解碼雙曆命運密碼。",
     images: ["/og-image.png"],
     creator: "@destinycode",
@@ -66,6 +70,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/site.webmanifest",
 };
@@ -76,6 +81,24 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "天命密碼",
+  alternateName: "Destiny Code",
+  description:
+    "結合陽曆與陰曆的雙曆命理解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。僅供娛樂與自我探索參考。",
+  url: "https://destiny-code-lovat.vercel.app/",
+  applicationCategory: "EntertainmentApplication",
+  operatingSystem: "Web",
+  inLanguage: "zh-TW",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "TWD",
+  },
 };
 
 export default function RootLayout({
@@ -91,6 +114,10 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body className="min-h-full flex flex-col bg-navy text-foreground">
         {children}

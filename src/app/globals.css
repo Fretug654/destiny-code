@@ -33,6 +33,7 @@
 
 html {
   scroll-behavior: smooth;
+  max-width: 100%;
 }
 
 body {
@@ -40,6 +41,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+input, select, textarea, button {
+  max-width: 100%;
 }
 
 /* Custom scrollbar */
@@ -198,26 +209,26 @@ body {
 }
 
 .cosmic-orb-1 {
-  width: 400px;
-  height: 400px;
+  width: min(400px, 80vw);
+  height: min(400px, 80vw);
   background: radial-gradient(circle, var(--champagne) 0%, transparent 70%);
-  top: -100px;
-  right: -100px;
+  top: -80px;
+  right: -40px;
   animation: float 8s ease-in-out infinite;
 }
 
 .cosmic-orb-2 {
-  width: 300px;
-  height: 300px;
+  width: min(300px, 70vw);
+  height: min(300px, 70vw);
   background: radial-gradient(circle, #a855f7 0%, transparent 70%);
-  bottom: -50px;
-  left: -50px;
+  bottom: -40px;
+  left: -30px;
   animation: float 10s ease-in-out infinite reverse;
 }
 
 .cosmic-orb-3 {
-  width: 200px;
-  height: 200px;
+  width: min(200px, 50vw);
+  height: min(200px, 50vw);
   background: radial-gradient(circle, #ec4899 0%, transparent 70%);
   top: 50%;
   left: 50%;

@@ -3,6 +3,7 @@ import { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import { NUMBER_READINGS, ReadingNumber } from '@/lib/readings';
 import { SITE_URL } from '@/lib/siteUrl';
 import { getCharacterArt } from '@/lib/characterArt';
+import { buildResultSlug, buildResultSummary } from '@/lib/resultSlug';
 
 const FALLBACK_PORTRAIT_SRC = '/characters/char-1.webp';
 
@@ -56,7 +57,7 @@ function drawBrandSeal(ctx: CanvasRenderingContext2D, cx: number, cy: number, sc
 
 export interface ShareCardInput {
   result: DualChartResult;
-  birthData: BirthData;
+  birthData?: BirthData;
   qrUrl?: string;
 }
 
@@ -116,12 +117,12 @@ function wrapCjkText(ctx: CanvasRenderingContext2D, text: string, maxWidth: numb
 }
 
 export async function generateShareCard(input: ShareCardInput): Promise<ShareCardOutput> {
-  const { result, birthData, qrUrl } = input;
+  const { result, qrUrl } = input;
 
-  // Create offscreen canvas (1080x1920 = 9:16 vertical story format)
+  // 1080x1350 feed card; birthday is never drawn or encoded.
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1920;
+  canvas.height = 1350;
   const ctx = canvas.getContext('2d')!;
 
   const W = canvas.width;
@@ -175,25 +176,23 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   ctx.stroke();
 
   // ===== Header =====
-  const headerY = 120;
+  const headerY = 88;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  drawBrandSeal(ctx, framePadding + 56, headerY + 12, 0.85);
+  drawBrandSeal(ctx, framePadding + 56, headerY + 8, 0.75);
 
-  // "天命密碼" (gold, bold)
   ctx.textAlign = 'center';
-  ctx.font = `bold 56px ${fontStack}`;
+  ctx.font = `bold 48px ${fontStack}`;
   ctx.fillStyle = '#e6c78a';
-  ctx.fillText('天命密碼', W / 2 + 20, headerY);
+  ctx.fillText('天命密碼', W / 2 + 16, headerY);
 
-  // "雙曆命理解碼" (champagne)
-  ctx.font = `28px ${fontStack}`;
+  ctx.font = `24px ${fontStack}`;
   ctx.fillStyle = '#f5f0e8';
-  ctx.fillText('雙曆命理解碼', W / 2, headerY + 70);
-  ctx.font = `20px ${fontStack}`;
-  ctx.fillStyle = 'rgba(230, 199, 138, 0.55)';
-  ctx.fillText('鐵畫狂墨 · 江湖命格', W / 2, headerY + 108);
+  ctx.fillText('雙曆命理解碼', W / 2, headerY + 52);
+  ctx.font = `18px ${fontStack}`;
+  ctx.fillStyle = 'rgba(230, 199, 138, 0.85)';
+  ctx.fillText('鐵畫狂墨 · 江湖命格', W / 2, headerY + 84);
 
   const solarLP = result.solar.lifePathNumber;
   const lunarLP = result.lunar.lifePathNumber;
@@ -209,10 +208,10 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   const lunarPortrait = lunarImg ?? fallbackImg;
 
   // ===== Two side-by-side cards =====
-  const cardY = 300;
+  const cardY = 200;
   const cardGap = 40;
   const cardW = (W - framePadding * 2 - cardGap * 2 - 24) / 2;
-  const cardH = 400;
+  const cardH = 340;
   const leftX = framePadding + 12;
   const rightX = leftX + cardW + cardGap;
 
@@ -257,9 +256,9 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
     ctx.fillStyle = '#e6c78a';
     ctx.fillText(label, centerX, y + 48);
 
-    const portraitSize = Math.min(cardW - 32, 200);
+    const portraitSize = Math.min(cardW - 48, 168);
     const portraitX = centerX - portraitSize / 2;
-    const portraitY = y + 68;
+    const portraitY = y + 56;
     if (portrait) {
       ctx.save();
       ctx.beginPath();
@@ -277,14 +276,13 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
     }
 
     // Life path number
-    ctx.font = `bold 52px ${fontStack}`;
+    ctx.font = `bold 40px ${fontStack}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(String(number), centerX, portraitY + portraitSize + 52);
+    ctx.fillText(String(number), centerX, portraitY + portraitSize + 40);
 
-    // Title from NUMBER_READINGS
-    ctx.font = `24px ${fontStack}`;
+    ctx.font = `22px ${fontStack}`;
     ctx.fillStyle = '#e6c78a';
-    ctx.fillText(title, centerX, portraitY + portraitSize + 96);
+    ctx.fillText(title, centerX, portraitY + portraitSize + 76);
   }
 
   const solarTitle = NUMBER_READINGS[solarLP as ReadingNumber]?.title || solarArt.title;
@@ -293,27 +291,31 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   drawCard(leftX, cardY, '#e6c78a', '陽曆 · 外在表現', solarLP, solarTitle, solarPortrait);
   drawCard(rightX, cardY, '#a855f7', '陰曆 · 內在底色', lunarLP, lunarTitle, lunarPortrait);
 
-  drawBrandSeal(ctx, W / 2, cardY + cardH + 36, 0.45);
-
-  // ===== Centerpiece: Contrast Index =====
-  const centerY = cardY + cardH + 80;
   const contrastIndex = result.contrastIndex;
   const contrastReading = result.contrastReading;
 
-  // "雙曆反差指數"
-  ctx.font = `26px ${fontStack}`;
+  ctx.textAlign = 'center';
+  ctx.font = `22px ${fontStack}`;
+  ctx.fillStyle = '#f5f0e8';
+  const summary = buildResultSummary(
+    solarLP as ReadingNumber,
+    lunarLP as ReadingNumber,
+    contrastIndex
+  );
+  ctx.fillText(summary, W / 2, cardY + cardH + 42);
+
+  const centerY = cardY + cardH + 78;
+  ctx.font = `24px ${fontStack}`;
   ctx.fillStyle = '#f5f0e8';
   ctx.fillText('雙曆反差指數', W / 2, centerY);
 
-  // Large percentage
-  ctx.font = `bold 96px ${fontStack}`;
+  ctx.font = `bold 84px ${fontStack}`;
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(`${contrastIndex}%`, W / 2, centerY + 90);
+  ctx.fillText(`${contrastIndex}%`, W / 2, centerY + 78);
 
-  // 4-level pill badge
   const level = contrastReading.level;
   const levelLabel = contrastReading.levelLabel;
-  const badgeY = centerY + 160;
+  const badgeY = centerY + 128;
   const badgePaddingX = 28;
 
   let badgeBg: string;
@@ -355,47 +357,37 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   ctx.fillStyle = badgeBorder;
   ctx.fillText(levelLabel, W / 2, badgeY + badgeH / 2 + 4);
 
-  // ===== Quote box =====
-  const quoteY = badgeY + badgeH + 50;
+  const quoteY = badgeY + badgeH + 36;
   const quoteText = contrastReading.quote;
   const quoteMaxWidth = W * 0.72;
 
-  ctx.font = `24px ${fontStack}`;
-  const wrappedLines = wrapCjkText(ctx, quoteText, quoteMaxWidth);
-  const lineHeight = 40;
-
-  // Quote box background
-  const boxH = wrappedLines.length * lineHeight + 40;
+  ctx.font = `22px ${fontStack}`;
+  const wrappedLines = wrapCjkText(ctx, quoteText, quoteMaxWidth).slice(0, 2);
+  const lineHeight = 34;
+  const boxH = wrappedLines.length * lineHeight + 28;
   const boxW = quoteMaxWidth + 60;
   const boxX = (W - boxW) / 2;
-  const boxY = quoteY - 20;
+  const boxY = quoteY - 18;
 
   ctx.fillStyle = 'rgba(18, 24, 38, 0.85)';
   ctx.strokeStyle = 'rgba(230, 199, 138, 0.25)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  roundRect(ctx,boxX, boxY, boxW, boxH, 16);
+  roundRect(ctx, boxX, boxY, boxW, boxH, 16);
   ctx.fill();
   ctx.stroke();
 
-  // Quote text lines
   ctx.fillStyle = '#e6c78a';
   ctx.textAlign = 'center';
   wrappedLines.forEach((line, i) => {
     ctx.fillText(line, W / 2, quoteY + i * lineHeight);
   });
 
-  // ===== Footer with QR code =====
-  const footerY = quoteY + boxH + 60;
+  const footerY = Math.min(H - 250, quoteY + boxH + 28);
+  const slug = buildResultSlug(solarLP, lunarLP, contrastIndex);
+  const targetUrl = qrUrl || `${SITE_URL}/r/${slug}`;
 
-  // Build target URL
-  const mm = String(birthData.solarMonth).padStart(2, '0');
-  const dd = String(birthData.solarDay).padStart(2, '0');
-  const yyyy = birthData.solarYear;
-  const targetUrl = qrUrl || `${SITE_URL}/?a=${yyyy}-${mm}-${dd}`;
-
-  // Generate QR code on offscreen canvas
-  const qrSize = 220;
+  const qrSize = 148;
   const qrCanvas = document.createElement('canvas');
   qrCanvas.width = qrSize;
   qrCanvas.height = qrSize;
@@ -405,42 +397,37 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
     color: { dark: '#0a0f24', light: '#ffffff' },
   });
 
-  // QR code position (left side)
-  const qrBoxSize = qrSize + 32;
-  const qrBoxX = framePadding + 40;
+  const qrBoxSize = qrSize + 24;
+  const qrBoxX = framePadding + 36;
   const qrBoxY = footerY;
 
-  // White rounded box for QR
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  roundRect(ctx,qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 16);
+  roundRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 16);
   ctx.fill();
+  ctx.drawImage(qrCanvas, qrBoxX + 12, qrBoxY + 12, qrSize, qrSize);
 
-  // Draw QR code inside white box
-  ctx.drawImage(qrCanvas, qrBoxX + 16, qrBoxY + 16, qrSize, qrSize);
-
-  // Text on the right of QR
-  const textX = qrBoxX + qrBoxSize + 30;
-
-  // Line 1: "掃碼測你的雙曆反差指數"
-  ctx.font = `bold 28px ${fontStack}`;
+  const textX = qrBoxX + qrBoxSize + 28;
+  ctx.font = `bold 26px ${fontStack}`;
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('掃碼測你的雙曆反差指數', textX, qrBoxY + 45);
+  ctx.fillText('掃碼查看這組雙曆反差', textX, qrBoxY + 40);
 
-  // Line 2: "也可直接與我對比雙曆默契"
-  ctx.font = `24px ${fontStack}`;
-  ctx.fillStyle = '#e6c78a';
-  ctx.fillText('也可直接與我對比雙曆默契', textX, qrBoxY + 95);
-
-  // Line 3: SITE_URL without protocol
-  const siteUrlDisplay = SITE_URL.replace(/^https?:\/\//, '');
   ctx.font = `22px ${fontStack}`;
-  ctx.fillStyle = '#ffffff99';
-  ctx.fillText(siteUrlDisplay, textX, qrBoxY + 145);
+  ctx.fillStyle = '#e6c78a';
+  ctx.fillText('結果連結不含生日資料', textX, qrBoxY + 82);
 
-  // ===== Convert to data URL and Blob =====
+  const siteUrlDisplay = SITE_URL.replace(/^https?:\/\//, '');
+  ctx.font = `20px ${fontStack}`;
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.fillText(siteUrlDisplay, textX, qrBoxY + 122);
+
+  ctx.textAlign = 'center';
+  ctx.font = `18px ${fontStack}`;
+  ctx.fillStyle = 'rgba(230, 199, 138, 0.9)';
+  ctx.fillText('僅供娛樂與自我探索參考', W / 2, H - 48);
+
   const dataUrl = canvas.toDataURL('image/png');
 
   const blob = await new Promise<Blob>((resolve, reject) => {
@@ -450,7 +437,7 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
     }, 'image/png');
   });
 
-  const filename = `destiny-code-${yyyy}-${mm}-${dd}.png`;
+  const filename = `destiny-code-${slug}.png`;
 
   return { dataUrl, blob, filename };
 }

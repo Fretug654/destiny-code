@@ -1,9 +1,11 @@
 import InfoPageLayout from '@/components/InfoPageLayout';
+import { buildPageMetadata } from '@/lib/pageMetadata';
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: '服務條款',
   description: '天命密碼服務條款 - 僅供娛樂與自我探索參考',
-};
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (
@@ -50,6 +52,31 @@ export default function TermsPage() {
           <li>開發者不對因使用或無法使用本服務所生之任何直接、間接、附帶、衍生性損害負責。</li>
           <li>計算引擎基於 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">lunar-javascript</code>
               開源庫，若上游庫有錯誤導致計算偏差，開發者不負擔責任。</li>
+        </ul>
+
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">開源授權與作品聲明</h2>
+        <ul className="list-disc list-inside space-y-2 text-champagne/70">
+          <li>
+            農曆換算使用開源庫 <strong className="text-white">lunar-javascript</strong>
+            （作者 6tail，版本 1.7.8，MIT License）。
+            專案位置：
+            <a
+              href="https://github.com/6tail/lunar-javascript"
+              className="underline hover:text-champagne transition-colors"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              github.com/6tail/lunar-javascript
+            </a>
+            。依 MIT 授權使用，著作權聲明與許可條文見該專案 LICENSE。
+          </li>
+          <li>
+            十二幅「鐵畫狂墨」江湖命格角色人像為本站原創視覺作品，用於對應生命路徑數 1–9、11、22、33。
+            人像僅作為結果呈現與分享圖卡素材，不代表任何官方認證或專業鑑定。
+          </li>
+          <li>
+            結果預覽圖使用 Noto Sans TC 子集字型（SIL Open Font License 1.1）。
+          </li>
         </ul>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、服務變更</h2>

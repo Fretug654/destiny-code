@@ -39,7 +39,7 @@ export default function WelcomeBackBanner({ onOpen }: WelcomeBackBannerProps) {
         <div className="flex gap-3">
           <button
             onClick={() => onOpen(saved)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all font-medium text-sm shadow-lg shadow-champagne/30"
+            className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-champagne to-champagne-dark text-navy hover:from-champagne/90 hover:to-champagne-dark/90 transition-all font-medium text-sm shadow-lg shadow-champagne/30"
           >
             <ArrowRight className="w-4 h-4" />
             查看運勢
@@ -51,7 +51,7 @@ export default function WelcomeBackBanner({ onOpen }: WelcomeBackBannerProps) {
                 window.dispatchEvent(new CustomEvent('destiny-saved-birth', { detail: null }));
               }
             }}
-            className="p-2 rounded-lg bg-navy/50 text-champagne/60 hover:text-champagne hover:bg-champagne/10 transition-colors"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-lg bg-navy/50 text-champagne/75 hover:text-champagne hover:bg-champagne/10 transition-colors"
             aria-label="清除記住的生日"
           >
             <Trash2 className="w-4 h-4" />

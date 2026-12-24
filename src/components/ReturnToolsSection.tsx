@@ -98,7 +98,7 @@ export default function ReturnToolsSection({ birthData }: ReturnToolsSectionProp
             </div>
             <button
               onClick={handleClearBirth}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-orange-400 border border-orange-500/30 hover:bg-orange-500/10 transition-colors font-medium text-sm"
+              className="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy/50 text-orange-400 border border-orange-500/30 hover:bg-orange-500/10 transition-colors font-medium text-sm"
             >
               <Trash2 className="w-4 h-4" />
               清除記住的生日
@@ -113,7 +113,7 @@ export default function ReturnToolsSection({ birthData }: ReturnToolsSectionProp
             記住我的生日（僅存本機）
           </button>
         )}
-        <p className="text-xs text-champagne/40 text-center">
+        <p className="text-xs text-champagne/75 text-center">
           <Info className="w-3 h-3 inline-block align-middle mr-1" />
           只存在你的瀏覽器，不會上傳
         </p>

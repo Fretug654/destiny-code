@@ -142,7 +142,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto">
+    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto min-w-0">
       {/* Solar Date Input */}
       <div className="space-y-2">
         <label htmlFor="solarDate" className="block text-sm font-medium text-champagne/80 flex items-center gap-2">
@@ -156,7 +156,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
             value={solarDate}
             onChange={handleDateChange}
             disabled={isLoading}
-            className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-navy/50 text-white placeholder-champagne/40
+            className={`w-full max-w-full min-w-0 px-4 py-3 min-h-11 rounded-xl border transition-all duration-200 bg-navy/50 text-white placeholder-champagne/70
               ${errors.date ? 'border-red-500 focus:ring-red-500' : 'border-champagne/30 focus:border-champagne focus:ring-champagne'}
             `}
             placeholder="YYYY-MM-DD"
@@ -166,7 +166,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
             aria-describedby={errors.date ? 'date-error' : undefined}
           />
           {isConverting && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-champagne/60">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-champagne/75">
               <Loader2 className="w-4 h-4 animate-spin" />
             </div>
           )}
@@ -188,7 +188,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
       <div className="space-y-2">
         <label htmlFor="birthHour" className="block text-sm font-medium text-champagne/80 flex items-center gap-2">
           <Clock className="w-4 h-4" />
-          出生時辰 <span className="text-xs text-champagne/50">（選填，影響子時換日）</span>
+          出生時辰 <span className="text-xs text-champagne/75">（選填，影響子時換日）</span>
         </label>
         <div className="relative">
           <input
@@ -201,7 +201,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
             disabled={isLoading}
             maxLength={2}
             placeholder="HH (0-23)"
-            className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-navy/50 text-white placeholder-champagne/40 text-center text-lg tracking-widest
+            className={`w-full max-w-full min-w-0 px-4 py-3 min-h-11 rounded-xl border transition-all duration-200 bg-navy/50 text-white placeholder-champagne/70 text-center text-lg tracking-widest
               ${errors.hour ? 'border-red-500 focus:ring-red-500' : 'border-champagne/30 focus:border-champagne focus:ring-champagne'}
             `}
             aria-invalid={errors.hour ? 'true' : 'false'}
@@ -217,7 +217,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
 
         {/* Hour hint tooltip */}
         {showHourHint && (
-          <div id="hour-hint" className="absolute z-10 mt-2 px-3 py-2 bg-navy/95 border border-champagne/30 rounded-lg text-xs text-champagne/80 whitespace-nowrap shadow-xl animate-fade-in">
+          <div id="hour-hint" className="absolute z-10 mt-2 px-3 py-2 max-w-full bg-navy/95 border border-champagne/30 rounded-lg text-xs text-champagne/80 whitespace-normal shadow-xl animate-fade-in">
             子時 23:00-23:59 屬於次日，會自動換日計算農曆
           </div>
         )}
@@ -230,7 +230,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
               type="button"
               onClick={() => setBirthHour(h)}
               disabled={isLoading}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200
+              className={`inline-flex items-center justify-center min-h-11 min-w-11 px-3 py-2 rounded-full text-xs font-medium transition-all duration-200
                 ${birthHour === h
                   ? 'bg-champagne text-navy'
                   : 'bg-navy/50 border border-champagne/30 text-champagne/70 hover:bg-champagne/10'
@@ -266,7 +266,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
         disabled={isLoading || !solarDate}
         className={`w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden
           ${isLoading || !solarDate
-            ? 'bg-champagne/20 text-champagne/40 cursor-not-allowed'
+            ? 'bg-champagne/20 text-champagne/75 cursor-not-allowed'
             : 'bg-gradient-to-r from-champagne to-yellow-600 text-navy hover:from-yellow-500 hover:to-champagne shadow-lg shadow-champagne/30'
           }
         `}
@@ -284,7 +284,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false, initialDat
         )}
       </button>
 
-      <p className="text-center text-xs text-champagne/40">
+      <p className="text-center text-xs text-champagne/75">
         僅需陽曆生日，農曆自動換算 · 不收集個資 · 本地計算
       </p>
     </form>
