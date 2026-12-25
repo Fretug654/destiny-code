@@ -15,10 +15,10 @@
 - 所有計算在瀏覽器本地完成；生日不會被本站儲存或傳送到伺服器
 
 ## 主要頁面
-- 首頁測算：https://destiny-code-lovat.vercel.app/
-- 計算方式：https://destiny-code-lovat.vercel.app/methodology
-- 隱私權政策：https://destiny-code-lovat.vercel.app/privacy
-- 服務條款：https://destiny-code-lovat.vercel.app/terms
+- 首頁測算：https://www.destiny-code.app/
+- 計算方式：https://www.destiny-code.app/methodology
+- 隱私權政策：https://www.destiny-code.app/privacy
+- 服務條款：https://www.destiny-code.app/terms
 
 ## 隱私
 - 無需註冊

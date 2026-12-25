@@ -2,6 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { getArchetypeTitle, parseResultSlug } from '@/lib/resultSlug';
+import { SITE_URL } from '@/lib/siteUrl';
+
+const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '');
 
 export const alt = '天命密碼雙曆反差結果';
 export const size = { width: 1200, height: 630 };
@@ -107,7 +110,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: 20, color: 'rgba(230,199,138,0.9)' }}>僅供娛樂與自我探索參考</div>
-          <div style={{ fontSize: 20, color: '#e6c78a' }}>destiny-code-lovat.vercel.app</div>
+          <div style={{ fontSize: 20, color: '#e6c78a' }}>{SITE_HOST}</div>
         </div>
       </div>
     ),

@@ -1,3 +1,3 @@
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://destiny-code-lovat.vercel.app'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://www.destiny-code.app'
 ).replace(/\/+$/, '');
