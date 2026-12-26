@@ -5,8 +5,6 @@ import { Sparkles, Moon, Share2, Check, Info, AlertCircle, Heart, ImageDown, Use
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { calculateDualDestiny } from '@/utils/destinyCalculator';
-import { hasPremiumAccess } from '@/services/userService';
-import { ENABLE_PAYWALL } from '@/lib/features';
 import { parseBirthDateParam } from '@/utils/compareCalculator';
 import SiteFooter from '@/components/SiteFooter';
 import BrandMark from '@/components/BrandMark';
@@ -45,20 +43,6 @@ const DualChartVisualizer = dynamic(() => import('@/components/DualChartVisualiz
         <div className="h-80 bg-navy/50 rounded-2xl" />
       </div>
       <div className="h-48 bg-navy/50 rounded-xl" />
-    </div>
-  ),
-  ssr: false,
-});
-
-const PaywallReportCard = dynamic(() => import('@/components/PaywallReportCard').then(m => m.default), {
-  loading: () => (
-    <div className="space-y-4 animate-pulse">
-      <div className="h-24 bg-navy/50 rounded-xl" />
-      <div className="space-y-3">
-        <div className="h-32 bg-navy/50 rounded-xl" />
-        <div className="h-32 bg-navy/50 rounded-xl" />
-        <div className="h-32 bg-navy/50 rounded-xl" />
-      </div>
     </div>
   ),
   ssr: false,
@@ -177,7 +161,6 @@ type BirthSubmitPayload = {
 export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientProps) {
   const [result, setResult] = useState<DualDestinyResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -225,10 +208,6 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
         ],
         contentName: '雙曆命理解碼結果',
       });
-
-      // Check premium status
-      const premium = await hasPremiumAccess();
-      setIsUnlocked(premium);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '計算過程發生未知錯誤';
       setError(msg);
@@ -275,13 +254,8 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
     }
   }, [handleCopyShare, result]);
 
-  const handleUnlockChange = useCallback((unlocked: boolean) => {
-    setIsUnlocked(unlocked);
-  }, []);
-
   const handleReset = useCallback(() => {
     setResult(null);
-    setIsUnlocked(false);
     setError(null);
     setCopiedText(null);
     setShowShareModal(false);
@@ -401,17 +375,6 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                 <div data-analytics-section="paywall">
                   <PremiumTeaserBlock result={result} />
                 </div>
-
-                {/* Paywall Report Card */}
-                {ENABLE_PAYWALL && (
-                  <div data-analytics-section="paywall">
-                    <PaywallReportCard
-                      deepReport={result.deepReportPreview}
-                      isUnlocked={isUnlocked}
-                      onUnlockChange={handleUnlockChange}
-                    />
-                  </div>
-                )}
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">

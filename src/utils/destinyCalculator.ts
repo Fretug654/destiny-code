@@ -55,12 +55,6 @@ export interface DualChartResult {
   contrastReading: ContrastReading;
 }
 
-export interface DeepReportLocked {
-  hiddenDestiny: string;
-  energyConflictResolution: string;
-  dualPersonalYearForecast: string;
-}
-
 /**
  * Reduce a number to single digit (1-9) or master numbers (11, 22, 33)
  */
@@ -409,36 +403,12 @@ ${taglines[level]}
 }
 
 /**
- * Generate locked deep report content (preview for paywall)
- */
-function generateDeepReportPreview(solar: NumerologyChart, lunar: NumerologyChart, birthData: BirthData): DeepReportLocked {
-  // Hidden Destiny - based on lunar chart unique aspects
-  const hiddenDestiny = `基於您的農曆 ${birthData.lunarYear}年${birthData.lunarMonth}月${birthData.lunarDay}日${birthData.isLeapMonth ? '（閏月）' : ''}，您的隱藏天命數字 <strong>${lunar.lifePathNumber}（${LIFE_PATH_MEANINGS[lunar.lifePathNumber]?.title || ''})</strong> 揭示了靈魂層面的核心課題：${LIFE_PATH_MEANINGS[lunar.lifePathNumber]?.traits || ''}。這是您跨越輪迴帶來的靈魂契約，只有在深度內觀或重大生命轉折時才會顯現。`;
-
-  // Energy Conflict Resolution
-  const solarTitle = LIFE_PATH_MEANINGS[solar.lifePathNumber]?.title || '';
-  const lunarTitle = LIFE_PATH_MEANINGS[lunar.lifePathNumber]?.title || '';
-  const energyConflict = `陽曆「${solarTitle}」與陰曆「${lunarTitle}」產生的能量張力，會在特定流年、流月被激活。化解關鍵在於：承認雙重性、建立儀式性切換（如冥想/寫作/運動）、並在衝突爆發前預設「緩衝帶」。完整報告包含 12 個具體化解場景與對應咒語/行動指南。`;
-
-  // Dual Personal Year Forecast
-  const currentYear = new Date().getFullYear();
-  const nextYear = currentYear + 1;
-  const dualForecast = `今年（${currentYear}年）陽曆流年 <strong>${solar.personalYear}</strong> 與陰曆流年 <strong>${lunar.personalYear}</strong> ${solar.personalYear === lunar.personalYear ? '完美共振' : '形成張力'}，${solar.personalYear === lunar.personalYear ? '事半功倍，把握機會' : '需謹慎平衡內外需求'}。明年（${nextYear}年）雙流年將轉為 <strong>${calculatePersonalYearForYear(solar.numbers.month, solar.numbers.day, nextYear)}</strong> 與 <strong>${calculatePersonalYearForYear(lunar.numbers.month, lunar.numbers.day, nextYear)}</strong>，完整報告含逐月能量曆與關鍵決策窗口。`;
-
-  return {
-    hiddenDestiny,
-    energyConflictResolution: energyConflict,
-    dualPersonalYearForecast: dualForecast,
-  };
-}
-
-/**
  * Main calculation function - entry point
  */
 export function calculateDualDestiny(
   solarDate: Date,
   birthHour?: number
-): DualChartResult & { birthData: BirthData; deepReportPreview: DeepReportLocked } {
+): DualChartResult & { birthData: BirthData } {
   // Convert solar to lunar
   const birthData = convertSolarToLunar(solarDate, birthHour);
 
@@ -475,9 +445,6 @@ export function calculateDualDestiny(
     contrastIndex
   );
 
-  // Generate deep report preview
-  const deepReportPreview = generateDeepReportPreview(solarChart, lunarChart, birthData);
-
   return {
     solar: solarChart,
     lunar: lunarChart,
@@ -486,18 +453,7 @@ export function calculateDualDestiny(
     shareableText,
     contrastReading,
     birthData,
-    deepReportPreview,
   };
 }
 
-/**
- * Helper: Calculate personal year for any year
- */
-function calculatePersonalYearForYear(birthMonth: number, birthDay: number, targetYear: number): number {
-  const yearSum = String(targetYear).split('').reduce((sum, d) => sum + parseInt(d), 0);
-  const monthSum = String(birthMonth).split('').reduce((sum, d) => sum + parseInt(d), 0);
-  const daySum = String(birthDay).split('').reduce((sum, d) => sum + parseInt(d), 0);
-  return reduceToSingleOrMaster(yearSum + monthSum + daySum);
-}
-
-export { reduceToSingleOrMaster, calculateLifePath, calculatePersonalYearForYear };
+export { reduceToSingleOrMaster, calculateLifePath };

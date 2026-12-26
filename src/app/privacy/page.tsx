@@ -57,8 +57,7 @@ export default function PrivacyPage() {
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">五、瀏覽器本地儲存</h2>
         <ul className="list-disc list-inside space-y-2 text-champagne/70">
-          <li>本網站僅在瀏覽器 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">localStorage</code>
-              中儲存：一組隨機產生的匿名訪客 ID、以及會員狀態旗標（是否為付費會員）。</li>
+          <li>本網站不會要求註冊或登入。免費測算與單次付費解鎖都維持訪客使用。</li>
           <li>匿名分析會在 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">sessionStorage</code>
               保存隨機工作階段代碼、廣告來源參數（UTM），以及測算後的出生年份，方便同一趟造訪延續統計。</li>
           <li>若你開啟「記住我的生日」功能，生日資料（陽曆日期）將以純文字形式儲存於 <code className="bg-navy-light px-1.5 py-0.5 rounded text-xs font-mono">localStorage</code>
