@@ -80,11 +80,14 @@ export default function TermsPage() {
           </li>
         </ul>
 
-        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、服務變更</h2>
+        <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">六、服務變更與退款</h2>
         <p className="text-champagne/70">
           開發者保留隨時修改、暫停或終止服務（含免費與付費功能）的權利。
           付費深度報告為單次購買，不會自動續訂或在你不知情的情況下扣款。
           付款完成後，你會取得可收藏的收據連結，用來再次開啟同一份報告。
+        </p>
+        <p className="text-champagne/70">
+          本服務之深度報告屬免註冊、單次購買且即時交付之數位內容，成功解鎖後原則上不提供退款；若因重複扣款或系統技術異常導致未能正常解鎖，經核實後我們將提供全額退款。
         </p>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">七、條款更新</h2>
