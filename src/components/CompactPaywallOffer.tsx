@@ -4,8 +4,7 @@ import { useMemo } from 'react';
 import { Lock, Sparkles } from 'lucide-react';
 import type { BirthData, DualChartResult } from '@/utils/destinyCalculator';
 import { buildPremiumDepthReport } from '@/lib/premiumReport';
-import { NUMBER_READINGS } from '@/lib/readings';
-import { isReadingNumber } from '@/lib/resultSlug';
+import { getPersonaArchetypeTitle } from '@/lib/readings';
 import { usePremiumCheckout } from '@/hooks/usePremiumCheckout';
 import { usePaywallViewed } from '@/hooks/usePaywallViewed';
 import { cn } from '@/lib/utils';
@@ -13,11 +12,6 @@ import { cn } from '@/lib/utils';
 type CompactPaywallOfferProps = {
   result: DualChartResult & { birthData: BirthData };
 };
-
-function archetypeTitle(lifePathNumber: number, fallback: string): string {
-  if (!isReadingNumber(lifePathNumber)) return fallback;
-  return NUMBER_READINGS[lifePathNumber]?.title || fallback;
-}
 
 function contrastPercent(value: number): string {
   if (!Number.isFinite(value)) return '—';
@@ -29,8 +23,8 @@ export default function CompactPaywallOffer({ result }: CompactPaywallOfferProps
   const { startCheckout, isLoading, error, displayPrice } = usePremiumCheckout(result.birthData);
   const offerRef = usePaywallViewed<HTMLElement>();
   const contrastLabel = contrastPercent(result.contrastIndex);
-  const solarArchetype = archetypeTitle(result.solar.lifePathNumber, '外在性格');
-  const lunarArchetype = archetypeTitle(result.lunar.lifePathNumber, '內在天命');
+  const solarArchetype = getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格');
+  const lunarArchetype = getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命');
   const sampleSentence = report.love.body[2] || report.love.body[0] || report.summary;
 
   return (
@@ -48,7 +42,7 @@ export default function CompactPaywallOffer({ result }: CompactPaywallOfferProps
         你的反差是 {contrastLabel}%
       </h3>
       <p className="text-sm text-champagne/85 leading-relaxed">
-        你的反差是 {contrastLabel}%。免費結果只講到這裡。深度報告會拆開外在「{solarArchetype}」與內在「{lunarArchetype}」在感情、事業、財運的差別，以及 2027 每個月的重點。一次買斷 {displayPrice}，免註冊。
+        免費結果只講到這裡。深度報告會拆開外在「{solarArchetype}」與內在「{lunarArchetype}」在感情、事業、財運的差別，以及 2027 每個月的重點。一次買斷 {displayPrice}，免註冊。
       </p>
       <p className="text-sm text-champagne/80 leading-relaxed">
         免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：感情、事業、財運各自的完整解析，以及 2027 每個月感情、事業、財運的做法。

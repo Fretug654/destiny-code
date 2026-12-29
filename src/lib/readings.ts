@@ -68,6 +68,33 @@ const TITLES: Record<ReadingNumber, string> = {
   33: '大師導師',
 };
 
+/** Persona-style names for offer copy. Life path 1 uses 領袖者 so it matches 掌權者／自由者. */
+const PERSONA_TITLES: Record<ReadingNumber, string> = {
+  1: '領袖者',
+  2: '協調者',
+  3: '表達者',
+  4: '建設者',
+  5: '自由者',
+  6: '養育者',
+  7: '求真者',
+  8: '掌權者',
+  9: '人道者',
+  11: '靈感大師',
+  22: '大建築師',
+  33: '大師導師',
+};
+
+export function getPersonaArchetypeTitle(lifePathNumber: number, fallback = '命格角色'): string {
+  if (
+    lifePathNumber === 1 || lifePathNumber === 2 || lifePathNumber === 3 || lifePathNumber === 4 ||
+    lifePathNumber === 5 || lifePathNumber === 6 || lifePathNumber === 7 || lifePathNumber === 8 ||
+    lifePathNumber === 9 || lifePathNumber === 11 || lifePathNumber === 22 || lifePathNumber === 33
+  ) {
+    return PERSONA_TITLES[lifePathNumber];
+  }
+  return fallback;
+}
+
 const ROOT_NUMBERS: Record<ReadingNumber, number | undefined> = {
   1: undefined,
   2: undefined,
@@ -866,9 +893,16 @@ export function runAllValidations(): void {
     getContrastLevelLabelFromIndex(40) === '高反差';
   console.log(`Shared contrast thresholds: ${labelsOk ? '✅ PASS' : '❌ FAIL'}`);
 
-  console.log(`\nOverall: ${numCheck.ok && gridCheck.ok && allComplete && summaryOk && !rarityHasLevelLabel && labelsOk ? '✅ ALL CHECKS PASSED' : '❌ SOME CHECKS FAILED'}`);
+  const personaNumbers: ReadingNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33];
+  const personaOk = personaNumbers.every((n) => {
+    const title = getPersonaArchetypeTitle(n);
+    return Boolean(title) && !/數$/.test(title) && !title.includes('數字');
+  }) && getPersonaArchetypeTitle(1) === '領袖者' && getPersonaArchetypeTitle(8) === '掌權者';
+  console.log(`Persona archetype titles: ${personaOk ? '✅ PASS' : '❌ FAIL'}`);
 
-  if (!numCheck.ok || !gridCheck.ok || !allComplete || !summaryOk || rarityHasLevelLabel || !labelsOk) {
+  console.log(`\nOverall: ${numCheck.ok && gridCheck.ok && allComplete && summaryOk && !rarityHasLevelLabel && labelsOk && personaOk ? '✅ ALL CHECKS PASSED' : '❌ SOME CHECKS FAILED'}`);
+
+  if (!numCheck.ok || !gridCheck.ok || !allComplete || !summaryOk || rarityHasLevelLabel || !labelsOk || !personaOk) {
     process.exit(1);
   }
 }

@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { Briefcase, Calendar, Heart, Lock, Sparkles, Wallet } from 'lucide-react';
 import type { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import { buildPremiumDepthReport } from '@/lib/premiumReport';
-import { NUMBER_READINGS } from '@/lib/readings';
-import { isReadingNumber } from '@/lib/resultSlug';
+import { getPersonaArchetypeTitle } from '@/lib/readings';
 import { usePremiumCheckout } from '@/hooks/usePremiumCheckout';
 import { usePaywallViewed } from '@/hooks/usePaywallViewed';
 import { cn } from '@/lib/utils';
@@ -50,11 +49,6 @@ const TRUST_CHECKS = [
 
 const SENTENCE_END = new Set(['。', '！', '？']);
 const CLAUSE_END = new Set(['。', '！', '？', '，', '：', '；']);
-
-function archetypeTitle(lifePathNumber: number, fallback: string): string {
-  if (!isReadingNumber(lifePathNumber)) return fallback;
-  return NUMBER_READINGS[lifePathNumber]?.title || fallback;
-}
 
 function contrastPercent(value: number): string {
   if (!Number.isFinite(value)) return '—';
@@ -140,8 +134,8 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
   const { startCheckout, isLoading, error, displayPrice } = usePremiumCheckout(result.birthData);
   const teaserRef = usePaywallViewed<HTMLElement>();
   const contrastLabel = contrastPercent(result.contrastIndex);
-  const solarArchetype = archetypeTitle(result.solar.lifePathNumber, '外在性格');
-  const lunarArchetype = archetypeTitle(result.lunar.lifePathNumber, '內在天命');
+  const solarArchetype = getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格');
+  const lunarArchetype = getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命');
 
   const sections = [
     { ...SECTION_META[0], title: report.love.title, preview: report.love.preview },
