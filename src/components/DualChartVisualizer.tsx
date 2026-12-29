@@ -478,7 +478,6 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
       <div className="grid md:grid-cols-2 gap-4">
         {/* Solar Chart */}
         <div className="space-y-4">
-          <CharacterPortrait lifePathNumber={solar.lifePathNumber} variant="solar" size="sm" className="md:hidden mx-auto" />
           <LifePathBadge number={solar.lifePathNumber} label="生命路徑數" size="lg" />
 
           <NumerologyGrid chart={solar} title="陽曆（外在性格/社會面具）" accentColor="champagne" />
@@ -496,7 +495,6 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
 
         {/* Lunar Chart */}
         <div className="space-y-4">
-          <CharacterPortrait lifePathNumber={lunar.lifePathNumber} variant="lunar" size="sm" className="md:hidden mx-auto" />
           <LifePathBadge number={lunar.lifePathNumber} label="隱藏天命數" size="lg" />
 
           <NumerologyGrid chart={lunar} title="陰曆（內在潛意識/天命因果）" accentColor="purple" />

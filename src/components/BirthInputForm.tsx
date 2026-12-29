@@ -151,6 +151,17 @@ export default function BirthInputForm({ onSubmit, isLoading = false }: BirthInp
           陽曆生日（新曆/公曆）
         </label>
         <div className="relative">
+          <div
+            className={`w-full max-w-full min-w-0 px-4 py-3 min-h-11 rounded-xl border transition-all duration-200 bg-navy/50 flex items-center
+              ${errors.date ? 'border-red-500' : 'border-champagne/30'}
+              ${solarDate ? 'text-white' : 'text-champagne/70'}
+            `}
+            aria-hidden="true"
+          >
+            {solarDate
+              ? `${solarDate.slice(0, 4)} 年 ${Number(solarDate.slice(5, 7))} 月 ${Number(solarDate.slice(8, 10))} 日`
+              : '請選擇你的陽曆生日'}
+          </div>
           <input
             id="solarDate"
             type="date"
@@ -158,28 +169,21 @@ export default function BirthInputForm({ onSubmit, isLoading = false }: BirthInp
             onChange={handleDateChange}
             disabled={isLoading}
             required
-            className={`w-full max-w-full min-w-0 px-4 py-3 min-h-11 rounded-xl border transition-all duration-200 bg-navy/50 text-white placeholder-champagne/70
-              ${errors.date ? 'border-red-500 focus:ring-red-500' : 'border-champagne/30 focus:border-champagne focus:ring-champagne'}
-              ${solarDate ? '' : 'text-transparent'}
-            `}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
             max={maxDate}
             min="1900-01-01"
             aria-invalid={errors.date ? 'true' : 'false'}
             aria-describedby={errors.date ? 'date-error' : 'solar-date-lunar-note'}
             aria-required="true"
+            aria-label="請選擇你的陽曆生日"
           />
-          {!solarDate && (
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-champagne/70">
-              請選擇你的陽曆生日
-            </span>
-          )}
           {isConverting && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-champagne/75">
+            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-champagne/75 z-10">
               <Loader2 className="w-4 h-4 animate-spin" />
             </div>
           )}
           {!isConverting && lunarPreview && solarDate && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 z-10">
               <CheckCircle className="w-5 h-5 text-emerald-400" />
             </div>
           )}
