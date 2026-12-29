@@ -8,6 +8,7 @@ export const ANALYTICS_EVENT_NAMES = [
   'paywall_viewed',
   'checkout_started',
   'purchase_completed',
+  'feedback_click',
 ] as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];
@@ -38,6 +39,7 @@ export const ANALYTICS_METADATA_KEYS = [
   'device_category',
   'feature',
   'plan_id',
+  'placement',
 ] as const;
 
 export type AnalyticsMetadataKey = (typeof ANALYTICS_METADATA_KEYS)[number];

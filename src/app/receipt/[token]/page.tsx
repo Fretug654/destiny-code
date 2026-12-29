@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import FeedbackLink from '@/components/FeedbackLink';
 import InfoPageLayout from '@/components/InfoPageLayout';
 import PremiumPurchaseTracker from '@/components/PremiumPurchaseTracker';
 import PremiumReportView from '@/components/PremiumReportView';
 import ReceiptActions from '@/components/ReceiptActions';
 import { birthInputToDate } from '@/lib/checkoutInput';
+import { getFeedbackTarget } from '@/lib/feedbackUrl';
 import { buildPremiumDepthReport } from '@/lib/premiumReport';
 import { verifyReceiptToken } from '@/lib/receiptToken';
 import { calculateDualDestiny } from '@/utils/destinyCalculator';
@@ -44,6 +46,7 @@ async function ReceiptContent({ params }: PageProps) {
     verified.payload.birthHour
   );
   const report = buildPremiumDepthReport(calculation);
+  const feedbackTarget = getFeedbackTarget();
 
   return (
     <InfoPageLayout title="深度報告收據">
@@ -53,6 +56,17 @@ async function ReceiptContent({ params }: PageProps) {
         <p className="no-print text-sm text-champagne/75">
           請收藏這個連結。之後不必登入，也能再次打開完整報告。
         </p>
+        {feedbackTarget && (
+          <p className="no-print text-sm text-champagne/75">
+            付款或報告若有問題，歡迎透過
+            <FeedbackLink
+              target={feedbackTarget}
+              placement="receipt"
+              className="underline hover:text-champagne transition-colors mx-1"
+            />
+            與我們聯繫。請一併保留這個收據連結，方便核對。
+          </p>
+        )}
         <PremiumReportView report={report} birth={calculation.birthData} />
       </div>
     </InfoPageLayout>

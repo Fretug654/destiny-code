@@ -1,22 +1,10 @@
 import Link from 'next/link';
 import BrandMark from '@/components/BrandMark';
-
-function getFeedbackUrl(): string | null {
-  const raw = process.env.NEXT_PUBLIC_FEEDBACK_URL?.trim();
-  if (!raw) return null;
-  try {
-    const url = new URL(raw);
-    if (url.protocol === 'http:' || url.protocol === 'https:') {
-      return url.toString();
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
+import FeedbackLink from '@/components/FeedbackLink';
+import { getFeedbackTarget } from '@/lib/feedbackUrl';
 
 export default function SiteFooter() {
-  const feedbackUrl = getFeedbackUrl();
+  const feedbackTarget = getFeedbackTarget();
 
   return (
     <footer className="relative z-10 px-4 py-8 border-t border-champagne/10 w-full max-w-full">
@@ -44,17 +32,14 @@ export default function SiteFooter() {
           <Link href="/terms" className="inline-flex items-center justify-center min-h-11 min-w-11 px-2 hover:text-champagne transition-colors">
             服務條款
           </Link>
-          {feedbackUrl && (
+          {feedbackTarget && (
             <>
               <span aria-hidden="true">·</span>
-              <a
-                href={feedbackUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <FeedbackLink
+                target={feedbackTarget}
+                placement="footer"
                 className="inline-flex items-center justify-center min-h-11 min-w-11 px-2 hover:text-champagne transition-colors"
-              >
-                意見回饋
-              </a>
+              />
             </>
           )}
         </div>

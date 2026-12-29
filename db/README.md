@@ -6,6 +6,7 @@ Anonymous analytics schema for Postgres-compatible databases (Supabase, Neon, Ve
 
 ```bash
 psql "$DATABASE_URL" -f db/migrations/001_anonymous_analytics.sql
+psql "$DATABASE_URL" -f db/migrations/002_feedback_click_event.sql
 ```
 
 Supabase: paste the same SQL into the SQL editor and run it.

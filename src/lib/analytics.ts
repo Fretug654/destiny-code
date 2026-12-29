@@ -211,6 +211,13 @@ export function trackPurchaseCompleted(planId?: string): void {
   });
 }
 
+export function trackFeedbackClicked(placement: string): void {
+  const safePlacement = placement.replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 64) || 'unknown';
+  trackEvent('feedback_click', {
+    metadata: { feature: 'feedback', placement: safePlacement },
+  });
+}
+
 export function initAnalytics(): void {
   if (!canUseDom()) return;
   getAnalyticsSessionId();
