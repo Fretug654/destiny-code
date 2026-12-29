@@ -49,3 +49,33 @@ export type AnalyticsMetadata = Partial<Record<AnalyticsMetadataKey, string>>;
 export const DEVICE_CATEGORIES = ['mobile', 'tablet', 'desktop'] as const;
 
 export type DeviceCategory = (typeof DEVICE_CATEGORIES)[number];
+
+export const ANALYTICS_MAX_PATH_LENGTH = 200;
+
+/**
+ * Collapse receipt tokens and checkout session ids before analytics storage.
+ * `/receipt/<signed token>` becomes `/receipt`; `/unlock?session_id=...` becomes `/unlock`.
+ */
+export function normalizeAnalyticsPath(raw: string | null | undefined): string | null {
+  if (raw == null) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Keep scheme-bearing values intact so validation can reject absolute URLs.
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) || trimmed.startsWith('//')) {
+    return trimmed;
+  }
+
+  let pathname = trimmed.split('?')[0]?.split('#')[0] ?? '';
+  if (!pathname) return null;
+  if (!pathname.startsWith('/')) pathname = `/${pathname}`;
+
+  if (pathname === '/receipt' || pathname.startsWith('/receipt/')) {
+    return '/receipt';
+  }
+  if (pathname === '/unlock' || pathname.startsWith('/unlock/')) {
+    return '/unlock';
+  }
+
+  return pathname;
+}
