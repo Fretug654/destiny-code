@@ -211,6 +211,16 @@ export function trackPurchaseCompleted(planId?: string): void {
   });
 }
 
+export function trackFeedbackClicked(placement: string): void {
+  const safePlacement = placement.replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 64) || 'unknown';
+  // Receipt URLs include a long signed token that fails the analytics path limit.
+  const path = safePlacement === 'receipt' ? '/receipt' : undefined;
+  trackEvent('feedback_click', {
+    path,
+    metadata: { feature: 'feedback', placement: safePlacement },
+  });
+}
+
 export function initAnalytics(): void {
   if (!canUseDom()) return;
   getAnalyticsSessionId();

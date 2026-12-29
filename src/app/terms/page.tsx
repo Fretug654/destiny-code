@@ -1,4 +1,6 @@
+import FeedbackLink from '@/components/FeedbackLink';
 import InfoPageLayout from '@/components/InfoPageLayout';
+import { getFeedbackTarget } from '@/lib/feedbackUrl';
 import { buildPageMetadata } from '@/lib/pageMetadata';
 
 export const metadata = buildPageMetadata({
@@ -9,6 +11,8 @@ export const metadata = buildPageMetadata({
 });
 
 export default function TermsPage() {
+  const feedbackTarget = getFeedbackTarget();
+
   return (
     <InfoPageLayout title="服務條款" updated="2026 年 12 月">
       <section className="space-y-4">
@@ -102,9 +106,21 @@ export default function TermsPage() {
         </p>
 
         <h2 className="text-xl font-semibold text-champagne mt-6 mb-3">九、聯絡我們</h2>
-        <p className="text-champagne/70">
-          若對本條款有任何疑問，歡迎透過網站提供的聯絡管道與我們連繫。
-        </p>
+        {feedbackTarget ? (
+          <p className="text-champagne/70">
+            若對本條款、付款或深度報告有任何疑問，歡迎透過
+            <FeedbackLink
+              target={feedbackTarget}
+              placement="terms"
+              className="underline hover:text-champagne transition-colors mx-1"
+            />
+            與我們聯繫。
+          </p>
+        ) : (
+          <p className="text-champagne/70">
+            若對本條款、付款或深度報告有任何疑問，請先保留你的付款收據連結。本頁目前尚未列出公開聯絡方式，更新後會顯示在這裡。
+          </p>
+        )}
       </section>
     </InfoPageLayout>
   );

@@ -73,6 +73,20 @@ async function runTests(): Promise<void> {
   const badEvent = validateAnalyticsPayload(validPayload({ event_name: 'login' }), NOW_YEAR);
   assert(!badEvent.ok, 'rejects unknown event names');
 
+  const feedbackClick = validateAnalyticsPayload(
+    validPayload({
+      event_name: 'feedback_click',
+      path: '/terms',
+      metadata: { device_category: 'desktop', feature: 'feedback', placement: 'terms' },
+    }),
+    NOW_YEAR
+  );
+  assert(feedbackClick.ok, 'accepts feedback_click with placement');
+  if (feedbackClick.ok) {
+    assertEqual(feedbackClick.event.eventName, 'feedback_click', 'stores feedback_click');
+    assertEqual(feedbackClick.event.metadata.placement, 'terms', 'stores feedback placement');
+  }
+
   const pii = validateAnalyticsPayload(validPayload({ email: 'a@b.c' }), NOW_YEAR);
   assert(!pii.ok, 'rejects email field');
 

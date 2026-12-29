@@ -62,6 +62,11 @@ export const X_EVENT_IDS: Record<AdPixelEventName, string> = {
   Purchase: sanitizeId(process.env.NEXT_PUBLIC_X_EVENT_PURCHASE, X_EVENT_ID_PATTERN),
 };
 
+export const X_EVENT_FEEDBACK_ID = sanitizeId(
+  process.env.NEXT_PUBLIC_X_EVENT_FEEDBACK,
+  X_EVENT_ID_PATTERN
+);
+
 export function hasAdPixels(): boolean {
   return Boolean(X_PIXEL_ID || META_PIXEL_ID);
 }
@@ -340,6 +345,15 @@ export function trackPurchaseFromReturnUrl(): void {
   const detected = detectPurchaseReturn();
   if (!detected) return;
   trackPurchase(detected);
+}
+
+/** 意見回饋／聯絡我們點擊。僅在事件 ID 已設定且 twq 存在時送出，不含任何個資參數。 */
+export function trackFeedbackClick(): void {
+  if (!isBrowser() || !X_EVENT_FEEDBACK_ID) return;
+  if (typeof window.twq !== 'function') return;
+  runSilent(() => {
+    callTwq('event', X_EVENT_FEEDBACK_ID, {});
+  });
 }
 
 export function buildMetaPixelSnippet(pixelId: string): string {
