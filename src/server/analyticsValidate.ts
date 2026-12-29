@@ -1,8 +1,10 @@
 import {
   AGE_BRACKETS,
   ANALYTICS_EVENT_NAMES,
+  ANALYTICS_MAX_PATH_LENGTH,
   ANALYTICS_METADATA_KEYS,
   DEVICE_CATEGORIES,
+  normalizeAnalyticsPath,
   type AgeBracket,
   type AnalyticsEventName,
   type AnalyticsMetadata,
@@ -16,6 +18,12 @@ const SESSION_ID_RE =
 
 const UTM_RE = /^[A-Za-z0-9._~-]{1,80}$/;
 const PATH_RE = /^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]{0,199}$/;
+const STRIPE_SESSION_ID_RE = /cs_(?:live|test)_[A-Za-z0-9_]+/i;
+
+export function isAnalyticsPathAllowed(path: string): boolean {
+  return path.length <= ANALYTICS_MAX_PATH_LENGTH && PATH_RE.test(path);
+}
+
 const METADATA_VALUE_RE = /^[A-Za-z0-9._:-]{1,64}$/;
 
 const PII_KEYS = new Set([
@@ -109,9 +117,9 @@ function parsePath(value: unknown): { ok: true; value: string | null } | Validat
   if (typeof value !== 'string') {
     return { ok: false, error: 'path must be a string' };
   }
-  const pathOnly = value.trim().split('?')[0]?.split('#')[0] ?? '';
+  const pathOnly = normalizeAnalyticsPath(value);
   if (!pathOnly) return { ok: true, value: null };
-  if (!PATH_RE.test(pathOnly)) {
+  if (!isAnalyticsPathAllowed(pathOnly) || STRIPE_SESSION_ID_RE.test(pathOnly)) {
     return { ok: false, error: 'path is invalid' };
   }
   return { ok: true, value: pathOnly };

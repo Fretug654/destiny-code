@@ -1,4 +1,9 @@
-import type { AnalyticsEventName, AnalyticsMetadata, DeviceCategory } from '@/lib/analyticsShared';
+import {
+  normalizeAnalyticsPath,
+  type AnalyticsEventName,
+  type AnalyticsMetadata,
+  type DeviceCategory,
+} from '@/lib/analyticsShared';
 
 const SESSION_KEY = 'dc_analytics_sid';
 const UTM_KEY = 'dc_analytics_utm';
@@ -113,7 +118,7 @@ export function getDeviceCategory(): DeviceCategory {
 
 function currentPath(): string {
   if (!canUseDom()) return '/';
-  return window.location.pathname || '/';
+  return normalizeAnalyticsPath(window.location.pathname) ?? '/';
 }
 
 function sendPayload(payload: Record<string, unknown>): void {
@@ -160,7 +165,7 @@ export function trackEvent(eventName: AnalyticsEventName, options: TrackOptions 
     event_name: eventName,
     birth_year: birthYear,
     ...utm,
-    path: options.path ?? currentPath(),
+    path: normalizeAnalyticsPath(options.path ?? currentPath()) ?? '/',
     metadata,
   });
 }
@@ -207,16 +212,15 @@ export function trackCheckoutStarted(planId?: string): void {
 
 export function trackPurchaseCompleted(planId?: string): void {
   trackEvent('purchase_completed', {
+    path: currentPath(),
     metadata: planId ? { feature: 'purchase', plan_id: planId } : { feature: 'purchase' },
   });
 }
 
 export function trackFeedbackClicked(placement: string): void {
   const safePlacement = placement.replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 64) || 'unknown';
-  // Receipt URLs include a long signed token that fails the analytics path limit.
-  const path = safePlacement === 'receipt' ? '/receipt' : undefined;
   trackEvent('feedback_click', {
-    path,
+    path: currentPath(),
     metadata: { feature: 'feedback', placement: safePlacement },
   });
 }
