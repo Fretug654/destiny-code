@@ -1,4 +1,4 @@
-import { NUMBER_READINGS, ReadingNumber, reduceMaster } from '@/lib/readings';
+import { getPersonaArchetypeTitle, ReadingNumber, reduceMaster } from '@/lib/readings';
 
 /** Life paths with dedicated 鐵畫狂墨 character portraits */
 export const CHARACTER_LIFE_PATHS: readonly ReadingNumber[] = [
@@ -6,7 +6,7 @@ export const CHARACTER_LIFE_PATHS: readonly ReadingNumber[] = [
 ] as const;
 
 const ALT_BY_NUMBER: Record<ReadingNumber, string> = {
-  1: '鐵畫狂墨江湖命格角色：領袖數——孤峰頂上持劍的俠客，金電裂空',
+  1: '鐵畫狂墨江湖命格角色：領袖者——孤峰頂上持劍的俠客，金電裂空',
   2: '鐵畫狂墨江湖命格角色：協調者——持金扇於墨雲間調息乾坤',
   3: '鐵畫狂墨江湖命格角色：表達者——肩扛長劍、腰掛酒葫的曠達書生',
   4: '鐵畫狂墨江湖命格角色：建設者——重甲持闊刃、腳下赤燼如磐石',
@@ -48,8 +48,7 @@ export function resolveCharacterLifePath(n: number): ReadingNumber {
 
 export function getCharacterArt(lifePathNumber: number): CharacterArt {
   const lifePath = resolveCharacterLifePath(lifePathNumber);
-  const reading = NUMBER_READINGS[lifePath];
-  const title = reading?.title ?? ALT_BY_NUMBER[lifePath].split('：')[1]?.split('——')[0] ?? '命格角色';
+  const title = getPersonaArchetypeTitle(lifePath, ALT_BY_NUMBER[lifePath].split('：')[1]?.split('——')[0] ?? '命格角色');
 
   return {
     src: `/characters/char-${lifePath}.webp`,

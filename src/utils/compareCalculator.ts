@@ -1,5 +1,5 @@
 import { DualChartResult } from '@/utils/destinyCalculator';
-import { NUMBER_READINGS, ReadingNumber, reduceMaster } from '@/lib/readings';
+import { getPersonaArchetypeTitle, reduceMaster } from '@/lib/readings';
 
 export { parseBirthDateParam } from '@/lib/birthDateParam';
 
@@ -97,10 +97,10 @@ export function compareDualCharts(personA: DualChartResult, personB: DualChartRe
   else levelLabel = '高張力碰撞';
 
   // Get titles from NUMBER_READINGS
-  const aOuterTitle = NUMBER_READINGS[personA.solar.lifePathNumber as ReadingNumber]?.title || '';
-  const aInnerTitle = NUMBER_READINGS[personA.lunar.lifePathNumber as ReadingNumber]?.title || '';
-  const bOuterTitle = NUMBER_READINGS[personB.solar.lifePathNumber as ReadingNumber]?.title || '';
-  const bInnerTitle = NUMBER_READINGS[personB.lunar.lifePathNumber as ReadingNumber]?.title || '';
+  const aOuterTitle = getPersonaArchetypeTitle(personA.solar.lifePathNumber);
+  const aInnerTitle = getPersonaArchetypeTitle(personA.lunar.lifePathNumber);
+  const bOuterTitle = getPersonaArchetypeTitle(personB.solar.lifePathNumber);
+  const bInnerTitle = getPersonaArchetypeTitle(personB.lunar.lifePathNumber);
 
   // Strengths (2 items)
   const strengths: string[] = [

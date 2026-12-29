@@ -6,7 +6,7 @@ import { DualChartResult, BirthData, calculateDualDestiny } from '@/utils/destin
 import { compareDualCharts, parseBirthDateParam, CompareResult } from '@/utils/compareCalculator';
 import { SITE_URL } from '@/lib/siteUrl';
 import { cn } from '@/lib/utils';
-import { NUMBER_READINGS, ReadingNumber } from '@/lib/readings';
+import { getPersonaArchetypeTitle } from '@/lib/readings';
 
 interface CompareSectionProps {
   personA: DualChartResult;
@@ -65,8 +65,8 @@ export default function CompareSection({ personA, personABirth, initialPartnerDa
   const handleCopyResult = async () => {
     if (!comparison) return;
     const displayName = partnerName || '對方';
-    const aOuterTitle = NUMBER_READINGS[personA.solar.lifePathNumber as ReadingNumber]?.title || '';
-    const aInnerTitle = NUMBER_READINGS[personA.lunar.lifePathNumber as ReadingNumber]?.title || '';
+    const aOuterTitle = getPersonaArchetypeTitle(personA.solar.lifePathNumber);
+    const aInnerTitle = getPersonaArchetypeTitle(personA.lunar.lifePathNumber);
     const text = `【天命密碼・雙曆對比】
 你：陽曆 ${personA.solar.lifePathNumber}（${aOuterTitle}） / 陰曆 ${personA.lunar.lifePathNumber}（${aInnerTitle}） / 反差 ${personA.contrastIndex}%
 ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} / 陰曆 ${comparison.innerScore >= 70 ? '共振' : '互補'} / 反差落差 ${comparison.contrastGap}%
@@ -193,13 +193,13 @@ ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} /
                 <div className="flex justify-between">
                   <span className="text-champagne/75">陽曆外在數</span>
                   <span className="font-mono font-bold text-white">
-                    {NUMBER_READINGS[personA.solar.lifePathNumber as keyof typeof NUMBER_READINGS]?.title || '—'}
+                    {getPersonaArchetypeTitle(personA.solar.lifePathNumber, '—')}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-champagne/75">陰曆內在數</span>
                   <span className="font-mono font-bold text-white">
-                    {NUMBER_READINGS[personA.lunar.lifePathNumber as keyof typeof NUMBER_READINGS]?.title || '—'}
+                    {getPersonaArchetypeTitle(personA.lunar.lifePathNumber, '—')}
                   </span>
                 </div>
                 <div className="flex justify-between">

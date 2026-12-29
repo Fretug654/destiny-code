@@ -1,5 +1,5 @@
 import type { DualChartResult } from '@/utils/destinyCalculator';
-import { NUMBER_READINGS, ReadingNumber, reduceMaster } from '@/lib/readings';
+import { getPersonaArchetypeTitle, reduceMaster } from '@/lib/readings';
 
 /** Reduce to single digit 1-9 (no master numbers) */
 function reduceToDigit(n: number): number {
@@ -87,8 +87,8 @@ export function calculateDailyFortune(
 
   const solarLP = reduceMaster(result.solar.lifePathNumber);
   const lunarLP = reduceMaster(result.lunar.lifePathNumber);
-  const solarTitle = NUMBER_READINGS[solarLP as ReadingNumber]?.title || '';
-  const lunarTitle = NUMBER_READINGS[lunarLP as ReadingNumber]?.title || '';
+  const solarTitle = getPersonaArchetypeTitle(solarLP);
+  const lunarTitle = getPersonaArchetypeTitle(lunarLP);
 
   const energyScore = 60 + ((personalDay * 7 + solarLP * 3 + lunarLP * 5 + refDay) % 39);
   const luckyNumber = reduceToDigit(personalDay + lunarLP);
@@ -133,8 +133,8 @@ export function calculateMonthlyFortune(
 
   const solarLP = reduceMaster(result.solar.lifePathNumber);
   const lunarLP = reduceMaster(result.lunar.lifePathNumber);
-  const solarTitle = NUMBER_READINGS[solarLP as ReadingNumber]?.title || '';
-  const lunarTitle = NUMBER_READINGS[lunarLP as ReadingNumber]?.title || '';
+  const solarTitle = getPersonaArchetypeTitle(solarLP);
+  const lunarTitle = getPersonaArchetypeTitle(lunarLP);
 
   return {
     monthLabel: formatMonthLabel(referenceDate),

@@ -1,4 +1,4 @@
-import { NUMBER_READINGS, reduceMaster, type ReadingNumber } from '@/lib/readings';
+import { NUMBER_READINGS, getPersonaArchetypeTitle, reduceMaster, type ReadingNumber } from '@/lib/readings';
 import { calculateYearlyForecast } from '@/utils/yearlyForecast';
 import type { DualChartResult } from '@/utils/destinyCalculator';
 
@@ -142,14 +142,16 @@ function rootOf(n: number): number {
 export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDepthReport {
   const solar = readingOf(result.solar.lifePathNumber);
   const lunar = readingOf(result.lunar.lifePathNumber);
+  const solarTitle = getPersonaArchetypeTitle(result.solar.lifePathNumber, solar.title);
+  const lunarTitle = getPersonaArchetypeTitle(result.lunar.lifePathNumber, lunar.title);
   const solarRoot = rootOf(result.solar.lifePathNumber);
   const lunarRoot = rootOf(result.lunar.lifePathNumber);
   const contrast = result.contrastReading;
   const forecast = calculateYearlyForecast(result, 2027);
 
   const loveBody = [
-    `外在你是【${solar.title}】，感情表現是：${solar.love}`,
-    `內在你是【${lunar.title}】，私下真正渴望的是：${lunar.love}`,
+    `外在你是【${solarTitle}】，感情表現是：${solar.love}`,
+    `內在你是【${lunarTitle}】，私下真正渴望的是：${lunar.love}`,
     LOVE_DEPTH[solarRoot] ?? LOVE_DEPTH[1],
     LOVE_DEPTH[lunarRoot] ?? LOVE_DEPTH[1],
     `雙曆反差 ${result.contrastIndex}%（${contrast.levelLabel}）。${contrast.love}`,
@@ -157,8 +159,8 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
   ];
 
   const careerBody = [
-    `外在職場形象偏向【${solar.title}】：${solar.work}`,
-    `內在天命【${lunar.title}】提醒你：${lunar.work}`,
+    `外在職場形象偏向【${solarTitle}】：${solar.work}`,
+    `內在天命【${lunarTitle}】提醒你：${lunar.work}`,
     CAREER_DEPTH[solarRoot] ?? CAREER_DEPTH[1],
     CAREER_DEPTH[lunarRoot] ?? CAREER_DEPTH[1],
     `反差課題：${contrast.work}`,
@@ -168,7 +170,7 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
   const wealthBody = [
     WEALTH_DEPTH[solarRoot] ?? WEALTH_DEPTH[1],
     `內在財運底色：${WEALTH_DEPTH[lunarRoot] ?? WEALTH_DEPTH[1]}`,
-    `當外在【${solar.title}】與內在【${lunar.title}】拉扯時，金錢決策容易一下衝、一下縮。先分清「我想被看見」與「我真正需要的安全感」。`,
+    `當外在【${solarTitle}】與內在【${lunarTitle}】拉扯時，金錢決策容易一下衝、一下縮。先分清「我想被看見」與「我真正需要的安全感」。`,
     `今年個人流年主題可對照免費流年區；付費深度報告則把財運放回你的雙曆格局：外在求表現，內在求安定。`,
     `具體做法：每月固定檢視一次現金流，重大支出先睡一晚；合作分潤先寫清楚，避免人情壓力變成財務壓力。`,
   ];
@@ -185,7 +187,7 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
 
   return {
     title: '雙曆深度解析報告',
-    summary: `外在你是【${solar.title}】，內在你是【${lunar.title}】，雙曆反差度 ${result.contrastIndex}%。以下為感情、事業、財運與 2027 逐月流年的完整深度解析，僅供娛樂與自我探索參考。`,
+    summary: `外在你是【${solarTitle}】，內在你是【${lunarTitle}】，雙曆反差度 ${result.contrastIndex}%。以下為感情、事業、財運與 2027 逐月流年的完整深度解析，僅供娛樂與自我探索參考。`,
     love: {
       title: '感情深度解析',
       preview: loveBody[0],

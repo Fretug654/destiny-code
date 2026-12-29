@@ -3,7 +3,7 @@ let Solar: any;
 let Lunar: any;
 
 // Import utilities from readings module for contrast index
-import { reduceMaster, getContrastLevel, getContrastLevelLabelFromIndex, buildContrastReading, type ContrastReading } from '@/lib/readings';
+import { reduceMaster, getContrastLevel, getContrastLevelLabelFromIndex, getPersonaArchetypeTitle, buildContrastReading, type ContrastReading } from '@/lib/readings';
 
 if (typeof window !== 'undefined') {
   // Client side - use require
@@ -244,7 +244,7 @@ function generateChartAnalysis(chart: NumerologyChart, isLunar: boolean): string
   const connections = grid.flat().filter(n => n > 0).length;
   const maxCount = Math.max(...grid.flat());
 
-  let analysis = `## ${type}核心數字：${lp} — ${meaning.title}\n\n`;
+  let analysis = `## ${type}核心數字：${lp} — ${getPersonaArchetypeTitle(lp, meaning.title)}\n\n`;
   analysis += `<strong>核心特質</strong>：${meaning.traits}\n\n`;
   analysis += `<strong>陰影面向</strong>：${meaning.shadow}\n\n`;
 
@@ -346,8 +346,8 @@ function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart,
   const solarLp = solar.lifePathNumber;
   const lunarLp = lunar.lifePathNumber;
 
-  const solarMeaning = LIFE_PATH_MEANINGS[solarLp]?.title || '未知';
-  const lunarMeaning = LIFE_PATH_MEANINGS[lunarLp]?.title || '未知';
+  const solarMeaning = getPersonaArchetypeTitle(solarLp, LIFE_PATH_MEANINGS[solarLp]?.title || '未知');
+  const lunarMeaning = getPersonaArchetypeTitle(lunarLp, LIFE_PATH_MEANINGS[lunarLp]?.title || '未知');
 
   const level = getContrastLevel(index);
   const levelLabel = getContrastLevelLabelFromIndex(index);
@@ -379,8 +379,8 @@ function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart,
  * Uses four-level thresholds from readings module
  */
 function generateShareableText(solar: NumerologyChart, lunar: NumerologyChart, index: number): string {
-  const solarTitle = LIFE_PATH_MEANINGS[solar.lifePathNumber]?.title || '';
-  const lunarTitle = LIFE_PATH_MEANINGS[lunar.lifePathNumber]?.title || '';
+  const solarTitle = getPersonaArchetypeTitle(solar.lifePathNumber, LIFE_PATH_MEANINGS[solar.lifePathNumber]?.title || '');
+  const lunarTitle = getPersonaArchetypeTitle(lunar.lifePathNumber, LIFE_PATH_MEANINGS[lunar.lifePathNumber]?.title || '');
 
   const level = getContrastLevel(index);
 

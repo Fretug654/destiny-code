@@ -12,7 +12,7 @@ import CharacterShowcaseStrip from '@/components/CharacterShowcaseStrip';
 import BirthInputForm, { type BirthSubmitPayload } from '@/components/BirthInputForm';
 import HeroShareButton from '@/components/HeroShareButton';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
-import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
+import { getPersonaArchetypeTitle } from '@/lib/readings';
 import ResultSectionObserver from '@/components/ResultSectionObserver';
 import { trackCalculationCompleted, trackShareClicked } from '@/lib/analytics';
 import { trackViewContent } from '@/lib/adPixels';
@@ -313,7 +313,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     你的雙曆命運藍圖
                   </h2>
                   <p className="text-base md:text-lg text-white font-medium mb-2">
-                    外在你是【{NUMBER_READINGS[result.solar.lifePathNumber as ReadingNumber]?.title ?? '外在性格'}】，內在你是【{NUMBER_READINGS[result.lunar.lifePathNumber as ReadingNumber]?.title ?? '內在天命'}】，雙曆反差度 {result.contrastIndex}%。
+                    外在你是【{getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格')}】，內在你是【{getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命')}】，雙曆反差度 {result.contrastIndex}%。
                   </p>
                   <p className="text-champagne/80">
                     陽曆 {result.birthData.solarYear} 年 {result.birthData.solarMonth} 月 {result.birthData.solarDay} 日

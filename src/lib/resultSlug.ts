@@ -1,5 +1,5 @@
 import { CHARACTER_LIFE_PATHS } from '@/lib/characterArt';
-import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
+import { getPersonaArchetypeTitle, type ReadingNumber } from '@/lib/readings';
 
 export type ResultSlugParts = {
   solar: ReadingNumber;
@@ -40,7 +40,7 @@ export function buildResultSlug(solar: number, lunar: number, gap: number): stri
 }
 
 export function getArchetypeTitle(n: ReadingNumber): string {
-  return NUMBER_READINGS[n]?.title ?? '命格角色';
+  return getPersonaArchetypeTitle(n, '命格角色');
 }
 
 export function buildResultSummary(solar: ReadingNumber, lunar: ReadingNumber, gap: number): string {

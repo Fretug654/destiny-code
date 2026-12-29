@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Sun, Moon, Circle, HelpCircle, Copy, Share2, ImageDown } from 'lucide-react';
 import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
-import { getContrastLevel, getContrastLevelLabelFromIndex, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
+import { getContrastLevel, getContrastLevelLabelFromIndex, getPersonaArchetypeTitle, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
 import CharacterPortrait from '@/components/CharacterPortrait';
 
 interface DualChartVisualizerProps {
@@ -176,7 +176,7 @@ function LifePathPersonality({ number, accentColor }: { number: number; accentCo
   return (
     <div className="p-4 rounded-xl border border-champagne/10 bg-navy/30">
       <h5 className={cn('font-medium mb-3 flex items-center gap-2', `text-${accentColor}`)}>
-        <span className="text-lg">{reading.title}</span>
+        <span className="text-lg">{getPersonaArchetypeTitle(number, reading.title)}</span>
         <span className="text-xs font-normal text-champagne/75">({reading.keywords.join('、')})</span>
       </h5>
       <div className="grid md:grid-cols-2 gap-4 text-sm text-champagne/80 leading-relaxed">

@@ -36,7 +36,7 @@ export default function CompactPaywallOffer({ result }: CompactPaywallOfferProps
     >
       <p className="inline-flex items-center gap-2 text-xs tracking-wide text-champagne">
         <Sparkles className="w-4 h-4" />
-        免費結果只講到這裡
+        深度報告
       </p>
       <h3 id="compact-paywall-title" className="text-xl md:text-2xl font-bold gradient-text leading-snug">
         你的反差是 {contrastLabel}%
