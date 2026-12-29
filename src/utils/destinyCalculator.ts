@@ -3,7 +3,7 @@ let Solar: any;
 let Lunar: any;
 
 // Import utilities from readings module for contrast index
-import { reduceMaster, getContrastLevel, getContrastLevelLabel, buildContrastReading, type ContrastReading } from '@/lib/readings';
+import { reduceMaster, getContrastLevel, getContrastLevelLabelFromIndex, buildContrastReading, type ContrastReading } from '@/lib/readings';
 
 if (typeof window !== 'undefined') {
   // Client side - use require
@@ -350,7 +350,7 @@ function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart,
   const lunarMeaning = LIFE_PATH_MEANINGS[lunarLp]?.title || '未知';
 
   const level = getContrastLevel(index);
-  const levelLabel = getContrastLevelLabel(level);
+  const levelLabel = getContrastLevelLabelFromIndex(index);
 
   // Check if same life path numbers (true resonance)
   const sameLifePath = solarLp === lunarLp;
@@ -358,16 +358,16 @@ function generateContrastInsight(solar: NumerologyChart, lunar: NumerologyChart,
   let insight = '';
 
   if (level === 'high') {
-    insight = `🌗 高反差（${index}%）：外在是「${solarMeaning}」，內心卻藏著「${lunarMeaning}」。你在社交場合與獨處時展現不同面向，這種張力是你的特質。`;
+    insight = `🌗 ${levelLabel}（${index}%）：外在是「${solarMeaning}」，內心卻藏著「${lunarMeaning}」。你在社交場合與獨處時展現不同面向，這種張力是你的特質。`;
   } else if (level === 'medium') {
-    insight = `☯️ 中度反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」有落差，也能互補。雙重性讓你擁有多樣的應對方式。`;
+    insight = `☯️ ${levelLabel}（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」有落差，也能互補。雙重性讓你擁有多樣的應對方式。`;
   } else if (level === 'mild') {
-    insight = `⚖️ 輕度反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」較接近，內外一致性不錯。`;
+    insight = `⚖️ ${levelLabel}（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」較接近，內外一致性不錯。`;
   } else { // low
     if (sameLifePath) {
-      insight = `✨ 低反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」相同，內外一致。`;
+      insight = `✨ ${levelLabel}（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」相同，內外一致。`;
     } else {
-      insight = `✨ 低反差（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」較接近，內外一致性不錯。`;
+      insight = `✨ ${levelLabel}（${index}%）：外在「${solarMeaning}」與內在「${lunarMeaning}」較接近，內外一致性不錯。`;
     }
   }
 

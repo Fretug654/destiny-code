@@ -524,6 +524,11 @@ export function getContrastLevelLabel(level: ContrastLevel): string {
   }
 }
 
+/** Single source of truth for contrast percent → Traditional Chinese label. */
+export function getContrastLevelLabelFromIndex(index: number): string {
+  return getContrastLevelLabel(getContrastLevel(index));
+}
+
 /**
  * Build contrast reading from outer/inner life paths and index.
  * Round 12: Implemented with pair-specific content and golden lines.
@@ -574,63 +579,63 @@ const PAIR_READINGS: Record<string, PairReadingContent> = {
     work: '極強的執行力與開創力，適合獨當一面的創業或專案主導。注意別因太自信而忽略團隊聲音。',
     social: '朋友視你為領袖，但久了可能覺得喘不過氣。偶爾示弱、聽聽別人建議，關係會更深。',
     quote: '獨行快，眾行遠；真正的領袖，懂得讓出舞台。',
-    rarityNote: '內外同為 1，低反差但極強自主性，約 5% 人口。',
+    rarityNote: '內外同為 1，極強自主性，約 5% 人口。',
   },
   '2-2': {
     love: '雙方都極度在乎對方感受，卻都不說真心話。需要建立「安全表達」機制，關係才能突破表面和諧。',
     work: '極佳的協調者與幕後推手，適合諮詢、輔導、人資、外交。缺乏主導慾時需找夥伴互補。',
     social: '是大家的傾聽者與調解者，但自己卻沒人傾聽。主動分享脆弱，能吸引真正懂你的朋友。',
     quote: '和諧不是沒有衝突，而是敢於在衝突中說出真心。',
-    rarityNote: '內外同為 2，低反差極高共情，約 6% 人口。',
+    rarityNote: '內外同為 2，極高共情，約 6% 人口。',
   },
   '3-3': {
     love: '熱戀時光芒萬丈，但衝突來時都用幽默帶過。學會認真對話、不逃避沉重話題，感情才有深度。',
     work: '創意與表達力雙強，適合內容創作、教學、行銷、藝術。需克服三分鐘熱度，建立交付紀律。',
     social: '社交達人、氣氛製造者，朋友超多。留意別只做開心果，偶爾展現真實情緒，友誼更堅固。',
     quote: '真正的樂觀，是看清黑暗依然選擇發光。',
-    rarityNote: '內外同為 3，低反差強表達，約 5% 人口。',
+    rarityNote: '內外同為 3，強表達，約 5% 人口。',
   },
   '4-4': {
     love: '關係像經營專案，穩定但缺乏浪漫驚喜。安排「不按計畫」的約會，鬆綁彼此會更甜蜜。',
     work: '執行力與系統思維極強，適合工程、專案管理、財務、法務。彈性是你需要刻意練習的課題。',
     social: '朋友覺得你超靠譜，有難必幫。但你也需要有人幫你分擔，嘗試開口求助。',
     quote: '完美是成品的標準，不是過程的要求。',
-    rarityNote: '內外同為 4，低反差極強執行，約 6% 人口。',
+    rarityNote: '內外同為 4，極強執行，約 6% 人口。',
   },
   '5-5': {
     love: '雙方都要空間，關係像風一樣來去自如。約定「固定連結時間」與「自由獨處時間」雙軌並行。',
     work: '極高適應力與變化管理能力，適合創業、媒體、旅遊、自由業。缺乏深耕時易成「萬金油、樣樣鬆」。',
     social: '朋友圈極廣、話題無窮。深度連結需要慢火細燉，試著固定幾個核心圈定期深聊。',
     quote: '自由不是想做什麼就做什麼，而是不想做什麼就能不做。',
-    rarityNote: '內外同為 5，低反差極強適應，約 4% 人口。',
+    rarityNote: '內外同為 5，極強適應，約 4% 人口。',
   },
   '6-6': {
     love: '雙向付出、極度照顧，卻都不說累。設定「各自充電日」，愛才能長流水。',
     work: '服務導向極強，適合教育、醫療、輔導、行政。需警惕過度負責導致燃盡，學會授權。',
     social: '大家的大姐/大哥、知心姊妹/兄弟。記得也要有能讓你卸下甲胄的安全圈。',
     quote: '愛不是犧牲自己成全對方，而是兩個完整的人互相滋養。',
-    rarityNote: '內外同為 6，低反差極強責任感，約 6% 人口。',
+    rarityNote: '內外同為 6，極強責任感，約 6% 人口。',
   },
   '7-7': {
     love: '精神共鳴極深，但實體親密與生活瑣事常被忽略。安排「不思考、只感受」的相處時間。',
     work: '深度思考與研究能力極強，適合學術、策略、技術架構、靈性。需強迫自己定期輸出成果。',
     social: '朋友少但極深，偏好小圈子深度對話。偶爾參加輕鬆聚會，平衡內心嚴肅感。',
     quote: '理解世界不等於體驗世界，行動才是驗證真理的唯一路徑。',
-    rarityNote: '內外同為 7，低反差極強洞察，約 4% 人口。',
+    rarityNote: '內外同為 7，極強洞察，約 4% 人口。',
   },
   '8-8': {
     love: '關係像合併案，條件談妥才啟動。記得愛不是交易，試著用「感受」而非「價值」評估關係。',
     work: '商業判斷與資源整合極強，適合創業、投資、高管、談判。示弱反而能吸引更忠誠的夥伴。',
     social: '朋友視你為靠山與智囊。展現不完美一面，關係會從「利用」轉向「信賴」。',
     quote: '真正的權力，不是控制一切，而是不怕失去控制。',
-    rarityNote: '內外同為 8，低反差極強掌控力，約 5% 人口。',
+    rarityNote: '內外同為 8，極強掌控力，約 5% 人口。',
   },
   '9-9': {
     love: '靈魂伴侶感極強，但理想過高易互相失望。接納彼此平凡，愛才落地生根。',
     work: '理想與服務並重，適合非營利、教育、醫療、藝術、跨文化。自我關愛是長久服務的前提。',
     social: '各行各業都有朋友，你是群體凝聚者。留意別因想幫所有人而耗盡自己。',
     quote: '改變世界從改變身邊一個人開始，那個人可以是你自己。',
-    rarityNote: '內外同為 9，低反差極強博愛，約 4% 人口。',
+    rarityNote: '內外同為 9，極強博愛，約 4% 人口。',
   },
 
   // High contrast pairs (examples - key combinations)
@@ -639,70 +644,70 @@ const PAIR_READINGS: Record<string, PairReadingContent> = {
     work: '開創力（1）加掌控力（8）= 極強創業者基因。適合自主創業、高階管理。注意別因太強勢而流失人才。',
     social: '朋友覺得你有魄力、有辦法，但也覺得難親近。偶爾展現軟肋，魅力加倍。',
     quote: '領導不是站在最前面，而是讓每個人都站在適合的位置發光。',
-    rarityNote: '1 與 8 同屬陽數，外在內在皆強勢，中高反差常見於創業者。',
+    rarityNote: '1 與 8 同屬陽數，外在內在皆強勢，常見於創業者。',
   },
   '8-1': {
     love: '外在展現掌控（8），內在渴望主導（1），表裡如一的強勢型人格。伴侶需要同等強度或極高包容度。',
     work: '資源整合（8）服務於開創願景（1），適合連續創業者、集團掌舵者。授權是破局關鍵。',
     social: '天生的領袖氣場，朋友自然追隨。主動分享決策權，團隊凝聚力更強。',
     quote: '真正的王者，懂得讓位給更合適的人。',
-    rarityNote: '8 外在、1 內在，高反差典型領袖型，約 3% 人口。',
+    rarityNote: '8 外在、1 內在，典型領袖型，約 3% 人口。',
   },
   '2-7': {
     love: '外在合作（2），內在獨處思考（7），陪伴時心不在焉。約定「高品質陪伴」與「絕對獨處」雙時段。',
     work: '共情力（2）加洞察力（7）= 絕佳諮詢師/策略師/產品經理。需克服優柔寡斷與過度分析。',
     social: '表面好相處、實則深藏不露。少數真正懂你的朋友，是你最寶貴的資產。',
     quote: '懂人不等於被懂，真正的連結始於敢於被看見。',
-    rarityNote: '2 與 7 陰陽互補，中度反差常見於諮商、策略領域。',
+    rarityNote: '2 與 7 陰陽互補，常見於諮商、策略領域。',
   },
   '7-2': {
     love: '外在深沉（7），內在渴望連結（2），給人高冷實則渴望被懂。主動說出「我需要你」，關係會質變。',
     work: '深度分析（7）服務於人際和諧（2），適合組織發展、教練、UX研究。行動力是待補課題。',
     social: '朋友覺得你神秘莫測，實則最在乎被接納。嘗試分享一個小秘密，打開連結之門。',
     quote: '最銳利的洞察，往往藏在最溫柔的關懷裡。',
-    rarityNote: '7 外在、2 內在，中度反差，外冷內熱型智者。',
+    rarityNote: '7 外在、2 內在，外冷內熱型智者。',
   },
   '3-9': {
     love: '外在熱情表達（3），內在博愛理想（9），愛得轟轟烈烈卻怕落地。把宏大愛轉化為具體的日常關懷。',
     work: '創意傳播（3）服務於普世價值（9），適合社企、品牌公關、藝術策展、非營利行銷。執行落地是關鍵。',
     social: '朋友多、影響力大，是意見領袖潛力股。留意別只輸出觀點，也要接收他人真實聲音。',
     quote: '用最動人的語言，說最想改變的世界。',
-    rarityNote: '3 與 9 火數相生，中高反差常見於影響力創作者。',
+    rarityNote: '3 與 9 火數相生，常見於影響力創作者。',
   },
   '9-3': {
     love: '外在博愛（9），內在渴望被看見（3），為眾人著想卻忘了自己也想被寵愛。學會向特定的人撒嬌。',
     work: '大愛願景（9）需要表達技巧（3）落地，適合募款、倡議、教育推廣、內容創業。商業思維需補強。',
     social: '群體焦點、精神領袖。偶爾卸下「救世主」包袱，單純做個快樂的創作者。',
     quote: '照亮他人前，先點亮自己的心燈。',
-    rarityNote: '9 外在、3 內在，中高反差，外向型理想實踐者。',
+    rarityNote: '9 外在、3 內在，外向型理想實踐者。',
   },
   '4-6': {
     love: '外在務實（4），內在付出（6），用行動表達愛卻不說話。加上一句「我愛你」，行動力翻倍。',
     work: '系統執行（4）支撐服務品質（6），適合醫療管理、教育行政、社企營運。彈性與界線並重。',
     social: '朋友最靠譜的「管家」與「保母」。記得也要被照顧，雙向流動才平衡。',
     quote: '規劃是為了讓愛更順暢地流動，不是限制愛。',
-    rarityNote: '4 與 6 土金相生，低中反差，務實服務型極強組合。',
+    rarityNote: '4 與 6 土金相生，務實服務型極強組合。',
   },
   '6-4': {
     love: '外在溫柔照顧（6），內在謀劃未來（4），用愛包裝控制。誠實表達期待，比暗中安排更有力。',
     work: '服務精神（6）加系統思維（4），適合專案經理、營運長、家庭顧問。避免過度微觀管理。',
     social: '大家的貼心大姐/大哥，內心其實有精密盤算。偶爾展現「不完美」，更真實可愛。',
     quote: '最好的計畫，是為了讓關係更輕鬆，而非更緊繃。',
-    rarityNote: '6 外在、4 內在，低中反差，溫柔執行型領導者。',
+    rarityNote: '6 外在、4 內在，溫柔執行型領導者。',
   },
   '5-1': {
     love: '外在要自由（5），內在要主導（1），想逃卻又想掌控。明確約定「共同決策領域」與「獨立決定領域」。',
     work: '變化適應（5）配合開創力（1），適合連續創業、專案制顧問、新媒體。專注力需刻意訓練。',
     social: '朋友覺得你既好玩又有主見，難以捉摸。固定核心圈定期深聊，平衡廣度與深度。',
     quote: '真正的自由，是在選擇承諾的那一刻，依然擁有說不的權利。',
-    rarityNote: '5 與 1 同屬陽數，中度反差，自由創業家原型。',
+    rarityNote: '5 與 1 同屬陽數，自由創業家原型。',
   },
   '1-5': {
     love: '外在主導（1），內在渴望自由（5），對外強勢、對內怕被綁住。給伴侶空間，自己也獲得自由。',
     work: '開創願景（1）靠適應力（5）落地，適合初創團隊、創新專案、跨域整合。持久力是挑戰。',
     social: '領袖光環下藏著顆流浪的心。偶爾脫下領袖外衣，單純玩樂，更有感染力。',
     quote: '開路的人，也需要有人為他留一盞燈。',
-    rarityNote: '1 外在、5 內在，中度反差，外強內柔型開創者。',
+    rarityNote: '1 外在、5 內在，外強內柔型開創者。',
   },
 
   // Master number pairs (display as 11/22/33 but reduced for logic)
@@ -711,21 +716,21 @@ const PAIR_READINGS: Record<string, PairReadingContent> = {
     work: '直覺啟發（11）落地於人際協作（2），適合療癒、諮商、教練、團隊引導。現實執行需夥伴補強。',
     social: '朋友被你啟發，也擔心你太脆弱。找幾個能「接住你」的鐵桿夥伴。',
     quote: '敏感是天線，接地氣才能轉化為訊號。',
-    rarityNote: '大師數 11 外在極罕見（<1%），高反差常見於靈性/創作領域。',
+    rarityNote: '大師數 11 外在極罕見（<1%），常見於靈性/創作領域。',
   },
   '22-4': {
     love: '外在大建築師（22），內在建設者（4），宏大藍圖加精密執行，伴侶需共享願景且耐操。',
     work: '願景建構（22）加系統執行（4）= 極強落地創業者。適合大型工程、系統架構、社會企業。授權是破局鑰。',
     social: '朋友視你為定海神針。偶爾承認「我也累了」，連結更深。',
     quote: '偉大不是一步登天，是每一天都選擇把腳步邁向願景。',
-    rarityNote: '大師數 22 外在極罕見（<1%），中高反差，大型專案掌舵者。',
+    rarityNote: '大師數 22 外在極罕見（<1%），大型專案掌舵者。',
   },
   '33-6': {
     love: '外在大師導師（33），內在養育者（6），無條件給予卻易迷失自己。自我關愛是服務他人的前提。',
     work: '慈悲教導（33）落地於具體服務（6），適合教育改革、醫療創新、社會運動。界線感決定壽命。',
     social: '你是眾人的靈性錨點。記得找人能讓你卸下甲胄、單純做回自己。',
     quote: '先療癒自己，你的愛才能流得更遠、更久。',
-    rarityNote: '大師數 33 外在極罕見（<0.5%），中反差，服務生命型領袖。',
+    rarityNote: '大師數 33 外在極罕見（<0.5%），服務生命型領袖。',
   },
 };
 
@@ -758,7 +763,7 @@ function buildSummary(outerLP: number, innerLP: number, levelLabel: string, pair
     return `你的陽曆生命路徑與陰曆生命路徑皆為 ${outerTitle}，內外高度一致（${levelLabel}）。這意味著你的社會面具與靈魂本質同頻共振，優勢明顯但盲點也可能被放大。關鍵課題：${pairReading.quote}`;
   }
 
-  return `你的陽曆生命路徑是 ${outerTitle}（外在面向），陰曆生命路徑是 ${innerTitle}（內在面向），呈現${levelLabel}。外在你像 ${outerTitle}，內在你渴望 ${innerTitle}。這種內外差異賦予你雙重生存智慧：既能${outerTitle.toString().slice(0,2)}應對世界，又能${innerTitle.toString().slice(0,2)}守護初心。${pairReading.quote}`;
+  return `你的陽曆生命路徑是 ${outerTitle}（外在面向），陰曆生命路徑是 ${innerTitle}（內在面向），呈現${levelLabel}。外在你像 ${outerTitle}，內在你渴望 ${innerTitle}。這種內外差異賦予你雙重生存智慧：既能以「${outerTitle}」應對世界，又能以「${innerTitle}」守護初心。${pairReading.quote}`;
 }
 
 // ============================================================
@@ -837,9 +842,33 @@ export function runAllValidations(): void {
     }
   }
 
-  console.log(`\nOverall: ${numCheck.ok && gridCheck.ok && allComplete ? '✅ ALL CHECKS PASSED' : '❌ SOME CHECKS FAILED'}`);
+  const sampleSummary = buildContrastReading(3, 8, 34).summary;
+  const summaryOk =
+    sampleSummary.includes('數字 3') &&
+    sampleSummary.includes('數字 8') &&
+    sampleSummary.includes('既能以「數字 3」應對世界') &&
+    sampleSummary.includes('又能以「數字 8」守護初心') &&
+    !sampleSummary.includes('既能數字應對世界');
+  console.log(`Contrast summary interpolation: ${summaryOk ? '✅ PASS' : '❌ FAIL'}`);
+  if (!summaryOk) console.log(`  Summary: ${sampleSummary}`);
 
-  if (!numCheck.ok || !gridCheck.ok || !allComplete) {
+  const rarityHasLevelLabel = Object.values(PAIR_READINGS).some((pair) =>
+    Boolean(pair.rarityNote && /(低反差|輕度反差|中度反差|高反差|中高反差|低中反差|中反差)/.test(pair.rarityNote))
+  );
+  console.log(`Rarity notes avoid contrast-level labels: ${rarityHasLevelLabel ? '❌ FAIL' : '✅ PASS'}`);
+
+  const labelsOk =
+    getContrastLevelLabelFromIndex(14) === '低反差' &&
+    getContrastLevelLabelFromIndex(15) === '輕度反差' &&
+    getContrastLevelLabelFromIndex(29) === '輕度反差' &&
+    getContrastLevelLabelFromIndex(30) === '中度反差' &&
+    getContrastLevelLabelFromIndex(39) === '中度反差' &&
+    getContrastLevelLabelFromIndex(40) === '高反差';
+  console.log(`Shared contrast thresholds: ${labelsOk ? '✅ PASS' : '❌ FAIL'}`);
+
+  console.log(`\nOverall: ${numCheck.ok && gridCheck.ok && allComplete && summaryOk && !rarityHasLevelLabel && labelsOk ? '✅ ALL CHECKS PASSED' : '❌ SOME CHECKS FAILED'}`);
+
+  if (!numCheck.ok || !gridCheck.ok || !allComplete || !summaryOk || rarityHasLevelLabel || !labelsOk) {
     process.exit(1);
   }
 }

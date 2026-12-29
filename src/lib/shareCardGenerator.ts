@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { DualChartResult, BirthData } from '@/utils/destinyCalculator';
-import { NUMBER_READINGS, ReadingNumber } from '@/lib/readings';
+import { NUMBER_READINGS, ReadingNumber, getContrastLevel, getContrastLevelLabelFromIndex } from '@/lib/readings';
 import { SITE_URL } from '@/lib/siteUrl';
 import { getCharacterArt } from '@/lib/characterArt';
 import { buildResultSlug, buildResultSummary } from '@/lib/resultSlug';
@@ -313,8 +313,8 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   ctx.fillStyle = '#ffffff';
   ctx.fillText(`${contrastIndex}%`, W / 2, centerY + 78);
 
-  const level = contrastReading.level;
-  const levelLabel = contrastReading.levelLabel;
+  const level = getContrastLevel(contrastIndex);
+  const levelLabel = getContrastLevelLabelFromIndex(contrastIndex);
   const badgeY = centerY + 128;
   const badgePaddingX = 28;
 
