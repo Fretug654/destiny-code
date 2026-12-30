@@ -23,7 +23,7 @@ export type ConflictPairScript = {
 export type InnerOuterConflictChapter = {
   title: string;
   hook: string;
-  intro: string;
+  caption: string;
   scene: string;
   misread: string;
   want: string;
@@ -1170,9 +1170,9 @@ const PAIR_SCRIPTS: Record<string, ConflictPairScript> = {
 };
 
 const MASTER_NOTES: Record<11 | 22 | 33, string> = {
-  11: '大師數 11 先以根基數 2 來讀這齣內外劇本；另外請記得，你比一般協調者更敏感，也更容易在關係裡接收到別人沒說出口的訊號。',
-  22: '大師數 22 先以根基數 4 來讀這齣內外劇本；另外請記得，你比一般建設者更在乎願景能不能被建成，壓力也往往來自「不能辜負潛能」。',
-  33: '大師數 33 先以根基數 6 來讀這齣內外劇本；另外請記得，你比一般養育者更容易把別人的痛背在身上，界線會決定這份慈悲能走多遠。',
+  11: '你身上還帶著大師數 11 的敏感。別人沒說出口的情緒，你往往比當事人更早感覺到；這份敏銳能幫你看準，也容易讓你先累。',
+  22: '你身上還帶著大師數 22 的構築感。你在乎的不只是把事情做完，而是這件事能不能長成一個站得住的結構；壓力常來自怕辜負自己的能耐。',
+  33: '你身上還帶著大師數 33 的慈悲。你很容易把別人的痛背到自己身上；界線清楚，這份照顧才走得遠。',
 };
 
 function asRoot(n: number): number {
@@ -1202,10 +1202,10 @@ export function firstSentence(text: string): string {
 export function buildMasterNumberNote(solarLP: number, lunarLP: number): string | undefined {
   const notes: string[] = [];
   if (solarLP === 11 || solarLP === 22 || solarLP === 33) {
-    notes.push(`外在${MASTER_NOTES[solarLP]}`);
+    notes.push(`外在這邊，${MASTER_NOTES[solarLP]}`);
   }
   if (lunarLP === 11 || lunarLP === 22 || lunarLP === 33) {
-    notes.push(`內在${MASTER_NOTES[lunarLP]}`);
+    notes.push(`內在這邊，${MASTER_NOTES[lunarLP]}`);
   }
   return notes.length > 0 ? notes.join('') : undefined;
 }
@@ -1217,16 +1217,9 @@ export function buildInnerOuterConflictChapter(
   levelLabel: string
 ): InnerOuterConflictChapter {
   const script = getConflictPairScript(solarLP, lunarLP);
-  const solarTitle = getPersonaArchetypeTitle(solarLP, '外在性格');
-  const lunarTitle = getPersonaArchetypeTitle(lunarLP, '內在天命');
-  const solarRoot = asRoot(solarLP);
-  const lunarRoot = asRoot(lunarLP);
-  const sameRoot = solarRoot === lunarRoot;
   const masterNote = buildMasterNumberNote(solarLP, lunarLP);
   const hook = firstSentence(script.scene);
-  const intro = sameRoot
-    ? `外在你是【${solarTitle}】，內在你是【${lunarTitle}】，雙曆反差 ${contrastIndex}%（${levelLabel}）。兩邊走同一條根基時，重點在特質被放大，以及你比較看不見的盲點。`
-    : `外在你是【${solarTitle}】，內在你是【${lunarTitle}】，雙曆反差 ${contrastIndex}%（${levelLabel}）。下面這齣劇本，寫的是這組內外組合在日常裡怎麼互相拉扯。`;
+  const caption = `雙曆反差 ${contrastIndex}% · ${levelLabel}`;
 
   const body = [
     script.scene,
@@ -1239,13 +1232,13 @@ export function buildInnerOuterConflictChapter(
   return {
     title: '你的內外衝突劇本',
     hook,
-    intro,
+    caption,
     scene: script.scene,
     misread: script.misread,
     want: script.want,
     say: script.say,
     masterNote,
-    body: [intro, ...body],
+    body,
   };
 }
 
@@ -1271,8 +1264,8 @@ export function buildPersonalizedWealthParagraphs(options: {
   const solarTitle = getPersonaArchetypeTitle(options.solarLP, '外在性格');
   const lunarTitle = getPersonaArchetypeTitle(options.lunarLP, '內在天命');
   return [
-    `以【${solarTitle}】對外、以【${lunarTitle}】對內時，你的金錢節奏會跟著這組內外組合走。${script.wealth}`,
-    `雙曆反差 ${options.contrastIndex}%（${options.levelLabel}）。${CONTRAST_WEALTH_TONE[options.contrastLevel]}`,
-    `可練習的做法：每月留一次只看現金流、不看面子的時間；合作或家庭分帳先寫清楚；任何讓你心跳加快的大額決定，先問自己買的是自由、安全感，還是被看見。以上僅供娛樂與自我探索，不構成投資或理財建議。`,
+    script.wealth,
+    `你的反差是 ${options.contrastIndex}%（${options.levelLabel}）。外在【${solarTitle}】與內在【${lunarTitle}】碰到錢時，${CONTRAST_WEALTH_TONE[options.contrastLevel]}`,
+    `【${solarTitle}】與【${lunarTitle}】這組，月底只問三件事：這筆是必要開銷、人情，還是一時想被看見。合作或家用先寫清楚誰出多少。大額決定先隔一夜。這些提醒只供自我探索，不是投資或理財建議。`,
   ];
 }

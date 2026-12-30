@@ -194,6 +194,66 @@ function testMonthlyUsesLunarAndContrast(): void {
   console.log('monthly lunar/contrast checks passed');
 }
 
+const META_WORDS = ['付費', '本章', '免費流年區'];
+
+function reportBodyParagraphs(report: ReturnType<typeof buildPremiumDepthReport>): string[] {
+  return [...report.love.body, ...report.career.body, ...report.wealth.body];
+}
+
+function testPersonalizedBodiesDiffer(): void {
+  const a = buildPremiumDepthReport(calculateDualDestiny(new Date(1990, 4, 15, 12), 12));
+  const b = buildPremiumDepthReport(calculateDualDestiny(new Date(1972, 7, 19, 12), 12));
+  const aParas = reportBodyParagraphs(a);
+  const bParas = new Set(reportBodyParagraphs(b));
+  for (const paragraph of aParas) {
+    assert(!bParas.has(paragraph), `love/career/wealth paragraph identical across different people: ${paragraph}`);
+  }
+  console.log('personalized body paragraphs differ across people');
+}
+
+function testNoMetaWords(): void {
+  const samples = [
+    calculateDualDestiny(new Date(1990, 4, 15, 12), 12),
+    calculateDualDestiny(new Date(1972, 7, 19, 12), 12),
+    calculateDualDestiny(new Date(1985, 1, 4, 12), 12),
+  ];
+  for (const result of samples) {
+    const report = buildPremiumDepthReport(result);
+    const body = [
+      ...report.conflict.body,
+      ...report.love.body,
+      ...report.career.body,
+      ...report.wealth.body,
+      report.yearly2027.overview,
+      report.yearly2027.preview,
+    ].join('\n');
+    for (const word of META_WORDS) {
+      assert(!body.includes(word), `report body contains meta word ${word}`);
+    }
+    assert(!report.love.body.some((paragraph) => paragraph.includes(report.conflict.say.replace(/^「|」$/g, ''))), 'love body must not reuse chapter spoken line');
+    assert(report.conflict.body[0] === report.conflict.scene, 'chapter opens with the scene');
+    assert(firstSentence(report.conflict.body[0]) === report.conflict.hook, 'chapter first sentence is the hook');
+    assert(!report.conflict.body.join('\n').includes('根基數'), 'master note avoids lookup jargon');
+  }
+  console.log('no meta-word checks passed');
+}
+
+function testMonthlySentenceRepetition(): void {
+  const report = buildPremiumDepthReport(calculateDualDestiny(new Date(1990, 4, 15, 12), 12));
+  for (const category of ['love', 'career', 'wealth'] as const) {
+    const counts = new Map<string, number>();
+    for (const month of report.yearly2027.months) {
+      for (const sentence of collectSentences(month[category])) {
+        counts.set(sentence, (counts.get(sentence) ?? 0) + 1);
+      }
+    }
+    for (const [sentence, count] of counts) {
+      assert(count <= 3, `${category} sentence repeated ${count} times: ${sentence}`);
+    }
+  }
+  console.log('monthly sentence repetition checks passed');
+}
+
 function testDownloadsAndForecastUntouched(): void {
   const result = calculateDualDestiny(new Date(1990, 4, 15, 12), 12);
   const before = JSON.stringify(calculateYearlyForecast(result, 2027));
@@ -213,5 +273,8 @@ testMasterNumbers();
 testNoVerbatimFreeCopy();
 testWealthDiffers();
 testMonthlyUsesLunarAndContrast();
+testPersonalizedBodiesDiffer();
+testNoMetaWords();
+testMonthlySentenceRepetition();
 testDownloadsAndForecastUntouched();
 console.log('All premium report tests passed!');

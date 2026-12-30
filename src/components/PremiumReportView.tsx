@@ -24,6 +24,7 @@ export default function PremiumReportView({ report, birth }: PremiumReportViewPr
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-champagne print:text-black">{report.conflict.title}</h2>
+        <p className="text-xs text-champagne/70 print:text-neutral-600">{report.conflict.caption}</p>
         {report.conflict.body.map((paragraph) => (
           <p key={paragraph} className="text-champagne/85 leading-relaxed print:text-neutral-800">
             {paragraph}

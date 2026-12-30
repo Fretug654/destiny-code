@@ -37,13 +37,13 @@ const SECTION_META = [
     key: 'wealth',
     icon: Wallet,
     accent: 'from-amber-500 to-yellow-500',
-    deliverable: '含依內外組合與反差等級寫成的金錢節奏，以及可練習的現金流做法，不含投資建議',
+    deliverable: '含雙曆財運底色、金錢決策拉扯，以及每月現金流做法',
   },
   {
     key: 'yearly2027',
     icon: Calendar,
     accent: 'from-purple-500 to-fuchsia-500',
-    deliverable: '含 2027 全年總覽，以及 12 個月同時看外在與內在節奏的感情／事業／財運建議',
+    deliverable: '含 2027 全年主題總覽，以及 12 個月感情／事業／財運逐月關鍵字與建議',
   },
 ] as const;
 
@@ -167,10 +167,10 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
             解鎖你的雙曆深度報告：把 {contrastLabel}% 拆進 2027 全年
           </h3>
           <p className="text-sm text-champagne/80 leading-relaxed">
-            免費結果已完整保留。想看你的外在「{solarArchetype}」與內在「{lunarArchetype}」如何寫成內外衝突劇本，並影響感情、事業、財運與 2027 十二個月節奏，可一次買斷開啟完整解析。
+            免費結果已完整保留。想看你的外在「{solarArchetype}」與內在「{lunarArchetype}」的內外衝突劇本，以及感情、事業、財運與 2027 十二個月節奏，可一次買斷開啟完整解析。
           </p>
           <p className="text-sm text-champagne/75 leading-relaxed">
-            免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：內外衝突劇本、感情、事業、財運各自的完整解析，以及 2027 每個月依外在與內在節奏寫成的感情、事業、財運做法。
+            免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：內外衝突劇本，以及感情、事業、財運與 2027 逐月做法。
           </p>
         </div>
         <div className="rounded-xl border border-champagne/30 bg-champagne/10 px-4 py-3 text-center sm:min-w-40 shrink-0">
