@@ -9,6 +9,7 @@ const SESSION_KEY = 'dc_analytics_sid';
 const UTM_KEY = 'dc_analytics_utm';
 const BIRTH_YEAR_KEY = 'dc_analytics_birth_year';
 const SECTION_KEY_PREFIX = 'dc_analytics_section:';
+const PAYWALL_VIEWED_PREFIX = 'dc_analytics_paywall_viewed:';
 
 type UtmFields = {
   utm_source?: string;
@@ -202,6 +203,16 @@ export function trackShareClicked(channel: string): void {
 
 export function trackPaywallViewed(): void {
   trackEvent('paywall_viewed', { metadata: { feature: 'paywall' } });
+}
+
+/** Fire paywall_viewed at most once per analytics session. */
+export function trackPaywallViewedOnce(): void {
+  if (!canUseDom()) return;
+  const sessionId = getAnalyticsSessionId();
+  const key = `${PAYWALL_VIEWED_PREFIX}${sessionId}`;
+  if (readSession(key)) return;
+  writeSession(key, '1');
+  trackPaywallViewed();
 }
 
 export function trackCheckoutStarted(planId?: string): void {

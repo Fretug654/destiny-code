@@ -1,18 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { Briefcase, Calendar, Heart, Lock, Sparkles, Wallet } from 'lucide-react';
 import type { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import { buildPremiumDepthReport } from '@/lib/premiumReport';
-import { PREMIUM_PRICE_DISPLAY, parsePremiumPriceDisplay } from '@/lib/premiumPrice';
-import { NUMBER_READINGS } from '@/lib/readings';
-import { isReadingNumber } from '@/lib/resultSlug';
-import { trackCheckoutStarted, trackPaywallViewed } from '@/lib/analytics';
-import { trackInitiateCheckout } from '@/lib/adPixels';
+import { getPersonaArchetypeTitle } from '@/lib/readings';
+import { usePremiumCheckout } from '@/hooks/usePremiumCheckout';
+import { usePaywallViewed } from '@/hooks/usePaywallViewed';
 import { cn } from '@/lib/utils';
-
-const PREMIUM_PLAN_ID = 'premium_depth';
 
 type PremiumTeaserBlockProps = {
   result: DualChartResult & { birthData: BirthData };
@@ -53,11 +49,6 @@ const TRUST_CHECKS = [
 
 const SENTENCE_END = new Set(['。', '！', '？']);
 const CLAUSE_END = new Set(['。', '！', '？', '，', '：', '；']);
-
-function archetypeTitle(lifePathNumber: number, fallback: string): string {
-  if (!isReadingNumber(lifePathNumber)) return fallback;
-  return NUMBER_READINGS[lifePathNumber]?.title || fallback;
-}
 
 function contrastPercent(value: number): string {
   if (!Number.isFinite(value)) return '—';
@@ -140,17 +131,11 @@ function splitPreviewLead(preview: string): { lead: string; rest: string } {
 
 export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) {
   const report = useMemo(() => buildPremiumDepthReport(result), [result]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const price = useMemo(() => parsePremiumPriceDisplay(), []);
-  const displayPrice = PREMIUM_PRICE_DISPLAY;
+  const { startCheckout, isLoading, error, displayPrice } = usePremiumCheckout(result.birthData);
+  const teaserRef = usePaywallViewed<HTMLElement>();
   const contrastLabel = contrastPercent(result.contrastIndex);
-  const solarArchetype = archetypeTitle(result.solar.lifePathNumber, '外在性格');
-  const lunarArchetype = archetypeTitle(result.lunar.lifePathNumber, '內在天命');
-
-  useEffect(() => {
-    trackPaywallViewed();
-  }, []);
+  const solarArchetype = getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格');
+  const lunarArchetype = getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命');
 
   const sections = [
     { ...SECTION_META[0], title: report.love.title, preview: report.love.preview },
@@ -159,43 +144,12 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
     { ...SECTION_META[3], title: report.yearly2027.title, preview: report.yearly2027.preview },
   ];
 
-  const handleCheckout = async () => {
-    setIsLoading(true);
-    setError(null);
-    trackCheckoutStarted(PREMIUM_PLAN_ID);
-    trackInitiateCheckout({
-      eventId: `checkout-${PREMIUM_PLAN_ID}-${Date.now()}`,
-      value: price.value,
-      currency: price.currency,
-      contentIds: [PREMIUM_PLAN_ID],
-      contentName: '雙曆深度解析報告',
-    });
-    try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          solarYear: result.birthData.solarYear,
-          solarMonth: result.birthData.solarMonth,
-          solarDay: result.birthData.solarDay,
-          birthHour: result.birthData.birthHour,
-        }),
-      });
-      const data = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !data.url) {
-        setError(data.error || '目前無法開始付款，免費測算仍可正常使用。');
-        return;
-      }
-      window.location.assign(data.url);
-    } catch {
-      setError('目前無法開始付款，免費測算仍可正常使用。');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
-    <section className="card-mystic p-5 md:p-7 space-y-5" aria-labelledby="premium-teaser-title">
+    <section
+      ref={teaserRef}
+      className="card-mystic p-5 md:p-7 space-y-5"
+      aria-labelledby="premium-teaser-title"
+    >
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="space-y-2 min-w-0">
           <p className="inline-flex items-center gap-2 text-xs tracking-wide text-champagne">
@@ -207,6 +161,9 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
           </h3>
           <p className="text-sm text-champagne/80 leading-relaxed">
             免費結果已完整保留。想看你的外在「{solarArchetype}」與內在「{lunarArchetype}」如何影響感情、事業、財運與 2027 十二個月節奏，可一次買斷開啟完整解析。
+          </p>
+          <p className="text-sm text-champagne/75 leading-relaxed">
+            免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：感情、事業、財運各自的完整解析，以及 2027 每個月感情、事業、財運的做法。
           </p>
         </div>
         <div className="rounded-xl border border-champagne/30 bg-champagne/10 px-4 py-3 text-center sm:min-w-40 shrink-0">
@@ -270,7 +227,9 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
         </ul>
         <button
           type="button"
-          onClick={handleCheckout}
+          onClick={() => {
+            void startCheckout();
+          }}
           disabled={isLoading}
           className={cn(
             'w-full min-h-12 rounded-xl font-semibold text-base transition-all flex items-center justify-center gap-2 px-3 text-center',

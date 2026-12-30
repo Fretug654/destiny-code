@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Sun, Moon, Circle, HelpCircle, Copy, Share2, ImageDown } from 'lucide-react';
 import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
-import { getContrastLevel, getContrastLevelLabel, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
+import { getContrastLevel, getContrastLevelLabelFromIndex, getPersonaArchetypeTitle, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
 import CharacterPortrait from '@/components/CharacterPortrait';
 
 interface DualChartVisualizerProps {
@@ -12,6 +12,7 @@ interface DualChartVisualizerProps {
   onCopyShare?: (text: string) => void;
   onShare?: (text: string) => void;
   onOpenShareCard?: () => void;
+  afterCharacterCards?: ReactNode;
 }
 
 const GRID_POSITIONS = [
@@ -175,7 +176,7 @@ function LifePathPersonality({ number, accentColor }: { number: number; accentCo
   return (
     <div className="p-4 rounded-xl border border-champagne/10 bg-navy/30">
       <h5 className={cn('font-medium mb-3 flex items-center gap-2', `text-${accentColor}`)}>
-        <span className="text-lg">{reading.title}</span>
+        <span className="text-lg">{getPersonaArchetypeTitle(number, reading.title)}</span>
         <span className="text-xs font-normal text-champagne/75">({reading.keywords.join('、')})</span>
       </h5>
       <div className="grid md:grid-cols-2 gap-4 text-sm text-champagne/80 leading-relaxed">
@@ -342,7 +343,7 @@ function ContrastReadingDisplay({ reading }: { reading: ContrastReading }) {
   );
 }
 
-export default function DualChartVisualizer({ result, onCopyShare, onShare, onOpenShareCard }: DualChartVisualizerProps) {
+export default function DualChartVisualizer({ result, onCopyShare, onShare, onOpenShareCard, afterCharacterCards }: DualChartVisualizerProps) {
   const { solar, lunar, contrastIndex, contrastInsight, shareableText, contrastReading } = result;
 
   const handleCopy = async () => {
@@ -433,7 +434,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
         <div className="relative z-10 flex items-center justify-center gap-4 text-sm">
           {(() => {
             const level = getContrastLevel(contrastIndex);
-            const label = getContrastLevelLabel(level);
+            const label = getContrastLevelLabelFromIndex(contrastIndex);
             const emojiMap = { high: '🌗', medium: '☯️', mild: '⚖️', low: '✨' };
             const colorMap = {
               high: 'bg-red-500/20 text-red-400 border border-red-500/30',
@@ -471,11 +472,12 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
         </div>
       </div>
 
+      {afterCharacterCards}
+
       {/* Dual Charts Side by Side */}
       <div className="grid md:grid-cols-2 gap-4">
         {/* Solar Chart */}
         <div className="space-y-4">
-          <CharacterPortrait lifePathNumber={solar.lifePathNumber} variant="solar" size="sm" className="md:hidden mx-auto" />
           <LifePathBadge number={solar.lifePathNumber} label="生命路徑數" size="lg" />
 
           <NumerologyGrid chart={solar} title="陽曆（外在性格/社會面具）" accentColor="champagne" />
@@ -493,7 +495,6 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
 
         {/* Lunar Chart */}
         <div className="space-y-4">
-          <CharacterPortrait lifePathNumber={lunar.lifePathNumber} variant="lunar" size="sm" className="md:hidden mx-auto" />
           <LifePathBadge number={lunar.lifePathNumber} label="隱藏天命數" size="lg" />
 
           <NumerologyGrid chart={lunar} title="陰曆（內在潛意識/天命因果）" accentColor="purple" />

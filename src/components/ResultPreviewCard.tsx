@@ -1,13 +1,12 @@
 import Image from 'next/image';
 import { getCharacterArt } from '@/lib/characterArt';
-import { getContrastLevel, getContrastLevelLabel } from '@/lib/readings';
+import { getContrastLevelLabelFromIndex } from '@/lib/readings';
 import { buildResultSummary, type ResultSlugParts } from '@/lib/resultSlug';
 
 export default function ResultPreviewCard({ solar, lunar, gap }: ResultSlugParts) {
   const solarArt = getCharacterArt(solar);
   const lunarArt = getCharacterArt(lunar);
-  const level = getContrastLevel(gap);
-  const levelLabel = getContrastLevelLabel(level);
+  const levelLabel = getContrastLevelLabelFromIndex(gap);
 
   return (
     <article className="card-mystic p-6 md:p-8 space-y-6 w-full max-w-full min-w-0">

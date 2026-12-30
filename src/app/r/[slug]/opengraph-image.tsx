@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { getArchetypeTitle, parseResultSlug } from '@/lib/resultSlug';
+import { getContrastLevelLabelFromIndex } from '@/lib/readings';
 import { SITE_URL } from '@/lib/siteUrl';
 
 const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '');
@@ -36,6 +37,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const solarTitle = parsed ? getArchetypeTitle(parsed.solar) : '外在性格';
   const lunarTitle = parsed ? getArchetypeTitle(parsed.lunar) : '內在天命';
   const gap = parsed ? parsed.gap : 0;
+  const levelLabel = parsed ? getContrastLevelLabelFromIndex(gap) : '';
   const fontData = await loadCjkFont();
 
   return new ImageResponse(
@@ -90,6 +92,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ fontSize: 24, color: '#f5f0e8' }}>雙曆反差指數</div>
             <div style={{ fontSize: 96, color: '#ffffff', fontWeight: 700, lineHeight: 1 }}>{`${gap}%`}</div>
+            {levelLabel ? (
+              <div style={{ fontSize: 22, color: '#e6c78a', marginTop: 12 }}>{levelLabel}</div>
+            ) : null}
           </div>
 
           <div

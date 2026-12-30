@@ -4,15 +4,15 @@ import { useState, useCallback, useSyncExternalStore, type ReactNode } from 'rea
 import { Sparkles, Moon, Share2, Check, Info, AlertCircle, Heart, ImageDown, Users } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { calculateDualDestiny } from '@/utils/destinyCalculator';
-import { parseBirthDateParam } from '@/utils/compareCalculator';
+import type { BirthData, DualChartResult } from '@/utils/destinyCalculator';
+import { parseBirthDateParam } from '@/lib/birthDateParam';
 import SiteFooter from '@/components/SiteFooter';
 import BrandMark from '@/components/BrandMark';
 import CharacterShowcaseStrip from '@/components/CharacterShowcaseStrip';
-import ResultShareBar from '@/components/ResultShareBar';
+import BirthInputForm, { type BirthSubmitPayload } from '@/components/BirthInputForm';
 import HeroShareButton from '@/components/HeroShareButton';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
-import { NUMBER_READINGS, type ReadingNumber } from '@/lib/readings';
+import { getPersonaArchetypeTitle } from '@/lib/readings';
 import ResultSectionObserver from '@/components/ResultSectionObserver';
 import { trackCalculationCompleted, trackShareClicked } from '@/lib/analytics';
 import { trackViewContent } from '@/lib/adPixels';
@@ -22,15 +22,9 @@ type HomeClientProps = {
   heroFeatures: ReactNode;
 };
 
-// Dynamic imports for heavy components
-const BirthInputForm = dynamic(() => import('@/components/BirthInputForm').then(m => m.default), {
-  loading: () => (
-    <div className="w-full max-w-md mx-auto space-y-6 animate-pulse">
-      <div className="h-12 bg-navy/50 rounded-xl" />
-      <div className="h-12 bg-navy/50 rounded-xl" />
-      <div className="h-14 bg-navy/50 rounded-xl" />
-    </div>
-  ),
+// Dynamic imports for heavy result-only components
+const ResultShareBar = dynamic(() => import('@/components/ResultShareBar').then(m => m.default), {
+  loading: () => <div className="h-16 bg-navy/50 rounded-xl animate-pulse" />,
   ssr: false,
 });
 
@@ -115,6 +109,17 @@ const YearlyForecastSection = dynamic(() => import('@/components/YearlyForecastS
   ssr: false,
 });
 
+const CompactPaywallOffer = dynamic(() => import('@/components/CompactPaywallOffer').then(m => m.default), {
+  loading: () => (
+    <div className="card-mystic p-6 space-y-4 animate-pulse">
+      <div className="h-6 bg-navy/50 rounded w-1/2" />
+      <div className="h-16 bg-navy/50 rounded-xl" />
+      <div className="h-12 bg-navy/50 rounded-xl" />
+    </div>
+  ),
+  ssr: false,
+});
+
 const PremiumTeaserBlock = dynamic(() => import('@/components/PremiumTeaserBlock').then(m => m.default), {
   loading: () => (
     <div className="card-mystic p-6 space-y-5 animate-pulse">
@@ -151,12 +156,7 @@ const WelcomeBackBanner = dynamic(() => import('@/components/WelcomeBackBanner')
 // Safe subscribe function for useSyncExternalStore (no-op)
 const emptySubscribe = () => () => {};
 
-type DualDestinyResult = ReturnType<typeof calculateDualDestiny>;
-
-type BirthSubmitPayload = {
-  solarDate: Date;
-  birthHour?: number;
-};
+type DualDestinyResult = DualChartResult & { birthData: BirthData };
 
 export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientProps) {
   const [result, setResult] = useState<DualDestinyResult | null>(null);
@@ -192,6 +192,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
         throw new Error('缺少出生日期資料');
       }
 
+      const { calculateDualDestiny } = await import('@/utils/destinyCalculator');
       const calculation = calculateDualDestiny(birthData.solarDate, birthData.birthHour);
 
       if (!calculation || !calculation.solar || !calculation.lunar) {
@@ -312,7 +313,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     你的雙曆命運藍圖
                   </h2>
                   <p className="text-base md:text-lg text-white font-medium mb-2">
-                    外在你是【{NUMBER_READINGS[result.solar.lifePathNumber as ReadingNumber]?.title ?? '外在性格'}】，內在你是【{NUMBER_READINGS[result.lunar.lifePathNumber as ReadingNumber]?.title ?? '內在天命'}】，雙曆反差度 {result.contrastIndex}%。
+                    外在你是【{getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格')}】，內在你是【{getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命')}】，雙曆反差度 {result.contrastIndex}%。
                   </p>
                   <p className="text-champagne/80">
                     陽曆 {result.birthData.solarYear} 年 {result.birthData.solarMonth} 月 {result.birthData.solarDay} 日
@@ -334,7 +335,18 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     onCopyShare={handleCopyShare}
                     onShare={handleShare}
                     onOpenShareCard={() => setShowShareModal(true)}
+                    afterCharacterCards={<CompactPaywallOffer result={result} />}
                   />
+                </div>
+
+                {checkoutCancelled && (
+                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
+                    你已取消付款。免費測算結果仍完整保留，想解鎖深度報告時可以再試一次。
+                  </div>
+                )}
+
+                <div data-analytics-section="paywall">
+                  <PremiumTeaserBlock result={result} />
                 </div>
 
                 {/* Fortune Section */}
@@ -364,16 +376,6 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                 {/* Return Tools Section */}
                 <div data-analytics-section="return_tools">
                   <ReturnToolsSection birthData={result.birthData} />
-                </div>
-
-                {checkoutCancelled && (
-                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
-                    你已取消付款。免費測算結果仍完整保留，想解鎖深度報告時可以再試一次。
-                  </div>
-                )}
-
-                <div data-analytics-section="paywall">
-                  <PremiumTeaserBlock result={result} />
                 </div>
 
                 {/* Action Buttons */}
@@ -438,8 +440,6 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                   <BirthInputForm
                     onSubmit={handleSubmit}
                     isLoading={isLoading}
-                    defaultDate="1990-05-15"
-                    defaultHour="12"
                   />
                 </div>
 

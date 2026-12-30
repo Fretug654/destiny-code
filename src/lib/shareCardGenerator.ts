@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { DualChartResult, BirthData } from '@/utils/destinyCalculator';
-import { NUMBER_READINGS, ReadingNumber } from '@/lib/readings';
+import { getPersonaArchetypeTitle, getContrastLevel, getContrastLevelLabelFromIndex, type ReadingNumber } from '@/lib/readings';
 import { SITE_URL } from '@/lib/siteUrl';
 import { getCharacterArt } from '@/lib/characterArt';
 import { buildResultSlug, buildResultSummary } from '@/lib/resultSlug';
@@ -285,8 +285,8 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
     ctx.fillText(title, centerX, portraitY + portraitSize + 76);
   }
 
-  const solarTitle = NUMBER_READINGS[solarLP as ReadingNumber]?.title || solarArt.title;
-  const lunarTitle = NUMBER_READINGS[lunarLP as ReadingNumber]?.title || lunarArt.title;
+  const solarTitle = getPersonaArchetypeTitle(solarLP, solarArt.title);
+  const lunarTitle = getPersonaArchetypeTitle(lunarLP, lunarArt.title);
 
   drawCard(leftX, cardY, '#e6c78a', '陽曆 · 外在表現', solarLP, solarTitle, solarPortrait);
   drawCard(rightX, cardY, '#a855f7', '陰曆 · 內在底色', lunarLP, lunarTitle, lunarPortrait);
@@ -313,8 +313,8 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   ctx.fillStyle = '#ffffff';
   ctx.fillText(`${contrastIndex}%`, W / 2, centerY + 78);
 
-  const level = contrastReading.level;
-  const levelLabel = contrastReading.levelLabel;
+  const level = getContrastLevel(contrastIndex);
+  const levelLabel = getContrastLevelLabelFromIndex(contrastIndex);
   const badgeY = centerY + 128;
   const badgePaddingX = 28;
 
