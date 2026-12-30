@@ -38,7 +38,7 @@ export default function TarotSection({ result }: TarotSectionProps) {
   const handleCopy = async () => {
     if (!tarot) return;
     const { card, theme } = tarot;
-    const text = `【天命密碼・每日塔羅】
+    const text = `【天命密碼・雙曆反差・每日塔羅】
 ${tarot.dateLabel}
 牌：${card.name}（${card.nameEn}）
 主題向度：${THEME_LABELS[theme]}

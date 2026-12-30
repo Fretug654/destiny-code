@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import InfoPageLayout from '@/components/InfoPageLayout';
 import ResultPreviewCard from '@/components/ResultPreviewCard';
 import { buildResultSummary, parseResultSlug } from '@/lib/resultSlug';
+import { SITE_BRAND, TWITTER_CREATOR } from '@/lib/brand';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -37,16 +38,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: 'website',
       locale: 'zh_TW',
       url: path,
-      siteName: '天命密碼',
-      title: `${title} | 天命密碼`,
+      siteName: SITE_BRAND,
+      title: `${title} | ${SITE_BRAND}`,
       description,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: `天命密碼雙曆反差 ${parsed.gap}%` }],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `${SITE_BRAND} ${parsed.gap}%` }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | 天命密碼`,
+      title: `${title} | ${SITE_BRAND}`,
       description,
-      creator: '@Kp_A_X_6_9',
+      creator: TWITTER_CREATOR,
       images: [ogImage],
     },
   };

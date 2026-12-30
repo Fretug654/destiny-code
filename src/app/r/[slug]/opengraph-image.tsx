@@ -4,10 +4,11 @@ import { ImageResponse } from 'next/og';
 import { getArchetypeTitle, parseResultSlug } from '@/lib/resultSlug';
 import { getContrastLevelLabelFromIndex } from '@/lib/readings';
 import { SITE_URL } from '@/lib/siteUrl';
+import { SITE_BRAND } from '@/lib/brand';
 
 const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '');
 
-export const alt = '天命密碼雙曆反差結果';
+export const alt = '天命密碼・雙曆反差結果';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -57,9 +58,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: 42, color: '#e6c78a', fontWeight: 700 }}>天命密碼</div>
+            <div style={{ fontSize: 36, color: '#e6c78a', fontWeight: 700 }}>{SITE_BRAND}</div>
             <div style={{ fontSize: 22, color: 'rgba(230,199,138,0.85)', marginTop: 8 }}>
-              鐵畫狂墨 · 雙曆命理解碼
+              鐵畫狂墨 · 30 秒看見內外反差
             </div>
           </div>
           <div

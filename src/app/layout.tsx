@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import AdPixels from "@/components/AdPixels";
+import { SITE_BRAND, SITE_BRAND_EN, SITE_DESCRIPTION, SITE_TITLE, TWITTER_CREATOR } from "@/lib/brand";
 import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
@@ -17,20 +18,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_TITLE = "天命密碼 | 雙曆命理解碼 · 發現真實的你";
-const SITE_DESCRIPTION =
-  "結合陽曆與陰曆的雙曆命理解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。免費測試。";
-
 export const metadata: Metadata = {
   title: {
     default: SITE_TITLE,
-    template: "%s | 天命密碼",
+    template: `%s | ${SITE_BRAND}`,
   },
   description: SITE_DESCRIPTION,
-  keywords: ["命理", "數字命理", "農曆", "陽曆", "生命數字", "天命", "性格分析", "流年運勢"],
-  authors: [{ name: "天命密碼團隊" }],
-  creator: "天命密碼",
-  publisher: "天命密碼",
+  keywords: ["命理", "數字命理", "農曆", "陽曆", "生命數字", "天命", "性格分析", "流年運勢", "雙曆反差"],
+  authors: [{ name: `${SITE_BRAND}團隊` }],
+  creator: SITE_BRAND,
+  publisher: SITE_BRAND,
   formatDetection: {
     telephone: false,
     address: false,
@@ -42,7 +39,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "zh_TW",
     url: `${SITE_URL}/`,
-    siteName: "天命密碼",
+    siteName: SITE_BRAND,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [
@@ -50,16 +47,16 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "天命密碼 - 雙曆命理解碼",
+        alt: `${SITE_BRAND} - 30 秒看見內外反差`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
-    description: "發現你的外在面具與內在真我，解碼雙曆命運密碼。",
+    description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
-    creator: "@Kp_A_X_6_9",
+    creator: TWITTER_CREATOR,
   },
   robots: {
     index: true,
@@ -90,10 +87,10 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "天命密碼",
-  alternateName: "Destiny Code",
+  name: SITE_BRAND,
+  alternateName: SITE_BRAND_EN,
   description:
-    "結合陽曆與陰曆的雙曆命理解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。僅供娛樂與自我探索參考。",
+    "輸入陽曆生日，30 秒看見內外反差百分比，以及外在與內在的武俠水墨角色卡。僅供娛樂與自我探索參考。",
   url: `${SITE_URL}/`,
   applicationCategory: "EntertainmentApplication",
   operatingSystem: "Web",

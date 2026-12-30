@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { SITE_BRAND, TWITTER_CREATOR } from '@/lib/brand';
 
 const OG_IMAGE = {
   url: '/og-image.png',
   width: 1200,
   height: 630,
-  alt: '天命密碼 - 雙曆命理解碼',
+  alt: `${SITE_BRAND} - 30 秒看見內外反差`,
 } as const;
 
 export function buildPageMetadata({
@@ -26,7 +27,7 @@ export function buildPageMetadata({
       type: 'website',
       locale: 'zh_TW',
       url: path,
-      siteName: '天命密碼',
+      siteName: SITE_BRAND,
       title,
       description,
       ...(generatedOgImage ? {} : { images: [OG_IMAGE] }),
@@ -35,7 +36,7 @@ export function buildPageMetadata({
       card: 'summary_large_image',
       title,
       description,
-      creator: '@Kp_A_X_6_9',
+      creator: TWITTER_CREATOR,
       ...(generatedOgImage ? {} : { images: ['/og-image.png'] }),
     },
   };

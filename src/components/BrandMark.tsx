@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { SITE_BRAND } from '@/lib/brand';
 
 interface BrandMarkProps {
   className?: string;
@@ -10,7 +11,7 @@ interface BrandMarkProps {
 /**
  * Minimal 鐵畫狂墨 seal: ink blade + crimson dot, gold ring.
  */
-export default function BrandMark({ className, size = 32, title = '天命密碼' }: BrandMarkProps) {
+export default function BrandMark({ className, size = 32, title = SITE_BRAND }: BrandMarkProps) {
   return (
     <svg
       width={size}

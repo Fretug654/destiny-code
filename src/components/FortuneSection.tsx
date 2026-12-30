@@ -31,7 +31,7 @@ export default function FortuneSection({ result }: FortuneSectionProps) {
 
   const handleCopy = async () => {
     if (!daily) return;
-    const text = `【天命密碼・每日運勢】
+    const text = `【天命密碼・雙曆反差・每日運勢】
 ${daily.dateLabel}
 能量分：${daily.energyScore} 分
 主題：${daily.themeTitle}

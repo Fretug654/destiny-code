@@ -13,6 +13,7 @@ import {
 } from '@/lib/resultSlug';
 import { copyText, shareResult, threadsShareUrl, xShareUrl } from '@/lib/share';
 import { trackShareClicked } from '@/lib/analytics';
+import { SITE_BRAND } from '@/lib/brand';
 
 interface ResultShareBarProps {
   result: DualChartResult;
@@ -157,7 +158,7 @@ export default function ResultShareBar({ result }: ResultShareBarProps) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="天命密碼結果圖"
+            alt={`${SITE_BRAND}結果圖`}
             className="w-full max-w-[280px] mx-auto rounded-xl border border-champagne/30"
           />
           <p className="text-center text-sm text-champagne/80 mt-2">長按圖片即可儲存</p>
