@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 const SITE_TITLE = "天命密碼 | 雙曆命理解碼 · 發現真實的你";
 const SITE_DESCRIPTION =
-  "唯一結合陽曆/陰曆雙曆命理的數字解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。免費測試。";
+  "結合陽曆與陰曆的雙曆命理解碼工具。輸入陽曆生日，自動換算農曆，揭示外在性格與內在天命的反差指數。免費測試。";
 
 export const metadata: Metadata = {
   title: {
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: "發現你的外在面具與內在真我，解碼雙曆命運密碼。",
     images: ["/og-image.png"],
-    creator: "@destinycode",
+    creator: "@Kp_A_X_6_9",
   },
   robots: {
     index: true,
