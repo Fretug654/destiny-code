@@ -1,11 +1,13 @@
 import { calculateDualDestiny } from '../src/utils/destinyCalculator';
 import { calculateYearlyForecast } from '../src/utils/yearlyForecast';
 import {
+  buildMonthlyThirdSentence,
   buildPremiumDepthReport,
   lunarPersonalMonth,
   premiumReportToHtml,
   premiumReportToMarkdown,
 } from '../src/lib/premiumReport';
+import { getContrastLevel, type ContrastLevel } from '../src/lib/readings';
 import {
   firstSentence,
   getConflictPairScript,
@@ -238,6 +240,85 @@ function testNoMetaWords(): void {
   console.log('no meta-word checks passed');
 }
 
+function thirdSentenceOf(text: string): string {
+  const sentences = collectSentences(text);
+  assert(sentences.length >= 3, `expected at least 3 sentences: ${text}`);
+  return sentences[sentences.length - 1];
+}
+
+function testThirdSentenceDependsOnPersonalMonthsAndLevel(): void {
+  const levels: ContrastLevel[] = ['low', 'mild', 'medium', 'high'];
+  for (const category of ['love', 'career', 'wealth'] as const) {
+    const baseline = buildMonthlyThirdSentence(category, 9, 3, 'mild');
+    assert(baseline === buildMonthlyThirdSentence(category, 9, 3, 'mild'), `${category} third sentence is stable`);
+    assert(baseline !== buildMonthlyThirdSentence(category, 9, 3, 'high'), `${category} contrast level changes third sentence`);
+    assert(baseline !== buildMonthlyThirdSentence(category, 1, 3, 'mild'), `${category} solar personal month changes third sentence`);
+    assert(baseline !== buildMonthlyThirdSentence(category, 9, 4, 'mild'), `${category} lunar personal month changes third sentence`);
+    assert(baseline.includes('外在個人月 9'), `${category} third sentence names solar personal month`);
+    assert(baseline.includes('內在個人月 3'), `${category} third sentence names lunar personal month`);
+    assert(!baseline.includes('開新局') || category !== 'love', 'closing month must not talk about opening a new chapter');
+  }
+
+  const report = buildPremiumDepthReport(calculateDualDestiny(new Date(1985, 1, 4, 12), 12));
+  const january = report.yearly2027.months[0];
+  assert(january.personalMonth === 9, '1985-02-04 January solar personal month is 9');
+  assert(january.love.includes('整理舊情緒'), 'January love keeps the closing theme');
+  assert(!january.love.includes('開新局'), 'January love third sentence must not contradict the closing theme');
+  for (const month of report.yearly2027.months) {
+    for (const category of ['love', 'career', 'wealth'] as const) {
+      const third = thirdSentenceOf(month[category]);
+      const expected = buildMonthlyThirdSentence(
+        category,
+        month.personalMonth,
+        month.lunarPersonalMonth,
+        getContrastLevel(calculateDualDestiny(new Date(1985, 1, 4, 12), 12).contrastIndex)
+      );
+      assert(third === expected, `${category} month ${month.month} third sentence must follow personal months and contrast`);
+    }
+  }
+
+  let matchedPair = false;
+  outer: for (let year = 1950; year <= 2005; year += 1) {
+    for (let month = 1; month <= 12; month += 1) {
+      for (let day = 1; day <= 28; day += 1) {
+        const a = calculateDualDestiny(new Date(year, month - 1, day, 12), 12);
+        for (let yearB = year + 1; yearB <= 2005; yearB += 1) {
+          const b = calculateDualDestiny(new Date(yearB, month - 1, day, 12), 12);
+          const reportA = buildPremiumDepthReport(a);
+          const reportB = buildPremiumDepthReport(b);
+          const sameMonths = reportA.yearly2027.months.every(
+            (item, index) =>
+              item.personalMonth === reportB.yearly2027.months[index].personalMonth &&
+              item.lunarPersonalMonth === reportB.yearly2027.months[index].lunarPersonalMonth
+          );
+          if (sameMonths && a.contrastReading.level !== b.contrastReading.level) {
+            assert(
+              reportA.yearly2027.months[0].love !== reportB.yearly2027.months[0].love,
+              'identical personal months with different contrast levels must change monthly love text'
+            );
+            matchedPair = true;
+            break outer;
+          }
+        }
+      }
+    }
+  }
+  assert(matchedPair, 'found two people with identical personal months but different contrast levels');
+  for (const level of levels) {
+    assert(buildMonthlyThirdSentence('love', 4, 4, level).includes(getContrastLevelLabelSafe(level)), `level ${level} appears in third sentence`);
+  }
+  console.log('third-sentence derivation checks passed');
+}
+
+function getContrastLevelLabelSafe(level: ContrastLevel): string {
+  return {
+    low: '低反差',
+    mild: '輕度反差',
+    medium: '中度反差',
+    high: '高反差',
+  }[level];
+}
+
 function testMonthlySentenceRepetition(): void {
   const report = buildPremiumDepthReport(calculateDualDestiny(new Date(1990, 4, 15, 12), 12));
   for (const category of ['love', 'career', 'wealth'] as const) {
@@ -275,6 +356,7 @@ testWealthDiffers();
 testMonthlyUsesLunarAndContrast();
 testPersonalizedBodiesDiffer();
 testNoMetaWords();
+testThirdSentenceDependsOnPersonalMonthsAndLevel();
 testMonthlySentenceRepetition();
 testDownloadsAndForecastUntouched();
 console.log('All premium report tests passed!');

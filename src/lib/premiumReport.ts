@@ -1,8 +1,10 @@
 import {
   NUMBER_READINGS,
   getContrastLevel,
+  getContrastLevelLabel,
   getPersonaArchetypeTitle,
   reduceMaster,
+  type ContrastLevel,
   type ReadingNumber,
 } from '@/lib/readings';
 import {
@@ -234,211 +236,112 @@ const LUNAR_MONTH_WEALTH: Record<number, string> = {
   9: '內在金錢節奏容易想分享，先守住自己的基本盤。',
 };
 
-const MONTH_PULL_LOVE: Record<number, { same: string; near: string; split: string }> = {
-  1: {
-    same: '這個月內外都想重新開始，適合一起訂一個小目標，也請對方提醒你別一次衝太快。',
-    near: '這個月外在想啟動，內在節奏只差一步，先把新計畫講成對方做得到的一件事。',
-    split: '這個月外在想開新局，內在卻另有節奏，先分開「我想開始」和「我現在需要什麼」。',
+type MonthCategory = 'love' | 'career' | 'wealth';
+
+const OUTER_MONTH_THEME: Record<MonthCategory, Record<number, string>> = {
+  love: {
+    1: '先開啟一段對話或訂一個小目標',
+    2: '先傾聽，讓對方感到被在乎',
+    3: '用輕鬆相處加溫，玩笑不要開太重',
+    4: '用實際陪伴把安全感做出來',
+    5: '安排新鮮行程，同時保留空間',
+    6: '把關心放回日常需要',
+    7: '深談價值觀，不必急著要答案',
+    8: '把界線與分工談清楚',
+    9: '整理舊情緒，把力氣留給重要的人',
   },
-  2: {
-    same: '這個月內外都偏向靠近，傾聽會很有力量，也記得把自己的需要排進對話。',
-    near: '這個月兩邊都還願意靠近，差在誰先開口；你先問一句，氣氛會比較軟。',
-    split: '這個月一邊想連結、一邊想先顧自己，約會前先講你能給出的陪伴有多少。',
+  career: {
+    1: '提出新提案或啟動拖延的計畫',
+    2: '尋求合作與回饋',
+    3: '把作品或想法對外講清楚',
+    4: '收斂流程與進度，先打底',
+    5: '接彈性任務，並留行程緩衝',
+    6: '承擔之前先談資源與分工',
+    7: '進修、複盤，少做表面忙碌',
+    8: '把握談判、報價或資源整合',
+    9: '完成收尾與交接',
   },
-  3: {
-    same: '這個月內外都想被回應，輕鬆約會很好，沉重的一句也值得被講完。',
-    near: '這個月表達欲接近，差在深淺；玩笑之後補一句你真正的感受。',
-    split: '這個月一邊想熱鬧、一邊想安靜，先約定哪一段時間只聊天、不滑手機。',
-  },
-  4: {
-    same: '這個月內外都要穩定，把約定寫進行事曆，也留一次不排計畫的相處。',
-    near: '這個月兩邊都還能按表走，差在彈性；臨時變動先說原因。',
-    split: '這個月一邊要確定、一邊想透氣，先守住一個固定約會，其餘保持彈性。',
-  },
-  5: {
-    same: '這個月內外都想換空氣，新鮮行程可以排，獨處時段也要先講好。',
-    near: '這個月兩邊都還能接受一點變化，差在速度；行程留一段空白比較不容易吵。',
-    split: '這個月一邊想出門、一邊想守成，先講這次改變不會動到關係的底線。',
-  },
-  6: {
-    same: '這個月內外都偏向照顧，家裡的事會變多，記得把付出改成輪流。',
-    near: '這個月兩邊都還願意多給一點，差在誰先喊累；你先說自己的需要。',
-    split: '這個月一邊想照顧人、一邊想先顧自己，家事先分好再決定誰留下。',
-  },
-  7: {
-    same: '這個月內外都想沉澱，深談之後允許安靜，不必急著立刻有答案。',
-    near: '這個月兩邊都還能慢下來，差在要不要講；你先丟一個真正想問的問題。',
-    split: '這個月一邊想把話說深、一邊只想把日子過完，先約一段不被打擾的對話。',
-  },
-  8: {
-    same: '這個月內外都在乎公平，界線和分工適合攤開來談，語氣放軟一點。',
-    near: '這個月兩邊都還在乎對等，差在誰先讓；條件講清楚，再補一句你在乎這段關係。',
-    split: '這個月一邊想把帳算清、一邊想先維持和平，金錢或家事分工先寫下來。',
-  },
-  9: {
-    same: '這個月內外都想收心，舊情緒適合整理，把力氣留給真正重要的人。',
-    near: '這個月兩邊都還能放下一些舊事，差在速度；你先結束一件拖著的小事。',
-    split: '這個月一邊想告別、一邊還放不下，先講你要留下的是什麼、要結束的是什麼。',
-  },
-  10: {
-    same: '這個月內外節奏再度靠近，適合把前九個月沒講完的期待重新講一次。',
-    near: '這個月兩邊又走得比較近，差在要不要重啟；用一件小事確認彼此還在同一邊。',
-    split: '這個月外在行程和內在心情又拉開，先檢查是不是又只顧場面、忘了自己。',
-  },
-  11: {
-    same: '這個月內外都偏向收斂，適合把關係裡反覆出現的模式講成一句共同約定。',
-    near: '這個月兩邊都還能一起盤點，差在誰先承認累；你先講一件你需要被分擔的事。',
-    split: '這個月一邊想把關係顧好、一邊已經想休息，先排一個只屬於你的晚上。',
-  },
-  12: {
-    same: '這個月內外都想把一年收乾淨，適合感謝，也適合結束不再適合的相處方式。',
-    near: '這個月兩邊都還能一起回看，差在要不要說出口；你先講一件今年被好好對待的事。',
-    split: '這個月一邊想熱鬧過節、一邊想安靜收尾，先講你今年真正想被記得的一件事。',
+  wealth: {
+    1: '重設預算與收入目標',
+    2: '把合作分潤或共同開支講清楚',
+    3: '評估曝光帶來的工時與機會',
+    4: '檢查固定支出，讓儲蓄自動化',
+    5: '避免大額衝動消費，先留現金',
+    6: '預留家庭相關開銷',
+    7: '重大金錢決定多方比較，不急著定案',
+    8: '爭取更好條件，並把風險寫進計畫',
+    9: '清理訂閱、呆帳與不再需要的支出',
   },
 };
 
-const MONTH_PULL_CAREER: Record<number, { same: string; near: string; split: string }> = {
-  1: {
-    same: '這個月內外都想啟動，提案可以送出，也請一位同事幫你看有沒有漏掉的風險。',
-    near: '這個月外在想開工，內在只差一步，先交出一個你願意掛名的小版本。',
-    split: '這個月外在被期待衝刺，內在節奏不同，先確認這份新任務你能不能連做三週。',
+const INNER_MONTH_THEME: Record<MonthCategory, Record<number, string>> = {
+  love: {
+    1: '先為自己做一次主，把想要的相處方式講出來',
+    2: '被溫柔接住，確認對方有沒有被聽見',
+    3: '被回應，把沒說完的感受講完',
+    4: '可預期的陪伴，把約定寫進行事曆',
+    5: '透氣，先講需要的空間再安排一起的時間',
+    6: '照顧也想被照顧，付出要改成雙向',
+    7: '沉澱，深談之後允許安靜',
+    8: '對等，付出和界線值得被談清楚',
+    9: '把心放回重要的人，舊情緒適合被整理',
   },
-  2: {
-    same: '這個月內外都需要合作，找能補位的人，比自己扛完整份比較穩。',
-    near: '這個月兩邊都還能配合，差在誰先開口求助；你先約一次對進度。',
-    split: '這個月一邊要團隊、一邊想自己做完，先講哪些部分你需要支援。',
+  career: {
+    1: '帶頭，提出一個你願意掛名的方向',
+    2: '合作安全感，先找能補位的人',
+    3: '被聽見，把想法講成別人記得住的一句',
+    4: '秩序，先把步驟寫下來再加速',
+    5: '換空氣，任務裡留一點可調整的彈性',
+    6: '少接下照顧責任，先談分工再答應',
+    7: '把事情想透，留一段不被會議切開的時間',
+    8: '結果可控，權責和資源先確認',
+    9: '收尾和意義，把未完成的事收成一個段落',
   },
-  3: {
-    same: '這個月內外都想被看見，簡報或作品可以曝光，重點只留一個。',
-    near: '這個月兩邊都還能對外說話，差在準備程度；先講結論，細節放附件。',
-    split: '這個月一邊要曝光、一邊想先想清楚，對外場合只承諾你已經做完的部分。',
-  },
-  4: {
-    same: '這個月內外都要秩序，把文件和進度收斂，打底比擴張重要。',
-    near: '這個月兩邊都還能按表，差在細節；先鎖三個不可改的節點。',
-    split: '這個月一邊要流程、一邊被臨時任務拉開，先保護既有進度再接新的。',
-  },
-  5: {
-    same: '這個月內外都接受變動，彈性任務可以接，行程一定要留緩衝。',
-    near: '這個月兩邊都還能調整，差在幅度；一次只改一件事。',
-    split: '這個月一邊被要求穩定交付、一邊想換方法，先保住截止日再實驗。',
-  },
-  6: {
-    same: '這個月內外都容易接下照顧責任，答應之前先談分工。',
-    near: '這個月兩邊都還願意支援團隊，差在負荷；你先講你能做到哪裡。',
-    split: '這個月一邊被交付雜事、一邊想專心本業，雜事先排進固定時段。',
-  },
-  7: {
-    same: '這個月內外都適合複盤，少做表面忙碌，把判斷寫成別人用得上的結論。',
-    near: '這個月兩邊都還能慢下來想，差在要不要輸出；截止前交出一頁重點。',
-    split: '這個月一邊被會議切碎、一邊想深度工作，先保住一段不被打擾的時間。',
-  },
-  8: {
-    same: '這個月內外都在乎結果，談判或報價可以推進，風險寫進計畫。',
-    near: '這個月兩邊都還能談條件，差在底線；先寫下你不退的那一條。',
-    split: '這個月一邊要成績、一邊擔心失控，先確認權責再加碼。',
-  },
-  9: {
-    same: '這個月內外都想收尾，交接做完，下一階段才有空間。',
-    near: '這個月兩邊都還能結束舊案，差在速度；先清掉一件最占心的待辦。',
-    split: '這個月一邊被催新案、一邊還在收舊帳，先把未完成的段落標出來。',
-  },
-  10: {
-    same: '這個月內外節奏再度靠近，適合把年中沒做完的提案重新排一次優先。',
-    near: '這個月兩邊又走得比較近，差在要不要重啟；挑一件還值得做的事先動。',
-    split: '這個月外在行程和內在力氣又拉開，先停掉一件不再重要的忙碌。',
-  },
-  11: {
-    same: '這個月內外都偏向盤點，適合把反覆加班的原因講成一個可改的做法。',
-    near: '這個月兩邊都還能一起檢討，差在誰先承認瓶頸；你先提出一個小修正。',
-    split: '這個月一邊要趕年底、一邊已經透支，先保住睡眠再談加速。',
-  },
-  12: {
-    same: '這個月內外都想把一年收乾淨，交接、感謝和明年第一件事先分開寫。',
-    near: '這個月兩邊都還能一起收尾，差在要不要說出口；你先完成一件拖過季的事。',
-    split: '這個月一邊要應付尾牙和交付、一邊想安靜結束，先把必要出場和可拒絕的局分開。',
+  wealth: {
+    1: '為自己的目標留一筆，分開面子開銷和真心想做的事',
+    2: '避免人情尷尬，共同開支用紀錄代替不好意思',
+    3: '場合容易帶著走，先訂娛樂上限再赴約',
+    4: '需要表格，固定支出先標出來再談彈性',
+    5: '保留選擇，預備金比一時興致更重要',
+    6: '開銷容易流向家人，先留下屬於你的額度',
+    7: '研究夠了再決定，給比較設一個截止日',
+    8: '掌控感，大額決定先寫下可承受範圍',
+    9: '想分享之前，先守住自己的基本盤',
   },
 };
 
-const MONTH_PULL_WEALTH: Record<number, { same: string; near: string; split: string }> = {
-  1: {
-    same: '這個月內外都想重設預算，先寫年度必要開銷，再談想開始的新目標。',
-    near: '這個月兩邊都還能一起看帳，差在要不要動手；先改一個固定扣款。',
-    split: '這個月一邊想為新計畫撥錢、一邊想先守成，新目標先設上限。',
+const CONTRAST_MONTH_ACTION: Record<MonthCategory, Record<ContrastLevel, string>> = {
+  love: {
+    low: '同一種感情期待容易被放大，記得請對方提醒你',
+    mild: '兩邊大致能互相翻譯，把沒說完的一句補上即可',
+    medium: '外在表現和內在需要會輪流上場，先分開講清楚',
+    high: '別人看見的你和私下的你差較多，真心需要被翻譯出來',
   },
-  2: {
-    same: '這個月內外都在乎人情帳，共同開支先講清楚誰出多少。',
-    near: '這個月兩邊都還能把帳談開，差在不好意思；用紀錄代替口頭約定。',
-    split: '這個月一邊想維持關係、一邊心疼支出，邀約前先講預算。',
+  career: {
+    low: '同一種工作節奏容易被放大，記得留一個能提醒你的人',
+    mild: '外在角色和內在節奏大致合拍，換任務時仍值得先對齊期待',
+    medium: '職場形象和內在節奏不完全同一套，先決定這個月要被看成哪一面',
+    high: '外在角色容易蓋過內在需求，先問你能不能長期忍受這個月的節奏',
   },
-  3: {
-    same: '這個月內外都容易被場合帶著走，娛樂和曝光先訂上限再赴約。',
-    near: '這個月兩邊都還能為有趣的事花錢，差在金額；先問這筆是必要還是興致。',
-    split: '這個月一邊想被看見、一邊想把錢留住，形象開銷和必要開銷分開記。',
-  },
-  4: {
-    same: '這個月內外都要秩序，固定支出先標出來，儲蓄盡量自動化。',
-    near: '這個月兩邊都還能按表存錢，差在執行；先把轉帳日期定下來。',
-    split: '這個月一邊要守預算、一邊出現臨時開銷，先動用預備金並記一筆。',
-  },
-  5: {
-    same: '這個月內外都容易跟著變動花錢，先留現金水位再追新機會。',
-    near: '這個月兩邊都還能接受一點彈性，差在衝動；大額消費先隔一夜。',
-    split: '這個月一邊想抓住機會、一邊需要安全感，先算最壞情況再決定。',
-  },
-  6: {
-    same: '這個月內外都容易為家人或責任支出，先留下屬於你的額度。',
-    near: '這個月兩邊都還願意多給一點，差在界線；先講你能支援的上限。',
-    split: '這個月一邊要顧家用、一邊想留自己的錢，兩筆預算分開。',
-  },
-  7: {
-    same: '這個月內外都適合慢決策，重大金錢事先比較，不急著簽約。',
-    near: '這個月兩邊都還能再看一眼，差在截止；給比較設一個日期。',
-    split: '這個月一邊被催決定、一邊還想再研究，資料夠了就做一個小決定。',
-  },
-  8: {
-    same: '這個月內外都在乎條件，有機會談到更好安排，風險先寫下來。',
-    near: '這個月兩邊都還能談價或談分潤，差在底線；先寫可承受範圍。',
-    split: '這個月一邊想爭取更好條件、一邊怕關係變僵，條件和人情分開談。',
-  },
-  9: {
-    same: '這個月內外都適合清理，訂閱、呆帳和不再需要的支出可以結束。',
-    near: '這個月兩邊都還能一起收帳，差在速度；先停掉一筆最不值得的扣款。',
-    split: '這個月一邊想分享或送禮、一邊要守基本盤，先留下生活費再決定給多少。',
-  },
-  10: {
-    same: '這個月內外節奏再度靠近，適合把前九個月的超支項目重新看一次。',
-    near: '這個月兩邊又走得比較近，差在要不要調整；先改一個反覆超支的習慣。',
-    split: '這個月外在開銷和內在安全感又拉開，先核對這個月真正必要的三筆。',
-  },
-  11: {
-    same: '這個月內外都偏向盤點，年底大額計畫先寫進預算，不靠感覺決定。',
-    near: '這個月兩邊都還能一起看年底開銷，差在誰先喊停；你先訂一個上限。',
-    split: '這個月一邊要應付節慶、一邊想把錢守住，禮物預算先講好。',
-  },
-  12: {
-    same: '這個月內外都想把一年的帳收乾淨，該收的款項和該停的扣款一起處理。',
-    near: '這個月兩邊都還能一起結算，差在要不要動手；先完成一筆對帳。',
-    split: '這個月一邊想犒賞自己、一邊擔心明年，犒賞先設上限再花。',
+  wealth: {
+    low: '同一種花錢習慣容易被放大，記得請人幫你看一眼',
+    mild: '金錢決定大致穩，偶爾仍會為了維持形象多花一筆',
+    medium: '結帳前後容易一下想表現、一下想守成，先分開兩種動機',
+    high: '金錢決定容易被內外拉扯，重大支出先隔夜再確認',
   },
 };
 
-function monthRelation(solarPM: number, lunarPM: number): 'same' | 'near' | 'split' {
-  const gap = Math.abs(solarPM - lunarPM);
-  const wrapped = Math.min(gap, 9 - gap);
-  if (wrapped === 0) return 'same';
-  if (wrapped <= 2) return 'near';
-  return 'split';
-}
-
-function monthlyPull(
-  table: Record<number, { same: string; near: string; split: string }>,
-  month: number,
+export function buildMonthlyThirdSentence(
+  category: MonthCategory,
   solarPM: number,
-  lunarPM: number
+  lunarPM: number,
+  level: ContrastLevel
 ): string {
-  const relation = monthRelation(solarPM, lunarPM);
-  return table[month]?.[relation] ?? table[1].same;
+  const outer = OUTER_MONTH_THEME[category][solarPM] ?? OUTER_MONTH_THEME[category][1];
+  const inner = INNER_MONTH_THEME[category][lunarPM] ?? INNER_MONTH_THEME[category][1];
+  const label = getContrastLevelLabel(level);
+  const action = CONTRAST_MONTH_ACTION[category][level];
+  return `外在個人月 ${solarPM} 要${outer}，內在個人月 ${lunarPM} 要${inner}，你的雙曆反差屬於${label}，${action}。`;
 }
 
 function asReadingNumber(n: number): ReadingNumber {
@@ -531,9 +434,9 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
       2027,
       month.month
     );
-    const love = `${MONTH_LOVE[month.personalMonth] ?? MONTH_LOVE[1]} ${LUNAR_MONTH_LOVE[lunarMonth] ?? LUNAR_MONTH_LOVE[1]} ${monthlyPull(MONTH_PULL_LOVE, month.month, month.personalMonth, lunarMonth)}`;
-    const career = `${MONTH_CAREER[month.personalMonth] ?? MONTH_CAREER[1]} ${LUNAR_MONTH_CAREER[lunarMonth] ?? LUNAR_MONTH_CAREER[1]} ${monthlyPull(MONTH_PULL_CAREER, month.month, month.personalMonth, lunarMonth)}`;
-    const wealth = `${MONTH_WEALTH[month.personalMonth] ?? MONTH_WEALTH[1]} ${LUNAR_MONTH_WEALTH[lunarMonth] ?? LUNAR_MONTH_WEALTH[1]} ${monthlyPull(MONTH_PULL_WEALTH, month.month, month.personalMonth, lunarMonth)}`;
+    const love = `${MONTH_LOVE[month.personalMonth] ?? MONTH_LOVE[1]} ${LUNAR_MONTH_LOVE[lunarMonth] ?? LUNAR_MONTH_LOVE[1]} ${buildMonthlyThirdSentence('love', month.personalMonth, lunarMonth, contrastLevel)}`;
+    const career = `${MONTH_CAREER[month.personalMonth] ?? MONTH_CAREER[1]} ${LUNAR_MONTH_CAREER[lunarMonth] ?? LUNAR_MONTH_CAREER[1]} ${buildMonthlyThirdSentence('career', month.personalMonth, lunarMonth, contrastLevel)}`;
+    const wealth = `${MONTH_WEALTH[month.personalMonth] ?? MONTH_WEALTH[1]} ${LUNAR_MONTH_WEALTH[lunarMonth] ?? LUNAR_MONTH_WEALTH[1]} ${buildMonthlyThirdSentence('wealth', month.personalMonth, lunarMonth, contrastLevel)}`;
     return {
       month: month.month,
       personalMonth: month.personalMonth,
@@ -546,7 +449,7 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
     };
   });
 
-  const yearlyOverview = `2027 年你對外走個人年 ${forecast.personalYear}，對內走個人年 ${lunarPersonalYear}，屬於${contrast.levelLabel}。${YEAR_OUTER[forecast.personalYear] ?? YEAR_OUTER[1]} ${YEAR_INNER[lunarPersonalYear] ?? YEAR_INNER[1]} 每個月再對照看外在個人月和內在個人月是同拍、接近，還是拉開。`;
+  const yearlyOverview = `2027 年你對外走個人年 ${forecast.personalYear}，對內走個人年 ${lunarPersonalYear}。你的雙曆反差屬於${contrast.levelLabel}。${YEAR_OUTER[forecast.personalYear] ?? YEAR_OUTER[1]} ${YEAR_INNER[lunarPersonalYear] ?? YEAR_INNER[1]}`;
 
   return {
     title: '雙曆深度解析報告',
