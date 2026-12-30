@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "validate:content": "tsx src/lib/readings.ts",
-    "test:analytics": "tsx scripts/test-analytics.ts"
+    "test:analytics": "tsx scripts/test-analytics.ts",
+    "test:premium-report": "tsx scripts/test-premium-report.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { Briefcase, Calendar, Heart, Lock, Sparkles, Wallet } from 'lucide-react';
+import { Briefcase, Calendar, Heart, Lock, Sparkles, Split, Wallet } from 'lucide-react';
 import type { DualChartResult, BirthData } from '@/utils/destinyCalculator';
 import { buildPremiumDepthReport } from '@/lib/premiumReport';
 import { getPersonaArchetypeTitle } from '@/lib/readings';
@@ -15,6 +15,12 @@ type PremiumTeaserBlockProps = {
 };
 
 const SECTION_META = [
+  {
+    key: 'conflict',
+    icon: Split,
+    accent: 'from-fuchsia-500 to-purple-500',
+    deliverable: '含專屬生活場景、別人如何誤讀你、你真正想要的，以及一句可說出口的話',
+  },
   {
     key: 'love',
     icon: Heart,
@@ -31,7 +37,7 @@ const SECTION_META = [
     key: 'wealth',
     icon: Wallet,
     accent: 'from-amber-500 to-yellow-500',
-    deliverable: '含雙曆財運底色、金錢決策拉扯，以及每月現金流與合作分潤做法',
+    deliverable: '含雙曆財運底色、金錢決策拉扯，以及每月現金流做法',
   },
   {
     key: 'yearly2027',
@@ -138,10 +144,11 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
   const lunarArchetype = getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命');
 
   const sections = [
-    { ...SECTION_META[0], title: report.love.title, preview: report.love.preview },
-    { ...SECTION_META[1], title: report.career.title, preview: report.career.preview },
-    { ...SECTION_META[2], title: report.wealth.title, preview: report.wealth.preview },
-    { ...SECTION_META[3], title: report.yearly2027.title, preview: report.yearly2027.preview },
+    { ...SECTION_META[0], title: report.conflict.title, preview: report.conflict.hook },
+    { ...SECTION_META[1], title: report.love.title, preview: report.love.preview },
+    { ...SECTION_META[2], title: report.career.title, preview: report.career.preview },
+    { ...SECTION_META[3], title: report.wealth.title, preview: report.wealth.preview },
+    { ...SECTION_META[4], title: report.yearly2027.title, preview: report.yearly2027.preview },
   ];
 
   return (
@@ -160,10 +167,10 @@ export default function PremiumTeaserBlock({ result }: PremiumTeaserBlockProps) 
             解鎖你的雙曆深度報告：把 {contrastLabel}% 拆進 2027 全年
           </h3>
           <p className="text-sm text-champagne/80 leading-relaxed">
-            免費結果已完整保留。想看你的外在「{solarArchetype}」與內在「{lunarArchetype}」如何影響感情、事業、財運與 2027 十二個月節奏，可一次買斷開啟完整解析。
+            免費結果已完整保留。想看你的外在「{solarArchetype}」與內在「{lunarArchetype}」的內外衝突劇本，以及感情、事業、財運與 2027 十二個月節奏，可一次買斷開啟完整解析。
           </p>
           <p className="text-sm text-champagne/75 leading-relaxed">
-            免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：感情、事業、財運各自的完整解析，以及 2027 每個月感情、事業、財運的做法。
+            免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：內外衝突劇本，以及感情、事業、財運與 2027 逐月做法。
           </p>
         </div>
         <div className="rounded-xl border border-champagne/30 bg-champagne/10 px-4 py-3 text-center sm:min-w-40 shrink-0">

@@ -93,13 +93,17 @@ function testReceiptToken(): void {
 function testPremiumReport(): void {
   const result = calculateDualDestiny(new Date(1990, 4, 15, 12), 12);
   const report = buildPremiumDepthReport(result);
+  assert(report.conflict.title === '你的內外衝突劇本', 'conflict title');
   assert(report.love.title === '感情深度解析', 'love title');
   assert(report.career.title === '事業發展解析', 'career title');
   assert(report.wealth.title === '財運格局解析', 'wealth title');
   assert(report.yearly2027.title === '2027 逐月流年深度解析', 'yearly title');
+  assert(report.conflict.body.length >= 4, 'conflict body');
   assert(report.love.body.length >= 4, 'love body');
   assert(report.yearly2027.months.length === 12, '12 months');
   const markdown = premiumReportToMarkdown(report, result.birthData);
+  assert(markdown.includes('你的內外衝突劇本'), 'markdown includes conflict chapter');
+  assert(markdown.indexOf('你的內外衝突劇本') < markdown.indexOf('感情深度解析'), 'conflict chapter comes first');
   assert(markdown.includes('感情深度解析'), 'markdown includes love');
   assert(markdown.includes('2027 逐月流年深度解析'), 'markdown includes 2027');
   console.log('premium report checks passed');

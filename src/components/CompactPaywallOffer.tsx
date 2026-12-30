@@ -25,7 +25,7 @@ export default function CompactPaywallOffer({ result }: CompactPaywallOfferProps
   const contrastLabel = contrastPercent(result.contrastIndex);
   const solarArchetype = getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格');
   const lunarArchetype = getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命');
-  const sampleSentence = report.love.body[2] || report.love.body[0] || report.summary;
+  const sampleSentence = report.conflict.hook || report.conflict.scene || report.summary;
 
   return (
     <section
@@ -42,10 +42,10 @@ export default function CompactPaywallOffer({ result }: CompactPaywallOfferProps
         你的反差是 {contrastLabel}%
       </h3>
       <p className="text-sm text-champagne/85 leading-relaxed">
-        免費結果只講到這裡。深度報告會拆開外在「{solarArchetype}」與內在「{lunarArchetype}」在感情、事業、財運的差別，以及 2027 每個月的重點。一次買斷 {displayPrice}，免註冊。
+        免費結果只講到這裡。深度報告會先寫你的內外衝突劇本，再拆開外在「{solarArchetype}」與內在「{lunarArchetype}」在感情、事業、財運的差別，以及 2027 每個月的重點。一次買斷 {displayPrice}，免註冊。
       </p>
       <p className="text-sm text-champagne/80 leading-relaxed">
-        免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：感情、事業、財運各自的完整解析，以及 2027 每個月感情、事業、財運的做法。
+        免費版：雙曆反差、命格解讀，以及全年主題與每月一句提示。深度報告：內外衝突劇本，以及感情、事業、財運與 2027 逐月做法。
       </p>
       <blockquote className="rounded-xl border border-champagne/20 bg-navy/40 p-4">
         <p className="text-xs text-champagne/70 mb-2 flex items-center gap-1.5">

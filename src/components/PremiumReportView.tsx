@@ -23,6 +23,16 @@ export default function PremiumReportView({ report, birth }: PremiumReportViewPr
       </header>
 
       <section className="space-y-3">
+        <h2 className="text-xl font-semibold text-champagne print:text-black">{report.conflict.title}</h2>
+        <p className="text-xs text-champagne/70 print:text-neutral-600">{report.conflict.caption}</p>
+        {report.conflict.body.map((paragraph) => (
+          <p key={paragraph} className="text-champagne/85 leading-relaxed print:text-neutral-800">
+            {paragraph}
+          </p>
+        ))}
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-xl font-semibold text-champagne print:text-black">{report.love.title}</h2>
         {report.love.body.map((paragraph) => (
           <p key={paragraph} className="text-champagne/85 leading-relaxed print:text-neutral-800">
@@ -60,6 +70,9 @@ export default function PremiumReportView({ report, birth }: PremiumReportViewPr
             >
               <p className="font-medium text-white print:text-black">
                 {month.month} 月 · {month.keyword}
+              </p>
+              <p className="text-xs text-champagne/70 print:text-neutral-600">
+                外在個人月 {month.personalMonth} · 內在個人月 {month.lunarPersonalMonth}
               </p>
               <p className="text-sm text-champagne/80 print:text-neutral-700">感情：{month.love}</p>
               <p className="text-sm text-champagne/80 print:text-neutral-700">事業：{month.career}</p>
