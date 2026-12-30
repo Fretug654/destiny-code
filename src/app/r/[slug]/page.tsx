@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: `${title} | 天命密碼`,
       description,
+      creator: '@Kp_A_X_6_9',
       images: [ogImage],
     },
   };

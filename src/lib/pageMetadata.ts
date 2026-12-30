@@ -35,6 +35,7 @@ export function buildPageMetadata({
       card: 'summary_large_image',
       title,
       description,
+      creator: '@Kp_A_X_6_9',
       ...(generatedOgImage ? {} : { images: ['/og-image.png'] }),
     },
   };
