@@ -1,7 +1,6 @@
 import {
   NUMBER_READINGS,
   getContrastLevel,
-  getContrastLevelLabel,
   getPersonaArchetypeTitle,
   reduceMaster,
   type ContrastLevel,
@@ -236,113 +235,12 @@ const LUNAR_MONTH_WEALTH: Record<number, string> = {
   9: '內在金錢節奏容易想分享，先守住自己的基本盤。',
 };
 
-type MonthCategory = 'love' | 'career' | 'wealth';
-
-const OUTER_MONTH_THEME: Record<MonthCategory, Record<number, string>> = {
-  love: {
-    1: '先開啟一段對話或訂一個小目標',
-    2: '先傾聽，讓對方感到被在乎',
-    3: '用輕鬆相處加溫，玩笑不要開太重',
-    4: '用實際陪伴把安全感做出來',
-    5: '安排新鮮行程，同時保留空間',
-    6: '把關心放回日常需要',
-    7: '深談價值觀，不必急著要答案',
-    8: '把界線與分工談清楚',
-    9: '整理舊情緒，把力氣留給重要的人',
-  },
-  career: {
-    1: '提出新提案或啟動拖延的計畫',
-    2: '尋求合作與回饋',
-    3: '把作品或想法對外講清楚',
-    4: '收斂流程與進度，先打底',
-    5: '接彈性任務，並留行程緩衝',
-    6: '承擔之前先談資源與分工',
-    7: '進修、複盤，少做表面忙碌',
-    8: '把握談判、報價或資源整合',
-    9: '完成收尾與交接',
-  },
-  wealth: {
-    1: '重設預算與收入目標',
-    2: '把合作分潤或共同開支講清楚',
-    3: '評估曝光帶來的工時與機會',
-    4: '檢查固定支出，讓儲蓄自動化',
-    5: '避免大額衝動消費，先留現金',
-    6: '預留家庭相關開銷',
-    7: '重大金錢決定多方比較，不急著定案',
-    8: '爭取更好條件，並把風險寫進計畫',
-    9: '清理訂閱、呆帳與不再需要的支出',
-  },
+const CONTRAST_YEAR_GUIDANCE: Record<ContrastLevel, string> = {
+  low: '你的雙曆反差屬於低反差。內外節奏接近，全年可以把外在個人月和內在個人月當成同一套提醒來用；若同一種習慣反覆出現，請身邊的人幫你看一眼。',
+  mild: '你的雙曆反差屬於輕度反差。兩邊大致能互相翻譯，每個月先看外在個人月要你做什麼，再用內在個人月補上沒說完的需要。',
+  medium: '你的雙曆反差屬於中度反差。外在節奏和內在需要會輪流上場，安排事情時先分開「這個月對外要完成什麼」和「你私下真正要守住什麼」。',
+  high: '你的雙曆反差屬於高反差。別人看見的你和私下的你差較多，全年都先用外在個人月應付場面，再用內在個人月檢查你能不能長期這樣過。',
 };
-
-const INNER_MONTH_THEME: Record<MonthCategory, Record<number, string>> = {
-  love: {
-    1: '先為自己做一次主，把想要的相處方式講出來',
-    2: '被溫柔接住，確認對方有沒有被聽見',
-    3: '被回應，把沒說完的感受講完',
-    4: '可預期的陪伴，把約定寫進行事曆',
-    5: '透氣，先講需要的空間再安排一起的時間',
-    6: '照顧也想被照顧，付出要改成雙向',
-    7: '沉澱，深談之後允許安靜',
-    8: '對等，付出和界線值得被談清楚',
-    9: '把心放回重要的人，舊情緒適合被整理',
-  },
-  career: {
-    1: '帶頭，提出一個你願意掛名的方向',
-    2: '合作安全感，先找能補位的人',
-    3: '被聽見，把想法講成別人記得住的一句',
-    4: '秩序，先把步驟寫下來再加速',
-    5: '換空氣，任務裡留一點可調整的彈性',
-    6: '少接下照顧責任，先談分工再答應',
-    7: '把事情想透，留一段不被會議切開的時間',
-    8: '結果可控，權責和資源先確認',
-    9: '收尾和意義，把未完成的事收成一個段落',
-  },
-  wealth: {
-    1: '為自己的目標留一筆，分開面子開銷和真心想做的事',
-    2: '避免人情尷尬，共同開支用紀錄代替不好意思',
-    3: '場合容易帶著走，先訂娛樂上限再赴約',
-    4: '需要表格，固定支出先標出來再談彈性',
-    5: '保留選擇，預備金比一時興致更重要',
-    6: '開銷容易流向家人，先留下屬於你的額度',
-    7: '研究夠了再決定，給比較設一個截止日',
-    8: '掌控感，大額決定先寫下可承受範圍',
-    9: '想分享之前，先守住自己的基本盤',
-  },
-};
-
-const CONTRAST_MONTH_ACTION: Record<MonthCategory, Record<ContrastLevel, string>> = {
-  love: {
-    low: '同一種感情期待容易被放大，記得請對方提醒你',
-    mild: '兩邊大致能互相翻譯，把沒說完的一句補上即可',
-    medium: '外在表現和內在需要會輪流上場，先分開講清楚',
-    high: '別人看見的你和私下的你差較多，真心需要被翻譯出來',
-  },
-  career: {
-    low: '同一種工作節奏容易被放大，記得留一個能提醒你的人',
-    mild: '外在角色和內在節奏大致合拍，換任務時仍值得先對齊期待',
-    medium: '職場形象和內在節奏不完全同一套，先決定這個月要被看成哪一面',
-    high: '外在角色容易蓋過內在需求，先問你能不能長期忍受這個月的節奏',
-  },
-  wealth: {
-    low: '同一種花錢習慣容易被放大，記得請人幫你看一眼',
-    mild: '金錢決定大致穩，偶爾仍會為了維持形象多花一筆',
-    medium: '結帳前後容易一下想表現、一下想守成，先分開兩種動機',
-    high: '金錢決定容易被內外拉扯，重大支出先隔夜再確認',
-  },
-};
-
-export function buildMonthlyThirdSentence(
-  category: MonthCategory,
-  solarPM: number,
-  lunarPM: number,
-  level: ContrastLevel
-): string {
-  const outer = OUTER_MONTH_THEME[category][solarPM] ?? OUTER_MONTH_THEME[category][1];
-  const inner = INNER_MONTH_THEME[category][lunarPM] ?? INNER_MONTH_THEME[category][1];
-  const label = getContrastLevelLabel(level);
-  const action = CONTRAST_MONTH_ACTION[category][level];
-  return `外在個人月 ${solarPM} 要${outer}，內在個人月 ${lunarPM} 要${inner}，你的雙曆反差屬於${label}，${action}。`;
-}
 
 function asReadingNumber(n: number): ReadingNumber {
   if (n === 1 || n === 2 || n === 3 || n === 4 || n === 5 || n === 6 || n === 7 || n === 8 || n === 9 || n === 11 || n === 22 || n === 33) {
@@ -434,9 +332,9 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
       2027,
       month.month
     );
-    const love = `${MONTH_LOVE[month.personalMonth] ?? MONTH_LOVE[1]} ${LUNAR_MONTH_LOVE[lunarMonth] ?? LUNAR_MONTH_LOVE[1]} ${buildMonthlyThirdSentence('love', month.personalMonth, lunarMonth, contrastLevel)}`;
-    const career = `${MONTH_CAREER[month.personalMonth] ?? MONTH_CAREER[1]} ${LUNAR_MONTH_CAREER[lunarMonth] ?? LUNAR_MONTH_CAREER[1]} ${buildMonthlyThirdSentence('career', month.personalMonth, lunarMonth, contrastLevel)}`;
-    const wealth = `${MONTH_WEALTH[month.personalMonth] ?? MONTH_WEALTH[1]} ${LUNAR_MONTH_WEALTH[lunarMonth] ?? LUNAR_MONTH_WEALTH[1]} ${buildMonthlyThirdSentence('wealth', month.personalMonth, lunarMonth, contrastLevel)}`;
+    const love = `${MONTH_LOVE[month.personalMonth] ?? MONTH_LOVE[1]} ${LUNAR_MONTH_LOVE[lunarMonth] ?? LUNAR_MONTH_LOVE[1]}`;
+    const career = `${MONTH_CAREER[month.personalMonth] ?? MONTH_CAREER[1]} ${LUNAR_MONTH_CAREER[lunarMonth] ?? LUNAR_MONTH_CAREER[1]}`;
+    const wealth = `${MONTH_WEALTH[month.personalMonth] ?? MONTH_WEALTH[1]} ${LUNAR_MONTH_WEALTH[lunarMonth] ?? LUNAR_MONTH_WEALTH[1]}`;
     return {
       month: month.month,
       personalMonth: month.personalMonth,
@@ -449,7 +347,7 @@ export function buildPremiumDepthReport(result: DualResultWithBirth): PremiumDep
     };
   });
 
-  const yearlyOverview = `2027 年你對外走個人年 ${forecast.personalYear}，對內走個人年 ${lunarPersonalYear}。你的雙曆反差屬於${contrast.levelLabel}。${YEAR_OUTER[forecast.personalYear] ?? YEAR_OUTER[1]} ${YEAR_INNER[lunarPersonalYear] ?? YEAR_INNER[1]}`;
+  const yearlyOverview = `2027 年你對外走個人年 ${forecast.personalYear}，對內走個人年 ${lunarPersonalYear}。${YEAR_OUTER[forecast.personalYear] ?? YEAR_OUTER[1]} ${YEAR_INNER[lunarPersonalYear] ?? YEAR_INNER[1]} ${CONTRAST_YEAR_GUIDANCE[contrastLevel]}`;
 
   return {
     title: '雙曆深度解析報告',

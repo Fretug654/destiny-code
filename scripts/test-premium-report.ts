@@ -1,13 +1,11 @@
 import { calculateDualDestiny } from '../src/utils/destinyCalculator';
 import { calculateYearlyForecast } from '../src/utils/yearlyForecast';
 import {
-  buildMonthlyThirdSentence,
   buildPremiumDepthReport,
   lunarPersonalMonth,
   premiumReportToHtml,
   premiumReportToMarkdown,
 } from '../src/lib/premiumReport';
-import { getContrastLevel, type ContrastLevel } from '../src/lib/readings';
 import {
   firstSentence,
   getConflictPairScript,
@@ -182,17 +180,6 @@ function testMonthlyUsesLunarAndContrast(): void {
     'same solar personal month but different lunar/contrast should change monthly content'
   );
 
-  const sameContrastDifferent = findBirth(
-    (item) =>
-      item.birthData.solarMonth === a.birthData.solarMonth &&
-      item.birthData.solarDay === a.birthData.solarDay &&
-      item.contrastReading.level !== a.contrastReading.level
-  );
-  const reportC = buildPremiumDepthReport(sameContrastDifferent);
-  assert(
-    reportA.yearly2027.months[2].focus !== reportC.yearly2027.months[2].focus,
-    'different contrast level should change monthly focus'
-  );
   console.log('monthly lunar/contrast checks passed');
 }
 
@@ -240,83 +227,142 @@ function testNoMetaWords(): void {
   console.log('no meta-word checks passed');
 }
 
-function thirdSentenceOf(text: string): string {
-  const sentences = collectSentences(text);
-  assert(sentences.length >= 3, `expected at least 3 sentences: ${text}`);
-  return sentences[sentences.length - 1];
+const MONTH_LOVE: Record<number, string> = {
+  1: '適合主動開啟一段對話，或為關係訂一個新的小目標。',
+  2: '把傾聽放在表達前面，伴侶或曖昧對象會感受到你的在乎。',
+  3: '用輕鬆約會或共同興趣加溫，避免把玩笑開得太重。',
+  4: '用實際陪伴建立安全感，承諾要說到也要做到。',
+  5: '安排一點新鮮行程，同時保留彼此空間。',
+  6: '關心家人與伴侶的日常需要，關係會在細節裡回溫。',
+  7: '適合深談價值觀，不必急著立刻得到答案。',
+  8: '談清楚界線與分工，感情裡的公平感會提升。',
+  9: '整理舊情緒或舊關係，把力氣留給真正重要的人。',
+};
+
+const MONTH_CAREER: Record<number, string> = {
+  1: '提出新提案或啟動拖延已久的計畫。',
+  2: '尋求合作與回饋，團隊節奏會比單打獨鬥順。',
+  3: '適合簡報、投稿、曝光作品或對外溝通。',
+  4: '把流程、文件與進度收斂，打底比擴張重要。',
+  5: '接受彈性任務或跨部門合作，保持行程緩衝。',
+  6: '承擔可以，但要同步談資源與分工。',
+  7: '適合進修、複盤與策略思考，少做表面忙碌。',
+  8: '把握談判、報價、升遷或資源整合的窗口。',
+  9: '完成收尾與交接，為下一階段騰出空間。',
+};
+
+const MONTH_WEALTH: Record<number, string> = {
+  1: '適合重新設定年度預算與收入目標。',
+  2: '合作分潤或共同開支要先講清楚。',
+  3: '曝光可能帶來副業或接案機會，先評估工時。',
+  4: '檢查固定支出，把儲蓄自動化。',
+  5: '變動月避免大額衝動消費，先留現金水位。',
+  6: '家庭相關開銷上升，提前預留即可降低壓力。',
+  7: '重大金錢決策宜多方比較，不急著簽約。',
+  8: '有機會談到更好條件，記得把風險寫進計畫。',
+  9: '清理訂閱、呆帳與不再需要的支出。',
+};
+
+const LUNAR_MONTH_LOVE: Record<number, string> = {
+  1: '內在節奏想先為自己做一次主，感情裡適合把真正想要的相處方式講出來。',
+  2: '內在節奏需要被溫柔接住，先確認對方有沒有被好好聽見。',
+  3: '內在節奏想被回應，適合把沒說完的感受補成一句完整的話。',
+  4: '內在節奏需要可預期的陪伴，把約定寫進行事曆會比較安心。',
+  5: '內在節奏想透氣，先講你需要的空間，再安排一起的時間。',
+  6: '內在節奏想照顧也想被照顧，記得把付出改成雙向。',
+  7: '內在節奏想沉澱，深度對話之後允許彼此安靜。',
+  8: '內在節奏在乎對等，感情裡的付出和界線值得被談清楚。',
+  9: '內在節奏想把心放回真正重要的人，舊情緒適合被整理而不是被忽略。',
+};
+
+const LUNAR_MONTH_CAREER: Record<number, string> = {
+  1: '內在節奏想帶頭，適合提出一個你願意掛名的方向。',
+  2: '內在節奏需要合作安全感，先找能互相補位的人。',
+  3: '內在節奏想被聽見，把想法講成別人記得住的一句。',
+  4: '內在節奏需要秩序，先把步驟寫下來再加速。',
+  5: '內在節奏想換空氣，任務裡留一點可調整的彈性。',
+  6: '內在節奏容易接下照顧責任，先談分工再答應。',
+  7: '內在節奏想把事情想透，留一段不被會議切開的時間。',
+  8: '內在節奏在乎結果可控，權責和資源先確認。',
+  9: '內在節奏在乎收尾和意義，把未完成的事收成一個段落。',
+};
+
+const LUNAR_MONTH_WEALTH: Record<number, string> = {
+  1: '內在金錢節奏想為自己的目標留一筆，先分開面子開銷和真心想做的事。',
+  2: '內在金錢節奏怕人情尷尬，共同開支用紀錄代替不好意思。',
+  3: '內在金錢節奏容易跟著場合走，先訂娛樂上限再赴約。',
+  4: '內在金錢節奏需要表格，固定支出先標出來再談彈性。',
+  5: '內在金錢節奏想保留選擇，預備金比一時興致更重要。',
+  6: '內在金錢節奏容易流向家人，先留下屬於你的照顧額度。',
+  7: '內在金錢節奏想研究夠了再決定，給比較設一個截止日。',
+  8: '內在金錢節奏在乎掌控，大額決定先寫下可承受範圍。',
+  9: '內在金錢節奏容易想分享，先守住自己的基本盤。',
+};
+
+function testMonthsAreSolarPlusLunarOnly(): void {
+  const samples = [
+    calculateDualDestiny(new Date(1985, 1, 4, 12), 12),
+    calculateDualDestiny(new Date(1990, 4, 15, 12), 12),
+    calculateDualDestiny(new Date(1972, 7, 19, 12), 12),
+  ];
+  for (const result of samples) {
+    const report = buildPremiumDepthReport(result);
+    for (const month of report.yearly2027.months) {
+      const love = `${MONTH_LOVE[month.personalMonth]} ${LUNAR_MONTH_LOVE[month.lunarPersonalMonth]}`;
+      const career = `${MONTH_CAREER[month.personalMonth]} ${LUNAR_MONTH_CAREER[month.lunarPersonalMonth]}`;
+      const wealth = `${MONTH_WEALTH[month.personalMonth]} ${LUNAR_MONTH_WEALTH[month.lunarPersonalMonth]}`;
+      assert(month.love === love, `month ${month.month} love is exactly solar plus lunar text`);
+      assert(month.career === career, `month ${month.month} career is exactly solar plus lunar text`);
+      assert(month.wealth === wealth, `month ${month.month} wealth is exactly solar plus lunar text`);
+      assert(!month.love.includes('外在個人月'), `month ${month.month} love has no third contrast sentence`);
+      assert(month.focus.includes(month.love) && month.focus.includes(month.career) && month.focus.includes(month.wealth), `month ${month.month} focus uses the same monthly text`);
+    }
+    const markdown = premiumReportToMarkdown(report, result.birthData);
+    assert(markdown.includes(report.yearly2027.months[0].love), 'markdown includes simplified monthly love text');
+    assert(!markdown.includes('你的雙曆反差屬於') || markdown.includes(report.yearly2027.overview), 'download overview carries contrast guidance');
+  }
+  console.log('monthly solar-plus-lunar checks passed');
 }
 
-function testThirdSentenceDependsOnPersonalMonthsAndLevel(): void {
-  const levels: ContrastLevel[] = ['low', 'mild', 'medium', 'high'];
-  for (const category of ['love', 'career', 'wealth'] as const) {
-    const baseline = buildMonthlyThirdSentence(category, 9, 3, 'mild');
-    assert(baseline === buildMonthlyThirdSentence(category, 9, 3, 'mild'), `${category} third sentence is stable`);
-    assert(baseline !== buildMonthlyThirdSentence(category, 9, 3, 'high'), `${category} contrast level changes third sentence`);
-    assert(baseline !== buildMonthlyThirdSentence(category, 1, 3, 'mild'), `${category} solar personal month changes third sentence`);
-    assert(baseline !== buildMonthlyThirdSentence(category, 9, 4, 'mild'), `${category} lunar personal month changes third sentence`);
-    assert(baseline.includes('外在個人月 9'), `${category} third sentence names solar personal month`);
-    assert(baseline.includes('內在個人月 3'), `${category} third sentence names lunar personal month`);
-    assert(!baseline.includes('開新局') || category !== 'love', 'closing month must not talk about opening a new chapter');
-  }
-
-  const report = buildPremiumDepthReport(calculateDualDestiny(new Date(1985, 1, 4, 12), 12));
-  const january = report.yearly2027.months[0];
-  assert(january.personalMonth === 9, '1985-02-04 January solar personal month is 9');
-  assert(january.love.includes('整理舊情緒'), 'January love keeps the closing theme');
-  assert(!january.love.includes('開新局'), 'January love third sentence must not contradict the closing theme');
-  for (const month of report.yearly2027.months) {
-    for (const category of ['love', 'career', 'wealth'] as const) {
-      const third = thirdSentenceOf(month[category]);
-      const expected = buildMonthlyThirdSentence(
-        category,
-        month.personalMonth,
-        month.lunarPersonalMonth,
-        getContrastLevel(calculateDualDestiny(new Date(1985, 1, 4, 12), 12).contrastIndex)
-      );
-      assert(third === expected, `${category} month ${month.month} third sentence must follow personal months and contrast`);
-    }
-  }
-
-  let matchedPair = false;
-  outer: for (let year = 1950; year <= 2005; year += 1) {
+function testOverviewDiffersByContrastLevel(): void {
+  const byLevel = new Map<string, string>();
+  for (let year = 1950; year <= 2010; year += 1) {
     for (let month = 1; month <= 12; month += 1) {
       for (let day = 1; day <= 28; day += 1) {
-        const a = calculateDualDestiny(new Date(year, month - 1, day, 12), 12);
-        for (let yearB = year + 1; yearB <= 2005; yearB += 1) {
-          const b = calculateDualDestiny(new Date(yearB, month - 1, day, 12), 12);
-          const reportA = buildPremiumDepthReport(a);
-          const reportB = buildPremiumDepthReport(b);
-          const sameMonths = reportA.yearly2027.months.every(
-            (item, index) =>
-              item.personalMonth === reportB.yearly2027.months[index].personalMonth &&
-              item.lunarPersonalMonth === reportB.yearly2027.months[index].lunarPersonalMonth
-          );
-          if (sameMonths && a.contrastReading.level !== b.contrastReading.level) {
-            assert(
-              reportA.yearly2027.months[0].love !== reportB.yearly2027.months[0].love,
-              'identical personal months with different contrast levels must change monthly love text'
-            );
-            matchedPair = true;
-            break outer;
-          }
+        const result = calculateDualDestiny(new Date(year, month - 1, day, 12), 12);
+        const report = buildPremiumDepthReport(result);
+        const level = result.contrastReading.level;
+        if (!byLevel.has(level)) {
+          byLevel.set(level, report.yearly2027.overview);
         }
+        assert(report.yearly2027.preview === report.yearly2027.overview, 'yearly preview matches overview');
+        assert(
+          (report.yearly2027.overview.match(/你的雙曆反差屬於/g) ?? []).length === 1,
+          'overview states the contrast label once'
+        );
+        if (byLevel.size === 4) break;
       }
+      if (byLevel.size === 4) break;
+    }
+    if (byLevel.size === 4) break;
+  }
+  assert(byLevel.size === 4, 'found all four contrast levels');
+  const paragraphs = [...byLevel.values()];
+  for (let i = 0; i < paragraphs.length; i += 1) {
+    for (let j = i + 1; j < paragraphs.length; j += 1) {
+      assert(paragraphs[i] !== paragraphs[j], 'overview differs by contrast level');
     }
   }
-  assert(matchedPair, 'found two people with identical personal months but different contrast levels');
-  for (const level of levels) {
-    assert(buildMonthlyThirdSentence('love', 4, 4, level).includes(getContrastLevelLabelSafe(level)), `level ${level} appears in third sentence`);
-  }
-  console.log('third-sentence derivation checks passed');
-}
 
-function getContrastLevelLabelSafe(level: ContrastLevel): string {
-  return {
-    low: '低反差',
-    mild: '輕度反差',
-    medium: '中度反差',
-    high: '高反差',
-  }[level];
+  const mild = buildPremiumDepthReport(calculateDualDestiny(new Date(1985, 1, 4, 12), 12));
+  const high = findBirth((item) => item.contrastReading.level === 'high');
+  const highReport = buildPremiumDepthReport(high);
+  assert(mild.yearly2027.overview !== highReport.yearly2027.overview, 'mild and high overviews differ');
+  const markdown = premiumReportToMarkdown(mild, calculateDualDestiny(new Date(1985, 1, 4, 12), 12).birthData);
+  const html = premiumReportToHtml(mild, calculateDualDestiny(new Date(1985, 1, 4, 12), 12).birthData);
+  assert(markdown.includes(mild.yearly2027.overview), 'markdown includes overview contrast paragraph');
+  assert(html.includes(mild.yearly2027.overview.replace(/&/g, '&amp;')), 'html includes overview contrast paragraph');
+  console.log('overview contrast-level checks passed');
 }
 
 function testMonthlySentenceRepetition(): void {
@@ -345,6 +391,8 @@ function testDownloadsAndForecastUntouched(): void {
   const html = premiumReportToHtml(report, result.birthData);
   assert(markdown.includes(report.conflict.hook), 'markdown includes chapter hook');
   assert(html.includes('你的內外衝突劇本'), 'html includes chapter title');
+  assert(markdown.includes(report.yearly2027.overview), 'markdown includes yearly overview');
+  assert(html.includes(report.yearly2027.overview), 'html includes yearly overview');
   assert(markdown.indexOf('你的內外衝突劇本') < markdown.indexOf('感情深度解析'), 'markdown chapter order');
   console.log('download and forecast checks passed');
 }
@@ -356,7 +404,8 @@ testWealthDiffers();
 testMonthlyUsesLunarAndContrast();
 testPersonalizedBodiesDiffer();
 testNoMetaWords();
-testThirdSentenceDependsOnPersonalMonthsAndLevel();
+testMonthsAreSolarPlusLunarOnly();
+testOverviewDiffersByContrastLevel();
 testMonthlySentenceRepetition();
 testDownloadsAndForecastUntouched();
 console.log('All premium report tests passed!');
