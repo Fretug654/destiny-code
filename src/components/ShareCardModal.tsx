@@ -11,6 +11,7 @@ import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
 import { buildResultSlug, buildShareCaption, isReadingNumber } from '@/lib/resultSlug';
 import { shareResult } from '@/lib/share';
 import { trackShareClicked } from '@/lib/analytics';
+import { SITE_BRAND } from '@/lib/brand';
 
 interface ShareCardModalProps {
   open: boolean;
@@ -198,7 +199,7 @@ export default function ShareCardModal({ open, onClose, result, birthData }: Sha
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={card.dataUrl}
-                  alt="天命密碼分享圖卡"
+                  alt={`${SITE_BRAND}分享圖卡`}
                   className="w-full max-w-[280px] mx-auto rounded-xl border border-champagne/30 shadow-2xl"
                 />
                 {/* Subtle hint for mobile users */}

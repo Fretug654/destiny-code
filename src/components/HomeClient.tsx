@@ -12,6 +12,7 @@ import CharacterShowcaseStrip from '@/components/CharacterShowcaseStrip';
 import BirthInputForm, { type BirthSubmitPayload } from '@/components/BirthInputForm';
 import HeroShareButton from '@/components/HeroShareButton';
 import { SHOW_NEW_YEAR_BANNER } from '@/lib/siteConfig';
+import { SITE_BRAND } from '@/lib/brand';
 import { getPersonaArchetypeTitle } from '@/lib/readings';
 import ResultSectionObserver from '@/components/ResultSectionObserver';
 import { trackCalculationCompleted, trackShareClicked } from '@/lib/analytics';
@@ -19,6 +20,7 @@ import { trackViewContent } from '@/lib/adPixels';
 
 type HomeClientProps = {
   heroHeadline: ReactNode;
+  heroExample: ReactNode;
   heroFeatures: ReactNode;
 };
 
@@ -158,7 +160,7 @@ const emptySubscribe = () => () => {};
 
 type DualDestinyResult = DualChartResult & { birthData: BirthData };
 
-export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientProps) {
+export default function HomeClient({ heroHeadline, heroExample, heroFeatures }: HomeClientProps) {
   const [result, setResult] = useState<DualDestinyResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -276,59 +278,35 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
       {/* Main Content */}
       <main className="relative z-10 flex-1 flex flex-col w-full max-w-full min-w-0">
         {/* Header */}
-        <header className="px-4 py-3 md:py-6 md:px-8 lg:px-16 w-full max-w-full">
+        <header className="px-4 py-2 md:py-6 md:px-8 lg:px-16 w-full max-w-full">
           <nav className="max-w-6xl mx-auto flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-3 min-w-0">
-              <BrandMark size={40} className="rounded-xl shadow-lg shadow-champagne/10" />
+              <BrandMark size={40} className="rounded-xl shadow-lg shadow-champagne/10" title={SITE_BRAND} />
               <div className="flex flex-col min-w-0">
-                <span className="font-display font-bold text-xl md:text-2xl gradient-text leading-tight">
-                  天命密碼
+                <span className="font-display font-bold text-base sm:text-xl md:text-2xl gradient-text leading-tight truncate">
+                  {SITE_BRAND}
                 </span>
-                <span className="text-[10px] md:text-xs text-champagne/75 tracking-wide">鐵畫狂墨 · 雙曆命理</span>
+                <span className="text-[10px] md:text-xs text-champagne/75 tracking-wide">鐵畫狂墨 · 30 秒看見內外反差</span>
               </div>
             </div>
             <div className="hidden md:flex items-center gap-4">
               <Link href="/methodology" className="inline-flex items-center min-h-11 px-2 text-sm text-champagne/75 hover:text-champagne transition-colors">
                 計算方式
               </Link>
-              <span className="text-sm text-champagne/75">雙曆命理解碼</span>
+              <span className="text-sm text-champagne/75">內外反差</span>
             </div>
           </nav>
         </header>
 
         {/* Hero Section */}
-        <section className="relative z-10 flex-1 flex items-start md:items-center justify-center px-4 py-4 md:py-16 w-full max-w-full min-w-0">
+        <section className="relative z-10 flex-1 flex items-start md:items-center justify-center px-4 py-2 md:py-16 w-full max-w-full min-w-0">
           <div className="w-full max-w-4xl mx-auto min-w-0">
             {result ? (
               // Results View
               <div className="space-y-8 animate-fade-in">
                 <ResultSectionObserver />
-                {/* Result Header */}
-                <div className="text-center mb-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-champagne/10 border border-champagne/30 text-champagne text-sm font-medium mb-4">
-                    <Check className="w-4 h-4" />
-                    解碼完成
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-2">
-                    你的雙曆命運藍圖
-                  </h2>
-                  <p className="text-base md:text-lg text-white font-medium mb-2">
-                    外在你是【{getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格')}】，內在你是【{getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命')}】，雙曆反差度 {result.contrastIndex}%。
-                  </p>
-                  <p className="text-champagne/80">
-                    陽曆 {result.birthData.solarYear} 年 {result.birthData.solarMonth} 月 {result.birthData.solarDay} 日
-                    {result.birthData.birthHour !== undefined && ` · ${result.birthData.birthHour} 時`}
-                    → 農曆 {result.birthData.lunarYear} 年 {result.birthData.lunarMonth} 月 {result.birthData.lunarDay} 日
-                    {result.birthData.isLeapMonth && '（閏月）'}
-                  </p>
-                  <p className="mt-3 text-sm text-champagne/75">
-                    僅供娛樂與自我探索參考，不構成專業命理、醫療、心理、法律或財務建議。
-                  </p>
-                </div>
 
-                <ResultShareBar result={result} />
-
-                {/* Dual Chart Visualizer */}
+                {/* Dual Chart Visualizer: contrast + cards, then paywall, then share */}
                 <div data-analytics-section="dual_chart">
                   <DualChartVisualizer
                     result={result}
@@ -336,6 +314,32 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
                     onShare={handleShare}
                     onOpenShareCard={() => setShowShareModal(true)}
                     afterCharacterCards={<CompactPaywallOffer result={result} />}
+                    afterPaywall={
+                      <>
+                        <ResultShareBar result={result} />
+                        <div className="text-center">
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-champagne/10 border border-champagne/30 text-champagne text-sm font-medium mb-4">
+                            <Check className="w-4 h-4" />
+                            解碼完成
+                          </div>
+                          <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-2">
+                            你的雙曆命運藍圖
+                          </h2>
+                          <p className="text-base md:text-lg text-white font-medium mb-2">
+                            外在你是【{getPersonaArchetypeTitle(result.solar.lifePathNumber, '外在性格')}】，內在你是【{getPersonaArchetypeTitle(result.lunar.lifePathNumber, '內在天命')}】，雙曆反差度 {result.contrastIndex}%。
+                          </p>
+                          <p className="text-champagne/80">
+                            陽曆 {result.birthData.solarYear} 年 {result.birthData.solarMonth} 月 {result.birthData.solarDay} 日
+                            {result.birthData.birthHour !== undefined && ` · ${result.birthData.birthHour} 時`}
+                            → 農曆 {result.birthData.lunarYear} 年 {result.birthData.lunarMonth} 月 {result.birthData.lunarDay} 日
+                            {result.birthData.isLeapMonth && '（閏月）'}
+                          </p>
+                          <p className="mt-3 text-sm text-champagne/75">
+                            僅供娛樂與自我探索參考，不構成專業命理、醫療、心理、法律或財務建議。
+                          </p>
+                        </div>
+                      </>
+                    }
                   />
                 </div>
 
@@ -405,7 +409,7 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
               </div>
             ) : (
               // Initial Hero View
-              <div className="text-center space-y-4 md:space-y-8 animate-fade-in">
+              <div className="text-center space-y-3 md:space-y-8 animate-fade-in">
                 {checkoutCancelled && (
                   <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm text-center">
                     你已取消付款。重新輸入生日即可繼續使用免費測算，想解鎖深度報告時可以再試一次。
@@ -434,6 +438,9 @@ export default function HomeClient({ heroHeadline, heroFeatures }: HomeClientPro
 
                 {/* Headline — server-rendered for search engines */}
                 {heroHeadline}
+
+                {/* Example pair — labelled, compact, stays near the first mobile screen */}
+                {heroExample}
 
                 {/* Birth Input Form — primary CTA stays above the fold on mobile */}
                 <div className="max-w-md mx-auto">

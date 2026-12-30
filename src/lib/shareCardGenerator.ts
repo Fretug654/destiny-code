@@ -4,6 +4,7 @@ import { getPersonaArchetypeTitle, getContrastLevel, getContrastLevelLabelFromIn
 import { SITE_URL } from '@/lib/siteUrl';
 import { getCharacterArt } from '@/lib/characterArt';
 import { buildResultSlug, buildResultSummary } from '@/lib/resultSlug';
+import { SITE_BRAND } from '@/lib/brand';
 
 const FALLBACK_PORTRAIT_SRC = '/characters/char-1.webp';
 
@@ -183,13 +184,13 @@ export async function generateShareCard(input: ShareCardInput): Promise<ShareCar
   drawBrandSeal(ctx, framePadding + 56, headerY + 8, 0.75);
 
   ctx.textAlign = 'center';
-  ctx.font = `bold 48px ${fontStack}`;
+  ctx.font = `bold 36px ${fontStack}`;
   ctx.fillStyle = '#e6c78a';
-  ctx.fillText('天命密碼', W / 2 + 16, headerY);
+  ctx.fillText(SITE_BRAND, W / 2 + 16, headerY);
 
   ctx.font = `24px ${fontStack}`;
   ctx.fillStyle = '#f5f0e8';
-  ctx.fillText('雙曆命理解碼', W / 2, headerY + 52);
+  ctx.fillText('30 秒看見內外反差', W / 2, headerY + 52);
   ctx.font = `18px ${fontStack}`;
   ctx.fillStyle = 'rgba(230, 199, 138, 0.85)';
   ctx.fillText('鐵畫狂墨 · 江湖命格', W / 2, headerY + 84);

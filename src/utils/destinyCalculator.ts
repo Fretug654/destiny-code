@@ -4,6 +4,7 @@ let Lunar: any;
 
 // Import utilities from readings module for contrast index
 import { reduceMaster, getContrastLevel, getContrastLevelLabelFromIndex, getPersonaArchetypeTitle, buildContrastReading, type ContrastReading } from '@/lib/readings';
+import { SITE_BRAND } from '@/lib/brand';
 
 if (typeof window !== 'undefined') {
   // Client side - use require
@@ -392,14 +393,14 @@ function generateShareableText(solar: NumerologyChart, lunar: NumerologyChart, i
     low: '「表裡如一，內外合一。」',
   };
 
-  return `🔮 天命密碼測試結果
+  return `🔮 ${SITE_BRAND}測試結果
 外在命格：${solar.lifePathNumber} ${solarTitle}
 內在天命：${lunar.lifePathNumber} ${lunarTitle}
 內外反差指數：${index}%
 
 ${taglines[level]}
 
-#天命密碼 #數字命理 #雙曆命理 #自我覺察`;
+#天命密碼雙曆反差 #數字命理 #雙曆命理 #自我覺察`;
 }
 
 /**

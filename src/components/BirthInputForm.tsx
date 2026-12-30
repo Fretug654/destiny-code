@@ -144,7 +144,7 @@ export default function BirthInputForm({ onSubmit, isLoading = false }: BirthInp
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6 w-full max-w-md mx-auto min-w-0" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-3 md:space-y-6 w-full max-w-md mx-auto min-w-0" noValidate>
       <div className="space-y-2">
         <label htmlFor="solarDate" className="block text-sm font-medium text-champagne/80 flex items-center gap-2">
           <Calendar className="w-4 h-4" />

@@ -1,6 +1,6 @@
 import { createInfoOgImage, infoOgImageContentType, infoOgImageSize } from '@/lib/infoOgImage';
 
-export const alt = '天命密碼隱私權政策';
+export const alt = '天命密碼・雙曆反差隱私權政策';
 export const size = infoOgImageSize;
 export const contentType = infoOgImageContentType;
 

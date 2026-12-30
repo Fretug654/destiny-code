@@ -4,7 +4,7 @@ import { buildPageMetadata } from '@/lib/pageMetadata';
 
 export const metadata = buildPageMetadata({
   title: '計算方式',
-  description: '天命密碼計算方式說明 - 雙曆命理、生命路徑數、九宮格、反差指數詳細說明',
+  description: '天命密碼・雙曆反差計算方式說明 - 雙曆命理、生命路徑數、九宮格、反差指數詳細說明',
   path: '/methodology',
   generatedOgImage: true,
 });
@@ -14,7 +14,7 @@ export default function MethodologyPage() {
     <InfoPageLayout title="計算方式">
       <section className="space-y-6">
         <p className="text-champagne/70 leading-relaxed">
-          本頁詳細說明「天命密碼」的計算邏輯與資料來源。所有計算皆在你的瀏覽器本地端執行，
+          本頁詳細說明「天命密碼・雙曆反差」的計算邏輯與資料來源。所有計算皆在你的瀏覽器本地端執行，
           不上傳任何資料至伺服器。結果僅供娛樂與自我探索參考，
           <Link href="/" className="underline hover:text-champagne transition-colors">開始測算</Link>。
         </p>

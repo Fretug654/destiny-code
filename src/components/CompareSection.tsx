@@ -67,7 +67,7 @@ export default function CompareSection({ personA, personABirth, initialPartnerDa
     const displayName = partnerName || '對方';
     const aOuterTitle = getPersonaArchetypeTitle(personA.solar.lifePathNumber);
     const aInnerTitle = getPersonaArchetypeTitle(personA.lunar.lifePathNumber);
-    const text = `【天命密碼・雙曆對比】
+    const text = `【天命密碼・雙曆反差・雙曆對比】
 你：陽曆 ${personA.solar.lifePathNumber}（${aOuterTitle}） / 陰曆 ${personA.lunar.lifePathNumber}（${aInnerTitle}） / 反差 ${personA.contrastIndex}%
 ${displayName}：陽曆 ${comparison.surfaceScore >= 70 ? '合拍' : '互補'} / 陰曆 ${comparison.innerScore >= 70 ? '共振' : '互補'} / 反差落差 ${comparison.contrastGap}%
 整體默契：${comparison.overallScore}% ${comparison.levelLabel}

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { getCharacterArt } from '@/lib/characterArt';
 import { getContrastLevelLabelFromIndex } from '@/lib/readings';
 import { buildResultSummary, type ResultSlugParts } from '@/lib/resultSlug';
+import { SITE_BRAND } from '@/lib/brand';
 
 export default function ResultPreviewCard({ solar, lunar, gap }: ResultSlugParts) {
   const solarArt = getCharacterArt(solar);
@@ -10,8 +11,8 @@ export default function ResultPreviewCard({ solar, lunar, gap }: ResultSlugParts
 
   return (
     <article className="card-mystic p-6 md:p-8 space-y-6 w-full max-w-full min-w-0">
-      <p className="text-center text-sm text-champagne/80 tracking-wide">鐵畫狂墨 · 雙曆命理解碼</p>
-      <h2 className="text-2xl md:text-3xl font-bold text-center gradient-text">天命密碼結果預覽</h2>
+      <p className="text-center text-sm text-champagne/80 tracking-wide">鐵畫狂墨 · 內外反差</p>
+      <h2 className="text-2xl md:text-3xl font-bold text-center gradient-text">{SITE_BRAND}結果預覽</h2>
       <p className="text-center text-base md:text-lg text-champagne/90 leading-relaxed">
         {buildResultSummary(solar, lunar, gap)}
       </p>

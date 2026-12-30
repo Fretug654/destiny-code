@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { SITE_URL } from '@/lib/siteUrl';
+import { SITE_BRAND } from '@/lib/brand';
 
 const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '');
 
@@ -54,9 +55,9 @@ export async function createInfoOgImage({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: 42, color: '#e6c78a', fontWeight: 700 }}>天命密碼</div>
+            <div style={{ fontSize: 36, color: '#e6c78a', fontWeight: 700 }}>{SITE_BRAND}</div>
             <div style={{ fontSize: 22, color: 'rgba(230,199,138,0.85)', marginTop: 8 }}>
-              鐵畫狂墨 · 雙曆命理解碼
+              鐵畫狂墨 · 30 秒看見內外反差
             </div>
           </div>
           <div

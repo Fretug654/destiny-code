@@ -41,7 +41,7 @@ export default function YearlyForecastSection({ result }: YearlyForecastSectionP
     if (!forecast) return;
     const bestLabel = forecast.bestMonths.map((m) => `${m}月`).join('、') || '—';
     const carefulLabel = forecast.carefulMonths.map((m) => `${m}月`).join('、') || '—';
-    const text = `【天命密碼・個人流年】
+    const text = `【天命密碼・雙曆反差・個人流年】
 ${forecast.year} 年・個人年 ${forecast.personalYear}
 主題：${forecast.themeTitle}
 ${forecast.summary}

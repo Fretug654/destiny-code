@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import SiteFooter from './SiteFooter';
 import BrandMark from '@/components/BrandMark';
+import { SITE_BRAND } from '@/lib/brand';
 
 interface InfoPageLayoutProps {
   title: string;
@@ -28,9 +29,9 @@ export default function InfoPageLayout({ title, updated, children }: InfoPageLay
           <nav className="max-w-6xl mx-auto flex items-center justify-between gap-3 min-w-0">
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center gap-3 min-h-11 min-w-0" aria-label="回到首頁">
-                <BrandMark size={40} className="rounded-xl" />
-                <span className="font-display font-bold text-xl md:text-2xl gradient-text">
-                  天命密碼
+                <BrandMark size={40} className="rounded-xl" title={SITE_BRAND} />
+                <span className="font-display font-bold text-base sm:text-xl md:text-2xl gradient-text truncate">
+                  {SITE_BRAND}
                 </span>
               </Link>
             </div>

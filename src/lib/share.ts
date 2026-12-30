@@ -1,3 +1,5 @@
+import { SITE_BRAND } from '@/lib/brand';
+
 export function isInAppBrowser(userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent): boolean {
   const ua = userAgent || '';
   return (
@@ -57,14 +59,14 @@ export async function shareResult({
     try {
       if (blob && typeof navigator.canShare === 'function') {
         const file = new File([blob], 'destiny-code-result.png', { type: 'image/png' });
-        const fileShare = { title: '天命密碼', text, url, files: [file] };
+        const fileShare = { title: SITE_BRAND, text, url, files: [file] };
         if (navigator.canShare(fileShare)) {
           await navigator.share(fileShare);
           return 'shared';
         }
       }
 
-      await navigator.share({ title: '天命密碼', text, url });
+      await navigator.share({ title: SITE_BRAND, text, url });
       return 'shared';
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {

@@ -6,6 +6,7 @@ import { DualChartResult, NumerologyChart } from '@/utils/destinyCalculator';
 import { cn } from '@/lib/utils';
 import { getContrastLevel, getContrastLevelLabelFromIndex, getPersonaArchetypeTitle, NUMBER_READINGS, ReadingNumber, GRID_MEANINGS, GRID_INTRO, type ContrastReading } from '@/lib/readings';
 import CharacterPortrait from '@/components/CharacterPortrait';
+import { SITE_BRAND } from '@/lib/brand';
 
 interface DualChartVisualizerProps {
   result: DualChartResult;
@@ -13,6 +14,7 @@ interface DualChartVisualizerProps {
   onShare?: (text: string) => void;
   onOpenShareCard?: () => void;
   afterCharacterCards?: ReactNode;
+  afterPaywall?: ReactNode;
 }
 
 const GRID_POSITIONS = [
@@ -343,7 +345,7 @@ function ContrastReadingDisplay({ reading }: { reading: ContrastReading }) {
   );
 }
 
-export default function DualChartVisualizer({ result, onCopyShare, onShare, onOpenShareCard, afterCharacterCards }: DualChartVisualizerProps) {
+export default function DualChartVisualizer({ result, onCopyShare, onShare, onOpenShareCard, afterCharacterCards, afterPaywall }: DualChartVisualizerProps) {
   const { solar, lunar, contrastIndex, contrastInsight, shareableText, contrastReading } = result;
 
   const handleCopy = async () => {
@@ -360,7 +362,7 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
     } else if (navigator.share) {
       try {
         await navigator.share({
-          title: '天命密碼測試結果',
+          title: `${SITE_BRAND}測試結果`,
           text: shareableText,
         });
       } catch {
@@ -373,9 +375,6 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
 
   return (
     <div className="space-y-6 animate-fade-in w-full max-w-full min-w-0">
-      <p className="text-center text-sm text-champagne/75">
-        僅供娛樂與自我探索參考，不構成專業建議。
-      </p>
       {/* Contrast Index Meter */}
       <div className="relative p-6 rounded-2xl bg-gradient-to-br from-purple-900/40 to-navy/50 border border-purple-500/30 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-500/10 via-transparent to-transparent" />
@@ -457,22 +456,28 @@ export default function DualChartVisualizer({ result, onCopyShare, onShare, onOp
         </p>
       </div>
 
-      {/* Contrast Reading Deep Dive */}
-      {contrastReading && <ContrastReadingDisplay reading={contrastReading} />}
-
       {/* Wuxia character portraits — 陽曆 / 陰曆 */}
       <div className="p-5 md:p-6 rounded-2xl bg-navy/50 border border-champagne/15 shadow-ink-vignette">
         <h3 className="text-center text-sm font-medium text-champagne/70 mb-5 tracking-wide">
           江湖命格角色 · 鐵畫狂墨
         </h3>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-12">
-          <CharacterPortrait lifePathNumber={solar.lifePathNumber} variant="solar" size="lg" />
-          <div className="hidden sm:block w-px h-32 bg-gradient-to-b from-transparent via-champagne/30 to-transparent" aria-hidden />
-          <CharacterPortrait lifePathNumber={lunar.lifePathNumber} variant="lunar" size="lg" />
+        <div className="flex flex-row items-start justify-center gap-4 sm:gap-12">
+          <CharacterPortrait lifePathNumber={solar.lifePathNumber} variant="solar" size="md" />
+          <div className="hidden sm:block w-px h-32 bg-gradient-to-b from-transparent via-champagne/30 to-transparent self-center" aria-hidden />
+          <CharacterPortrait lifePathNumber={lunar.lifePathNumber} variant="lunar" size="md" />
         </div>
       </div>
 
       {afterCharacterCards}
+
+      {afterPaywall}
+
+      <p className="text-center text-sm text-champagne/75">
+        僅供娛樂與自我探索參考，不構成專業建議。
+      </p>
+
+      {/* Contrast Reading Deep Dive */}
+      {contrastReading && <ContrastReadingDisplay reading={contrastReading} />}
 
       {/* Dual Charts Side by Side */}
       <div className="grid md:grid-cols-2 gap-4">
